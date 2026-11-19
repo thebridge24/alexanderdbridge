@@ -82,7 +82,8 @@ export function GlassBottomNav({ items, className = "" }: GlassBottomNavProps) {
               // Active on /devotional OR /devotional/[dateString], but NOT on /devotional/community, /devotional/journal, etc.
               const isOtherDevotionalSection =
                 pathname.startsWith("/devotional/community") ||
-                pathname.startsWith("/devotional/journal") ||
+                // pathname.startsWith("/devotional/journal") ||
+                pathname.startsWith("/devotional/chats") ||
                 pathname.startsWith("/devotional/profile") ||
                 pathname.startsWith("/devotional/profile-settings") ||
                 pathname.startsWith("/devotional/messages");

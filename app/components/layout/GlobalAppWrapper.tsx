@@ -12,7 +12,8 @@ import {
   HiUsers,
   HiOutlineBookOpen,
   HiBookOpen,
-  HiPencilAlt,
+  HiChat,
+  HiOutlineChat,
   HiOutlineUser,
   HiUser,
 } from "react-icons/hi";
@@ -52,6 +53,13 @@ export default function GlobalAppWrapper({ children }: { children: React.ReactNo
 
   const navItems: NavItemConfig[] = [
     {
+      id: "chats",
+      label: "Chats",
+      href: "/devotional/chats",
+      icon: (props) => <HiOutlineChat className={props?.className} />,
+      activeIcon: (props) => <HiChat className={props?.className} />,
+    },
+    {
       id: "community",
       label: "Community",
       href: "/devotional/community",
@@ -65,13 +73,13 @@ export default function GlobalAppWrapper({ children }: { children: React.ReactNo
       icon: (props) => <HiOutlineBookOpen className={props?.className} />,
       activeIcon: (props) => <HiBookOpen className={props?.className} />,
     },
-    {
-      id: "journal",
-      label: "Journal",
-      href: "/devotional/journal",
-      icon: (props) => <LuNotebookPen className={props?.className} />,
-      activeIcon: (props) => <LuNotebookPen className={props?.className} />,
-    },
+    // {
+    //   id: "journal",
+    //   label: "Journal",
+    //   href: "/devotional/journal",
+    //   icon: (props) => <LuNotebookPen className={props?.className} />,
+    //   activeIcon: (props) => <LuNotebookPen className={props?.className} />,
+    // },
     {
       id: "account",
       label: "Profile",

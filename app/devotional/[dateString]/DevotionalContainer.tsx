@@ -13,7 +13,8 @@ import {
   HiUsers,
   HiOutlineBookOpen,
   HiBookOpen,
-  HiPencilAlt,
+  HiChat,
+  HiOutlineChat,
   HiOutlineUser,
   HiUser,
 } from "react-icons/hi";
@@ -64,6 +65,14 @@ export default function DevotionalContainer({ children }: DevotionalContainerPro
   // Define nav items with onClick state switches
   const navItems: NavItemConfig[] = [
     {
+      id: "chats",
+      label: "Chats",
+      href: "/chats",
+      onClick: () => setActiveTab("chats"),
+      icon: (props) => <HiOutlineChat className={props?.className} />,
+      activeIcon: (props) => <HiChat className={props?.className} />,
+    },
+    {
       id: "community",
       label: "Community",
       href: "/community",
@@ -79,14 +88,14 @@ export default function DevotionalContainer({ children }: DevotionalContainerPro
       icon: (props) => <HiOutlineBookOpen className={props?.className} />,
       activeIcon: (props) => <HiBookOpen className={props?.className} />,
     },
-    {
-      id: "journal",
-      label: "Journal",
-      href: "/journal",
-      onClick: () => setActiveTab("journal"),
-      icon: (props) => <LuNotebookPen className={props?.className} />,
-      activeIcon: (props) => <LuNotebookPen className={props?.className} />,
-    },
+    // {
+    //   id: "journal",
+    //   label: "Journal",
+    //   href: "/journal",
+    //   onClick: () => setActiveTab("journal"),
+    //   icon: (props) => <LuNotebookPen className={props?.className} />,
+    //   activeIcon: (props) => <LuNotebookPen className={props?.className} />,
+    // },
     {
       id: "account",
       label: "Profile",
