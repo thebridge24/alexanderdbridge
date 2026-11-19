@@ -1,9 +1,9 @@
-
 "use client";
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { HiHeart, HiChat } from "react-icons/hi";
+import { HiChat, HiHeart } from "react-icons/hi";
+import Avatar from "./components/Avatar";
 
 export default function ChatsComingSoon() {
   return (
@@ -17,24 +17,21 @@ export default function ChatsComingSoon() {
           <motion.div
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            transition={{
-              type: "spring",
-              stiffness: 260,
-              damping: 20,
-              delay: 0.1,
-            }}
+            transition={{ delay: 0.1, damping: 20, stiffness: 260, type: "spring" }}
             className="size-28 rounded-full backdrop-blur-xl flex items-center justify-center relative"
           >
             <HiChat className="size-20 text-primary" />
           </motion.div>
         </div>
 
+        <Avatar />
+
         {/* Content Section */}
         <motion.div
+          className="space-y-3"
           animate={{ opacity: 1, y: 0 }}
           initial={{ opacity: 0, y: 16 }}
           transition={{ duration: 0.5, delay: 0.25 }}
-          className="space-y-3"
         >
           <span className="text-[11px] font-mono uppercase tracking-[0.3em] text-primary font-bold inline-block">
             Live Chat Feature
@@ -45,7 +42,8 @@ export default function ChatsComingSoon() {
           </h1>
 
           <p className="text-xs sm:text-sm text-neutral-400 leading-relaxed max-w-md mx-auto">
-            Connect, share, and grow together in our new chat feature. Engage in meaningful conversations with your community and friends.
+            Connect, share, and grow together in our new chat feature.{" "}
+            Engage in meaningful conversations with your community and friends.
           </p>
         </motion.div>
 
