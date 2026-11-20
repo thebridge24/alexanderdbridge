@@ -10,14 +10,14 @@ import { AppleTypewriterText } from "@/app/components/ui/AppleTypewriterText";
 export default function Direct() {
     return (
         <motion.div
-            className="min-h-dvh bg-black text-white flex flex-col py-6 relative overflow-hidden"
+            className="min-h-screen bg-black text-white py-6"
         >
             <div className="flex items-center justify-between px-3">
                 <AppleTypewriterText text="Messages" className="text-2xl" />
                 <LuSearch />
             </div>
 
-            <div className="space-y-2 px-3">
+            <div className="space-y-2 px-3 my-4">
                 <div className="flex items-center justify-between">
                     <AppleTypewriterText text="Groups" />
                     <Link href="/groups">
@@ -58,50 +58,49 @@ export default function Direct() {
                 </div>
             </div>
 
-            <motion.div
+            <motion.ul
                 initial={{ opacity: 0, y: 50 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
+                className="rounded-3xl bg-neutral-950 border border-neutral-900 overflow-hidden divide-y divide-neutral-900"
             >
-                <ul className="mt-6 px-3 dark:bg-zinc-800 rounded-lg shadow-md">
-                    <ChatTile
-                        id="1"
-                        sender="John Doe"
-                        unread={0}
-                        message="Hello, how are you doing?"
-                        timestamp={new Date()}
-                        isRead={false}
-                        avatar="/stack_menu_logo.png"
-                    />
-                    <ChatTile
-                        id="2"
-                        sender="John Doe"
-                        unread={0}
-                        message="Hello, how are you doing today that is that message?"
-                        timestamp={new Date()}
-                        isRead={true}
-                        avatar="/stact-gate_black_on_white.png"
-                    />
-                    <ChatTile
-                        id="3"
-                        sender="John Doe"
-                        unread={0}
-                        message="Hello, how are you doing?"
-                        timestamp={new Date()}
-                        isRead={true}
-                        avatar="/stack_menu_logo.png"
-                    />
-                    <ChatTile
-                        id="4"
-                        sender="John Doe"
-                        unread={3}
-                        message="Hello, how are you doing?"
-                        timestamp={new Date()}
-                        isRead={false}
-                        avatar="/stact-gate_black_on_white.png"
-                    />
-                </ul>
-            </motion.div>
+                <ChatTile
+                    id="1"
+                    sender="John Doe"
+                    unread={0}
+                    message="Hello, how are you doing?"
+                    timestamp={new Date()}
+                    isRead={false}
+                    avatar="/stack_menu_logo.png"
+                />
+                <ChatTile
+                    id="2"
+                    sender="John Doe"
+                    unread={0}
+                    message="Hello, how are you doing today that is that message?"
+                    timestamp={new Date()}
+                    isRead={true}
+                    avatar="/stact-gate_black_on_white.png"
+                />
+                <ChatTile
+                    id="3"
+                    sender="John Doe"
+                    unread={0}
+                    message="Hello, how are you doing?"
+                    timestamp={new Date()}
+                    isRead={true}
+                    avatar="/stack_menu_logo.png"
+                />
+                <ChatTile
+                    id="4"
+                    sender="John Doe"
+                    unread={3}
+                    message="Hello, how are you doing?"
+                    timestamp={new Date()}
+                    isRead={false}
+                    avatar="/stact-gate_black_on_white.png"
+                />
+            </motion.ul>
         </motion.div>
     );
 }

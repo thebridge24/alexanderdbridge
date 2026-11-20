@@ -4,10 +4,10 @@ import { ChatTileProps } from "../types/ui";
 
 export default function ChatTile(chat: ChatTileProps) {
     return (
-        <li className="relative hover:bg-zinc-800 hover:shadow-lg transition-shadow duration-300">
+        <li className="relative">
             <Link
                 href={`/chats/${chat.id}`}
-                className="flex items-center gap-2 p-3 hover:bg-gray-800 transition-colors duration-300 rounded-lg"
+                className="flex items-center gap-2 p-3 hover:bg-neutral-900/50 transition-colors"
             >
                 <Avatar src={chat.avatar} alt={`${chat.sender}'s avatar`} />
 
@@ -25,7 +25,7 @@ export default function ChatTile(chat: ChatTileProps) {
                         </p>
 
                         {chat.unread > 0 ? (
-                            <span className="shrink-0 min-w-5 h-5 rounded-full grid place-items-center text-sm text-white bg-red-500">
+                            <span className="shrink-0 min-w-5 h-5 rounded-full grid place-items-center text-sm  bg-[#ff0000]">
                                 {chat.unread}
                             </span>
                         ) : chat.isRead ? (
