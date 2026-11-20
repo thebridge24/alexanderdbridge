@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import ChatTile from "../components/ChatTile";
+import GroupTile from "../components/GroupTile";
 import { LuSearch, LuChevronRight } from "react-icons/lu";
 import { AppleTypewriterText } from "@/app/components/ui/AppleTypewriterText";
 
@@ -14,14 +15,38 @@ export default function Direct() {
                 <LuSearch />
             </div>
 
-            <div className="">
+            <div className="space-y-2">
                 <div className="flex items-center justify-between">
                     <AppleTypewriterText text="Groups" />
-                    <LuChevronRight />
+                    <Link href="/groups">
+                        <LuChevronRight />
+                    </Link>
                 </div>
-                <div className="flex items-center justify-between">
-                    <h3>Groups</h3>
-                    <LuChevronRight />
+                <div className="flex items-center gap-3 overflow-x-auto py-2">
+                    <GroupTile
+                        id="1"
+                        unread={0}
+                        sender="Alice Smith"
+                        name="Jesus Community"
+                        avatar="/stack_menu_logo.png"
+                        lastMessage="Hello, everyone!"
+                        participants={[
+                            "/stack_menu_logo.png",
+                            "/stact-gate_black_on_white.png"
+                        ]}
+                    />
+                    <GroupTile
+                        id="2"
+                        unread={3}
+                        sender="John Smith"
+                        name="Winners circle"
+                        avatar="/business.png"
+                        lastMessage="The time is not here"
+                        participants={[
+                            "/stack_menu_logo.png",
+                            "/stact-gate_black_on_white.png"
+                        ]}
+                    />
                 </div>
             </div>
 
@@ -41,7 +66,7 @@ export default function Direct() {
                         avatar="/stack_menu_logo.png"
                     />
                     <ChatTile
-                        id="1"
+                        id="2"
                         sender="John Doe"
                         unread={0}
                         message="Hello, how are you doing today that is that message?"
@@ -50,7 +75,7 @@ export default function Direct() {
                         avatar="/stact-gate_black_on_white.png"
                     />
                     <ChatTile
-                        id="1"
+                        id="3"
                         sender="John Doe"
                         unread={0}
                         message="Hello, how are you doing?"
@@ -59,7 +84,7 @@ export default function Direct() {
                         avatar="/stack_menu_logo.png"
                     />
                     <ChatTile
-                        id="1"
+                        id="4"
                         sender="John Doe"
                         unread={3}
                         message="Hello, how are you doing?"
