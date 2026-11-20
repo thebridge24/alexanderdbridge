@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { HiChat, HiHeart } from "react-icons/hi";
-import Avatar from "./components/Avatar";
 
 export default function ChatsComingSoon() {
   return (
-    <div className="min-h-[85vh] bg-black text-white flex flex-col items-center justify-center px-6 py-12 relative overflow-hidden">
+    <main className="min-h-[85vh] bg-black text-white flex flex-col items-center justify-center px-6 py-12 relative overflow-hidden">
       {/* Background Ambient Red Glow */}
       <div className="absolute size-96 rounded-full bg-primary/10 blur-[120px] pointer-events-none -z-10" />
 
@@ -23,8 +22,6 @@ export default function ChatsComingSoon() {
             <HiChat className="size-20 text-primary" />
           </motion.div>
         </div>
-
-        <Avatar />
 
         {/* Content Section */}
         <motion.div
@@ -62,6 +59,6 @@ export default function ChatsComingSoon() {
           </Link>
         </motion.div>
       </div>
-    </div>
+    </main>
   );
 }
