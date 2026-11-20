@@ -7,9 +7,20 @@ export interface AvatarProps {
     className?: string; // Optional additional CSS classes
 }
 
+// Group Tile Props
+export interface GroupTileProps {
+    id: string; // Unique identifier for the group tile
+    name: string; // Name of the group
+    sender: string; // Name of the sender of the last message
+    unread: number; // Count of unread messages in the group
+    avatar: string; // Source URL for the group's avatar image
+    participants: string[]; // List of participant avatar URLs
+    lastMessage: string; // Content of the last message in the group
+}
+
 // Chat Tile Props
 export interface ChatTileProps {
-    id: string; // Unique identifier for the chat message
+    id: string; // Unique identifier for the chat tile
     sender: string; // Name of the sender
     unread: number; // Count of unread messages
     message: string; // Content of the chat message
