@@ -9,13 +9,15 @@ import { AppleTypewriterText } from "@/app/components/ui/AppleTypewriterText";
 
 export default function Direct() {
     return (
-        <div className="min-h-dvh bg-black text-white flex flex-col px-3 py-6 relative overflow-hidden">
-            <div className="flex items-center justify-between">
+        <motion.div
+            className="min-h-dvh bg-black text-white flex flex-col py-6 relative overflow-hidden"
+        >
+            <div className="flex items-center justify-between px-3">
                 <AppleTypewriterText text="Messages" className="text-2xl" />
                 <LuSearch />
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 px-3">
                 <div className="flex items-center justify-between">
                     <AppleTypewriterText text="Groups" />
                     <Link href="/groups">
@@ -31,6 +33,12 @@ export default function Direct() {
                         avatar="/stack_menu_logo.png"
                         lastMessage="Hello, everyone!"
                         participants={[
+                            "/stack_menu_logo.png",
+                            "/stact-gate_black_on_white.png",
+                            "/stack_menu_logo.png",
+                            "/stact-gate_black_on_white.png",
+                            "/stack_menu_logo.png",
+                            "/stact-gate_black_on_white.png",
                             "/stack_menu_logo.png",
                             "/stact-gate_black_on_white.png"
                         ]}
@@ -55,7 +63,7 @@ export default function Direct() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
             >
-                <ul className="mt-6 space-y-3">
+                <ul className="mt-6 px-3 dark:bg-zinc-800 rounded-lg shadow-md">
                     <ChatTile
                         id="1"
                         sender="John Doe"
@@ -94,6 +102,6 @@ export default function Direct() {
                     />
                 </ul>
             </motion.div>
-        </div>
+        </motion.div>
     );
 }

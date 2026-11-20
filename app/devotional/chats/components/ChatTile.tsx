@@ -4,7 +4,7 @@ import { ChatTileProps } from "../types/ui";
 
 export default function ChatTile(chat: ChatTileProps) {
     return (
-        <li className="relative dark:bg-zinc-800 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300">
+        <li className="relative hover:bg-zinc-800 hover:shadow-lg transition-shadow duration-300">
             <Link
                 href={`/chats/${chat.id}`}
                 className="flex items-center gap-2 p-3 hover:bg-gray-800 transition-colors duration-300 rounded-lg"
