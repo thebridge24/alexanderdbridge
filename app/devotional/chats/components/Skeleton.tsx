@@ -49,7 +49,7 @@ export function GroupTileSkeleton() {
             <div className="flex min-w-0 items-center">
                 <div className="size-12.5 shrink-0 rounded-full border border-neutral-700 bg-neutral-800 animate-pulse" />
                 <div className="mx-2 h-3.5 flex-1 max-w-40 rounded-full bg-neutral-800 animate-pulse" />
-                <div className="size-5 shrink-0 rounded-full bg-neutral-800 animate-pulse" />
+                <div className="ml-auto size-5 shrink-0 rounded-full bg-neutral-800 animate-pulse" />
             </div>
 
             <div className="my-3 h-2.5 w-full max-w-48 rounded-full bg-neutral-900 animate-pulse" />

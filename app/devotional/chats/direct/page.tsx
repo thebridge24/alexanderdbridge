@@ -2,12 +2,21 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import ChatTile from "../components/ChatTile";
-import GroupTile from "../components/GroupTile";
+import { useEffect, useState } from "react";
+import { chatTiles, groupTiles } from "../data/data";
 import { LuSearch, LuChevronRight } from "react-icons/lu";
 import { AppleTypewriterText } from "@/app/components/ui/AppleTypewriterText";
+import { ChatTile, GroupTile, ChatTileSkeleton, GroupTileSkeleton } from "../components";
 
 export default function Direct() {
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        const timer = window.setTimeout(() => setIsLoading(false), 900);
+
+        return () => window.clearTimeout(timer);
+    }, []);
+
     return (
         <motion.div className="py-6">
             <header className="flex items-center justify-between px-3">
@@ -28,100 +37,34 @@ export default function Direct() {
                         <LuChevronRight size={22} />
                     </Link>
                 </div>
-                <div className="flex snap-x snap-mandatory scrollbar-none gap-4 overflow-x-auto">
-                    <GroupTile
-                        id="1"
-                        unread={0}
-                        sender="Alice Smith"
-                        name="Jesus Community"
-                        avatar="/stack_menu_logo.png"
-                        lastMessage="Hello, everyone!"
-                        participants={[
-                            "/stack_menu_logo.png",
-                            "/stact-gate_black_on_white.png",
-                            "/stack_menu_logo.png",
-                            "/stact-gate_black_on_white.png",
-                            "/stack_menu_logo.png",
-                            "/stact-gate_black_on_white.png",
-                            "/stack_menu_logo.png",
-                            "/stact-gate_black_on_white.png"
-                        ]}
-                    />
-                    <GroupTile
-                        id="2"
-                        unread={3}
-                        sender="John Smith"
-                        name="Winners circle"
-                        avatar="/business.png"
-                        lastMessage="The time is not here and I am not waiting for the time to show up now"
-                        participants={[
-                            "/stack_menu_logo.png",
-                            "/stact-gate_black_on_white.png"
-                        ]}
-                    />
-                    <GroupTile
-                        id="3"
-                        unread={5}
-                        sender="Alice Smith"
-                        name="Jesus Community"
-                        avatar="/stack_menu_logo.png"
-                        lastMessage="Hello, everyone!"
-                        participants={[
-                            "/stack_menu_logo.png",
-                            "/stact-gate_black_on_white.png",
-                            "/stack_menu_logo.png",
-                            "/stact-gate_black_on_white.png",
-                            "/stack_menu_logo.png",
-                            "/stact-gate_black_on_white.png",
-                            "/stack_menu_logo.png",
-                            "/stact-gate_black_on_white.png"
-                        ]}
-                    />
+                <div
+                    aria-busy={isLoading}
+                    className="flex snap-x snap-mandatory scrollbar-none gap-4 overflow-x-auto"
+                >
+                    {isLoading
+                        ? groupTiles.map((group) => (
+                            <GroupTileSkeleton key={group.id} />
+                        ))
+                        : groupTiles.map((group) => (
+                            <GroupTile key={group.id} {...group} />
+                        ))}
                 </div>
             </div>
 
             <motion.ul
-                initial={{ opacity: 0, y: 50 }}
+                aria-busy={isLoading}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
+                initial={{ opacity: 0, y: 50 }}
                 className="rounded-t-3xl bg-neutral-950 border border-neutral-900 overflow-hidden divide-y divide-neutral-900"
             >
-                <ChatTile
-                    id="1"
-                    sender="John Doe Is Man Your Boat"
-                    unread={0}
-                    message="Hello, how are you doing?"
-                    timestamp={new Date()}
-                    isRead={false}
-                    avatar="/stack_menu_logo.png"
-                />
-                <ChatTile
-                    id="2"
-                    sender="John Doe"
-                    unread={0}
-                    message="Hello, how are you doing today that is that message?"
-                    timestamp={new Date()}
-                    isRead={true}
-                    avatar="/stact-gate_black_on_white.png"
-                />
-                <ChatTile
-                    id="3"
-                    sender="John Doe"
-                    unread={0}
-                    message="Hello, how are you doing?"
-                    timestamp={new Date()}
-                    isRead={true}
-                    avatar="/stack_menu_logo.png"
-                />
-                <ChatTile
-                    id="4"
-                    sender="John Doe"
-                    unread={3}
-                    message="Hello, how are you doing?"
-                    timestamp={new Date()}
-                    isRead={false}
-                    avatar="/stact-gate_black_on_white.png"
-                />
+                {isLoading
+                    ? chatTiles.map((chat) => (
+                        <ChatTileSkeleton key={chat.id} />
+                    ))
+                    : chatTiles.map((chat) => (
+                        <ChatTile key={chat.id} {...chat} />
+                    ))}
             </motion.ul>
         </motion.div>
     );
