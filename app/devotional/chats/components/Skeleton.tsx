@@ -1,25 +1,11 @@
-import { motion, Variants } from "framer-motion";
-
-const skeletonItemVariants: Variants = {
-    hidden: {
-        y: 12,
-        opacity: 0,
-    },
-    visible: {
-        y: 0,
-        opacity: 1,
-        transition: {
-            duration: 0.3,
-            ease: "easeOut" as const,
-        },
-    },
-};
+import { motion } from "framer-motion";
+import { tileItemVariants } from "../types/ui";
 
 export function ChatTileSkeleton() {
     return (
         <motion.li
             aria-hidden="true"
-            variants={skeletonItemVariants}
+            variants={tileItemVariants}
             className="flex items-center gap-2 p-3"
         >
             <div className="size-12.5 shrink-0 rounded-full border border-neutral-700 bg-neutral-800 animate-pulse" />
@@ -43,7 +29,7 @@ export function GroupTileSkeleton() {
     return (
         <motion.div
             aria-hidden="true"
-            variants={skeletonItemVariants}
+            variants={tileItemVariants}
             className="snap-start flex-none box-border w-[75vw] min-w-70 max-w-100 md:w-[32vw] md:max-w-87.5 xl:w-[24vw] xl:max-w-[320px] rounded-3xl p-5 bg-neutral-950 border border-neutral-900"
         >
             <div className="flex min-w-0 items-center">

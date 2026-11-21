@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { groupTiles } from "../data/data";
 import { useEffect, useState } from "react";
+import { tileListVariants } from "../types/ui";
 import { Header, ChatTile, ChatTileSkeleton } from "../components";
 
 export default function Groups() {
@@ -18,9 +19,13 @@ export default function Groups() {
         <motion.div>
             <Header back heading="Groups" />
 
-            <ul
+            <motion.ul
+                initial="hidden"
+                animate="visible"
                 aria-busy={isLoading}
-                className="mt-4 rounded-t-3xl border border-neutral-900 overflow-hidden divide-y divide-neutral-900"
+                variants={tileListVariants}
+                key={isLoading ? "group-skeletons" : "groups"}
+                className="overflow-hidden mt-4 divide-y divide-neutral-900"
             >
                 {isLoading
                     ? groupTiles.map((group) => (
@@ -28,8 +33,8 @@ export default function Groups() {
                     ))
                     : groupTiles.map((group) => (
                         <ChatTile
-                            key={group.id}
                             id={group.id}
+                            key={group.id}
                             sender={group.sender}
                             unread={group.unread}
                             avatar={group.avatar}
@@ -39,7 +44,7 @@ export default function Groups() {
                             timestamp={new Date("2026-11-21T11:50:00")}
                         />
                     ))}
-            </ul>
+            </motion.ul>
         </motion.div>
     );
 }

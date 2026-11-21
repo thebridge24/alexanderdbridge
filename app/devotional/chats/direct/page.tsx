@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { tileListVariants } from "../types/ui";
 import { LuChevronRight } from "react-icons/lu";
 import { chatTiles, groupTiles } from "../data/data";
 import { Header, ChatTile, GroupTile, ChatTileSkeleton, GroupTileSkeleton } from "../components";
@@ -17,7 +18,7 @@ export default function Direct() {
     }, []);
 
     return (
-        <motion.div>
+        <div>
             <Header heading="Messages" />
 
             <div className="space-y-3 px-3 my-4">
@@ -27,8 +28,12 @@ export default function Direct() {
                         <LuChevronRight size={22} />
                     </Link>
                 </div>
-                <div
+                <motion.div
+                    initial="hidden"
+                    animate="visible"
                     aria-busy={isLoading}
+                    variants={tileListVariants}
+                    key={isLoading ? "group-skeletons" : "groups"}
                     className="flex snap-x snap-mandatory scrollbar-none gap-4 overflow-x-auto"
                 >
                     {isLoading
@@ -38,11 +43,15 @@ export default function Direct() {
                         : groupTiles.map((group) => (
                             <GroupTile key={group.id} {...group} />
                         ))}
-                </div>
+                </motion.div>
             </div>
 
-            <ul
+            <motion.ul
+                initial="hidden"
+                animate="visible"
                 aria-busy={isLoading}
+                variants={tileListVariants}
+                key={isLoading ? "chat-skeletons" : "chats"}
                 className="rounded-t-3xl border border-neutral-900 overflow-hidden divide-y divide-neutral-900"
             >
                 {isLoading
@@ -52,7 +61,7 @@ export default function Direct() {
                     : chatTiles.map((chat) => (
                         <ChatTile key={chat.id} {...chat} />
                     ))}
-            </ul>
-        </motion.div>
+            </motion.ul>
+        </div>
     );
 }

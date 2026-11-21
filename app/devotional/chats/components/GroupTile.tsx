@@ -1,9 +1,13 @@
 import Avatar from "./Avatar";
-import { GroupTileProps } from "../types/ui";
+import { motion } from "framer-motion";
+import { GroupTileProps, tileItemVariants } from "../types/ui";
 
 export default function GroupTile(group: GroupTileProps) {
     return (
-        <div className="snap-start flex-none box-border w-[75vw] min-w-70 max-w-100 md:w-[32vw] md:max-w-87.5 xl:w-[24vw] xl:max-w-[320px] rounded-3xl p-5 border border-neutral-900 hover:bg-neutral-900/50 transition-colors">
+        <motion.div
+            variants={tileItemVariants}
+            className="snap-start flex-none box-border w-[75vw] min-w-70 max-w-100 md:w-[32vw] md:max-w-87.5 xl:w-[24vw] xl:max-w-[320px] cursor-pointer rounded-3xl p-5 border border-neutral-900 hover:bg-neutral-900/50 transition-colors"
+        >
             <div className="flex min-w-0">
                 <Avatar src={group.avatar} alt={group.name} />
                 <h3 className="font-bold flex-1 self-center text-sm overflow-hidden text-ellipsis whitespace-nowrap min-w-0 ml-2">
@@ -37,6 +41,6 @@ export default function GroupTile(group: GroupTileProps) {
                     </span>
                 )}
             </div>
-        </div>
+        </motion.div>
     );
 }
