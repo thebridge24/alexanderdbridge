@@ -23,12 +23,12 @@ export default function ChatTile(chat: ChatTileProps) {
                         <h3 className="text-xs font-bold leading-snug truncate max-w-36">
                             {chat.groupName ?? chat.sender}
                         </h3>
-                        <time className="shrink-0 text-xs text-zinc-400 whitespace-nowrap">11:50 AM</time>
+                        <time className="shrink-0 text-xs text-neutral-500 whitespace-nowrap">11:50 AM</time>
                     </div>
 
                     {/* Second row: Message and status */}
                     <div className="flex items-center justify-between gap-2 min-w-0">
-                        <p className="flex-1 min-w-0 overflow-hidden truncate text-[11px] text-neutral-400 font-mono">
+                        <p className="flex-1 text-neutral-500 min-w-0 overflow-hidden truncate text-[11px] font-mono">
                             {chat.groupName && (
                                 <span className="font-bold">{chat.sender.split(" ")[0]}: </span>
                             )}
@@ -40,7 +40,7 @@ export default function ChatTile(chat: ChatTileProps) {
                                 {chat.unread}
                             </span>
                         ) : chat.isRead ? (
-                            <BsCheck2 className="shrink-0 text-zinc-400" />
+                            <BsCheck2 className="shrink-0 text-neutral-500" />
                         ) :
                             <BsCheck2All className="shrink-0 text-green-500" />
                         }

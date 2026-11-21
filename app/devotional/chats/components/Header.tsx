@@ -15,7 +15,7 @@ export default function Header({ back, heading }: HeaderProps) {
                     onClick={() => router.back()}
                     className="p-2.5 rounded-full hover:bg-neutral-900 text-neutral-300 hover:text-white transition-colors cursor-pointer"
                 >
-                    <LuChevronLeft size={16} />
+                    <LuChevronLeft size={22} />
                 </button>
             )}
 

@@ -20,7 +20,7 @@ export default function Groups() {
 
             <ul
                 aria-busy={isLoading}
-                className="mt-4 rounded-t-3xl bg-neutral-950 border border-neutral-900 overflow-hidden divide-y divide-neutral-900"
+                className="mt-4 rounded-t-3xl border border-neutral-900 overflow-hidden divide-y divide-neutral-900"
             >
                 {isLoading
                     ? groupTiles.map((group) => (

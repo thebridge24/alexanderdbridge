@@ -3,7 +3,7 @@ import { GroupTileProps } from "../types/ui";
 
 export default function GroupTile(group: GroupTileProps) {
     return (
-        <div className="snap-start flex-none box-border w-[75vw] min-w-70 max-w-100 md:w-[32vw] md:max-w-87.5 xl:w-[24vw] xl:max-w-[320px] rounded-3xl p-5 bg-neutral-950 border border-neutral-900 hover:bg-neutral-900/50 transition-colors">
+        <div className="snap-start flex-none box-border w-[75vw] min-w-70 max-w-100 md:w-[32vw] md:max-w-87.5 xl:w-[24vw] xl:max-w-[320px] rounded-3xl p-5 border border-neutral-900 hover:bg-neutral-900/50 transition-colors">
             <div className="flex min-w-0">
                 <Avatar src={group.avatar} alt={group.name} />
                 <h3 className="font-bold flex-1 self-center text-sm overflow-hidden text-ellipsis whitespace-nowrap min-w-0 ml-2">
@@ -16,14 +16,20 @@ export default function GroupTile(group: GroupTileProps) {
                 )}
             </div>
 
-            <p className="text-[11px] leading-snug truncate w-full min-w-0 max-w-full text-zinc-400 my-3 overflow-hidden text-ellipsis whitespace-nowrap">
+            <p className="text-[11px] leading-snug truncate w-full min-w-0 max-w-full text-neutral-500 my-3 overflow-hidden text-ellipsis whitespace-nowrap">
                 <span className="font-bold">{group.sender.split(" ")[0]}:{" "}</span>
                 {group.lastMessage}
             </p>
 
             <div className="flex -space-x-2 overflow-hidden">
                 {group.participants.slice(0, 3).map((participant, index) => (
-                    <Avatar key={index} src={participant} alt={`Participant ${index + 1}`} size={30} />
+                    <Avatar
+                        size={28}
+                        key={index}
+                        src={participant}
+                        alt={`Participant ${index + 1}`}
+                        className="border-2 border-black"
+                    />
                 ))}
                 {group.participants.length > 3 && (
                     <span className="grid place-items-center text-xs font-bold text-neutral-300 ml-3">

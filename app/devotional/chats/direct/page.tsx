@@ -43,7 +43,7 @@ export default function Direct() {
 
             <ul
                 aria-busy={isLoading}
-                className="rounded-t-3xl bg-neutral-950 border border-neutral-900 overflow-hidden divide-y divide-neutral-900"
+                className="rounded-t-3xl border border-neutral-900 overflow-hidden divide-y divide-neutral-900"
             >
                 {isLoading
                     ? chatTiles.map((chat) => (
