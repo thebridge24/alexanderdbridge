@@ -32,4 +32,5 @@ export interface ChatTileProps {
     timestamp: Date; // Timestamp of when the message was sent
     isRead: boolean; // Indicates if the message has been read
     avatar: string; // Source URL for the sender's avatar image
+    groupName?: string; // Group name for group chat tiles
 }

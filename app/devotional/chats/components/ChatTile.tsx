@@ -7,21 +7,31 @@ export default function ChatTile(chat: ChatTileProps) {
     return (
         <li className="relative">
             <Link
-                href={`/${chat.id}`}
+                href={chat.groupName
+                    ? `/devotional/chats/groups/${chat.id}`
+                    : `/devotional/chats/direct/${chat.id}`}
                 className="flex items-center gap-2 p-3 hover:bg-neutral-900/50 transition-colors"
             >
-                <Avatar src={chat.avatar} alt={`${chat.sender}'s avatar`} />
+                <Avatar
+                    src={chat.avatar}
+                    alt={chat.groupName ? `${chat.groupName} avatar` : `${chat.sender}'s avatar`}
+                />
 
                 <div className="flex-1 min-w-0 flex flex-col">
                     {/* First row: Name and timestamp */}
                     <div className="flex items-center justify-between gap-2 min-w-0">
-                        <h3 className="text-xs font-bold leading-snug truncate max-w-36">{chat.sender}</h3>
+                        <h3 className="text-xs font-bold leading-snug truncate max-w-36">
+                            {chat.groupName ?? chat.sender}
+                        </h3>
                         <time className="shrink-0 text-xs text-zinc-400 whitespace-nowrap">11:50 AM</time>
                     </div>
 
                     {/* Second row: Message and status */}
                     <div className="flex items-center justify-between gap-2 min-w-0">
                         <p className="flex-1 min-w-0 overflow-hidden truncate text-[11px] text-neutral-400 font-mono">
+                            {chat.groupName && (
+                                <span className="font-bold">{chat.sender.split(" ")[0]}: </span>
+                            )}
                             {chat.message}
                         </p>
 

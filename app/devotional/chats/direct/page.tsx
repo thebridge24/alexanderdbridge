@@ -18,13 +18,13 @@ export default function Direct() {
     }, []);
 
     return (
-        <motion.div className="py-6">
+        <motion.div>
             <Header heading="Messages" />
 
             <div className="space-y-3 px-3 my-4">
                 <div className="flex items-center justify-between">
                     <AppleTypewriterText text="Groups" />
-                    <Link href="/groups">
+                    <Link href="/devotional/chats/groups">
                         <LuChevronRight size={22} />
                     </Link>
                 </div>
@@ -42,11 +42,8 @@ export default function Direct() {
                 </div>
             </div>
 
-            <motion.ul
+            <ul
                 aria-busy={isLoading}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                initial={{ opacity: 0, y: 50 }}
                 className="rounded-t-3xl bg-neutral-950 border border-neutral-900 overflow-hidden divide-y divide-neutral-900"
             >
                 {isLoading
@@ -56,7 +53,7 @@ export default function Direct() {
                     : chatTiles.map((chat) => (
                         <ChatTile key={chat.id} {...chat} />
                     ))}
-            </motion.ul>
+            </ul>
         </motion.div>
     );
 }

@@ -4,7 +4,7 @@ import { AppleTypewriterText } from "@/app/components/ui/AppleTypewriterText";
 
 export default function Header({ heading }: HeaderProps) {
     return (
-        <header className="flex items-center justify-between px-3">
+        <header className="flex items-center justify-between p-3 border-b border-white/10">
             <AppleTypewriterText text={heading} className="text-2xl" />
             <button
                 type="button"
