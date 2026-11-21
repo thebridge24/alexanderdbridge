@@ -16,7 +16,7 @@ export default function Groups() {
 
     return (
         <motion.div>
-            <Header heading="Groups" />
+            <Header back heading="Groups" />
 
             <ul
                 aria-busy={isLoading}

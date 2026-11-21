@@ -5,7 +5,6 @@ import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { LuChevronRight } from "react-icons/lu";
 import { chatTiles, groupTiles } from "../data/data";
-import { AppleTypewriterText } from "@/app/components/ui/AppleTypewriterText";
 import { Header, ChatTile, GroupTile, ChatTileSkeleton, GroupTileSkeleton } from "../components";
 
 export default function Direct() {
@@ -23,7 +22,7 @@ export default function Direct() {
 
             <div className="space-y-3 px-3 my-4">
                 <div className="flex items-center justify-between">
-                    <AppleTypewriterText text="Groups" />
+                    <h2 className="tracking-tight font-bold">Groups</h2>
                     <Link href="/devotional/chats/groups">
                         <LuChevronRight size={22} />
                     </Link>

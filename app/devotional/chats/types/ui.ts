@@ -1,7 +1,8 @@
 
 // Header Props
 export interface HeaderProps {
-    heading: string // Heading text for the header
+    back?: boolean; // Indicates if a back button should be displayed
+    heading: string; // Heading text for the AppleTypewriterText component
 }
 
 // Avatar Props
