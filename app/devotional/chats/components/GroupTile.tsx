@@ -3,19 +3,21 @@ import { GroupTileProps } from "../types/ui";
 
 export default function GroupTile(group: GroupTileProps) {
     return (
-        <div className="rounded-3xl min-w-70 p-5 bg-neutral-950 border border-neutral-900 hover:bg-neutral-900/50 transition-colors">
-            <div className="flex">
-                <Avatar src={group.avatar} alt={group.name} className="rounded-lg" />
-                <h3 className="font-bold self-center text-sm overflow-hidden text-ellipsis whitespace-nowrap min-w-0 ml-2">{group.name}</h3>
+        <div className="snap-start flex-none box-border w-[75vw] min-w-70 max-w-100 md:w-[32vw] md:max-w-87.5 xl:w-[24vw] xl:max-w-[320px] rounded-3xl p-5 bg-neutral-950 border border-neutral-900 hover:bg-neutral-900/50 transition-colors">
+            <div className="flex min-w-0">
+                <Avatar src={group.avatar} alt={group.name} />
+                <h3 className="font-bold flex-1 self-center text-sm overflow-hidden text-ellipsis whitespace-nowrap min-w-0 ml-2">
+                    {group.name}
+                </h3>
                 {group.unread > 0 && (
-                    <span className="shrink-0 min-w-5 h-5 rounded-full grid place-items-center text-sm bg-[#ff0000] ml-auto">
+                    <span className="shrink-0 size-5 rounded-full grid place-items-center text-xs bg-[#ff0000] ml-auto">
                         {group.unread}
                     </span>
                 )}
             </div>
 
-            <p className=" text-zinc-400 my-2 overflow-hidden text-ellipsis whitespace-nowrap min-w-0">
-                <span className="font-medium">{group.sender.split(" ")[0]}:{" "}</span>
+            <p className="text-[11px] leading-snug truncate w-full min-w-0 max-w-full text-zinc-400 my-3 overflow-hidden text-ellipsis whitespace-nowrap">
+                <span className="font-bold">{group.sender.split(" ")[0]}:{" "}</span>
                 {group.lastMessage}
             </p>
 
