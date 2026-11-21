@@ -1,5 +1,6 @@
 // Barrel file for chat components
 export * from "./Skeleton";
 export { default as Avatar } from "./Avatar";
+export { default as Header } from "./Header";
 export { default as ChatTile } from "./ChatTile";
 export { default as GroupTile } from "./GroupTile";

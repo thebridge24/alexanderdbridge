@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { LuChevronRight } from "react-icons/lu";
 import { chatTiles, groupTiles } from "../data/data";
-import { LuSearch, LuChevronRight } from "react-icons/lu";
 import { AppleTypewriterText } from "@/app/components/ui/AppleTypewriterText";
-import { ChatTile, GroupTile, ChatTileSkeleton, GroupTileSkeleton } from "../components";
+import { Header, ChatTile, GroupTile, ChatTileSkeleton, GroupTileSkeleton } from "../components";
 
 export default function Direct() {
     const [isLoading, setIsLoading] = useState(true);
@@ -19,16 +19,7 @@ export default function Direct() {
 
     return (
         <motion.div className="py-6">
-            <header className="flex items-center justify-between px-3">
-                <AppleTypewriterText text="Messages" className="text-2xl" />
-                <button
-                    type="button"
-                    aria-label="Search..."
-                    className="size-10 cursor-pointer grid place-items-center border rounded-full border-neutral-800 text-neutral-300 hover:text-white transition-all"
-                >
-                    <LuSearch size={15} />
-                </button>
-            </header>
+            <Header heading="Messages" />
 
             <div className="space-y-3 px-3 my-4">
                 <div className="flex items-center justify-between">

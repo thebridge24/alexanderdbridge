@@ -1,4 +1,9 @@
 
+// Header Props
+export interface HeaderProps {
+    heading: string // Heading text for the header
+}
+
 // Avatar Props
 export interface AvatarProps {
     src?: string; // Source URL for the avatar image
