@@ -4,13 +4,44 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { LuChevronRight } from "react-icons/lu";
+import { ChatSearchItem } from "../types/types";
 import { chatTiles, groupTiles } from "../data/data";
 import { tileListVariants } from "../types/animations";
-import { Header, ChatTile, GroupTile, ChatTileSkeleton, GroupTileSkeleton } from "../components";
+import { Header, ChatTile, GroupTile, ChatSearch, ChatTileSkeleton, GroupTileSkeleton } from "../components";
 
 export default function Direct() {
     const [isLoading, setIsLoading] = useState(true);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+
+    // todo: Example data. To be replaced with your actual API results.
+    const searchItems: ChatSearchItem[] = [
+        {
+            id: "1",
+            type: "direct",
+            title: "John Doe",
+            subtitle: "@johndoe",
+            meta: "Start a conversation",
+        },
+        {
+            id: "2",
+            type: "group",
+            title: "Developers Community",
+            subtitle: "Frontend and backend developers",
+            meta: "24 members",
+        },
+        {
+            id: "3",
+            type: "group",
+            title: "Project Discussion",
+            subtitle: "You: I'll send the update shortly",
+            meta: "Last conversation",
+        },
+    ];
+
+    const handleSelectChat = (item: ChatSearchItem) => {
+        // todo: open the selected conversation.
+        console.log("Selected:", item);
+    };
 
     useEffect(() => {
         const timer = window.setTimeout(() => setIsLoading(false), 900);
@@ -63,6 +94,14 @@ export default function Direct() {
                         <ChatTile key={chat.id} {...chat} />
                     ))}
             </motion.ul>
+
+            <ChatSearch
+                items={searchItems}
+                isOpen={isSearchOpen}
+                isLoading={isLoading}
+                onSelect={handleSelectChat}
+                onClose={() => setIsSearchOpen(false)}
+            />
         </div>
     );
 }
