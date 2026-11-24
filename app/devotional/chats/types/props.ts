@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { ChatSearchItem } from "./types";
 
 // Header Props
 export interface HeaderProps {
@@ -23,6 +24,17 @@ export interface DrawerProps {
     onClose: () => void; // Callback function to close the drawer
     children: ReactNode; // Content to be rendered inside the drawer
     position?: "left" | "right"; // Optional position of the drawer (default: "right")
+}
+
+
+// Chat Search Props
+export interface ChatSearchProps {
+    isOpen: boolean; // Indicates if the chat search drawer is open
+    items: ChatSearchItem[]; // Array of chat search items to be displayed
+    onClose: () => void; // Callback function to close the chat search drawer
+    error?: string; // Optional error message to be displayed in the chat search drawer
+    isLoading?: boolean; // Optional flag to indicate if the chat search is loading (default: false)
+    onSelect: (item: ChatSearchItem) => void; // Callback function when a chat search item is selected
 }
 
 // Group Tile Props

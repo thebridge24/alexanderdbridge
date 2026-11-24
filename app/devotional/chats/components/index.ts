@@ -5,3 +5,4 @@ export { default as Drawer } from "./Drawer";
 export { default as Header } from "./Header";
 export { default as ChatTile } from "./ChatTile";
 export { default as GroupTile } from "./GroupTile";
+export { default as ChatSearch } from "./ChatSearch";
