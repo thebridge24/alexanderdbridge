@@ -103,7 +103,6 @@ export const chatSearchItems: ChatSearchItem[] = [
     avatar: "/stack_menu_logo.png",
     message: "Hello, how are you doing?",
   },
-
   // DIRECT CHAT: Without avatar
   {
     id: "direct-2",
@@ -112,16 +111,15 @@ export const chatSearchItems: ChatSearchItem[] = [
     meta: "Last seen 2 hours ago",
     message: "Are we still meeting tomorrow?",
   },
-
   // DIRECT CHAT: With avatar, without verification
   {
     id: "direct-3",
     type: "direct",
     sender: "Morris Doe",
     avatar: "/business.png",
+    meta: "Last seen 1 hour ago",
     message: "I've sent you the documents.",
   },
-
   // GROUP CHAT: With avatar
   {
     id: "group-1",
@@ -132,7 +130,6 @@ export const chatSearchItems: ChatSearchItem[] = [
     avatar: "/stack_menu_logo.png",
     message: "Welcome everyone to today's discussion!",
   },
-
   // GROUP CHAT: Without avatar
   {
     id: "group-2",
@@ -142,25 +139,15 @@ export const chatSearchItems: ChatSearchItem[] = [
     groupName: "Developers Hub",
     message: "Has anyone tried the latest Next.js update?",
   },
-
   // GROUP CHAT: With avatar and verification
   {
     id: "group-3",
     type: "group",
     meta: "56 members",
-    sender: "Richard Raphael",
+    sender: "Duke Luke",
     groupName: "Tech Community",
     verificationTier: "verified",
     avatar: "/stack_menu_logo.png",
     message: "I've shared the new project update.",
-  },
-
-  // GROUP CHAT: Without optional metadata
-  {
-    id: "group-4",
-    type: "group",
-    sender: "Jane Doe",
-    groupName: "Prayer Circle",
-    message: "Good morning, everyone!",
   },
 ];

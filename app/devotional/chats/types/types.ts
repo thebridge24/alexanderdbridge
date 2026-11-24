@@ -2,7 +2,7 @@ export type ChatSearchType = "direct" | "group";
 
 export interface ChatSearchItem {
     id: string;
-    meta?: string;
+    meta: string;
     sender: string;
     avatar?: string;
     message: string;
