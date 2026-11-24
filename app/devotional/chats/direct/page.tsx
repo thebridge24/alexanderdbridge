@@ -4,8 +4,8 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { LuChevronRight } from "react-icons/lu";
-import type { ChatSearchItem } from "../types/types";
 import { tileListVariants } from "../types/animations";
+import type { ChatRoomAction, ChatSearchItem } from "../types/types";
 import { chatTiles, groupTiles, chatMessages, chatSearchItems } from "../data/data";
 import { Header, ChatRoom, ChatTile, GroupTile, ChatSearch, ChatTileSkeleton, GroupTileSkeleton } from "../components";
 
@@ -13,12 +13,33 @@ import { Header, ChatRoom, ChatTile, GroupTile, ChatSearch, ChatTileSkeleton, Gr
 export default function Direct() {
     const [isLoading, setIsLoading] = useState(true);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [hiddenRoomIds, setHiddenRoomIds] = useState<Set<string>>(new Set());
     const [selectedRoom, setSelectedRoom] = useState<ChatSearchItem | null>(null);
 
     const handleSelectChat = (item: ChatSearchItem) => {
         setSelectedRoom(item);
         setIsSearchOpen(false);
     };
+
+    const handleSelectRoomById = (roomId: string) => {
+        const room = chatSearchItems.find((item) => item.id === roomId);
+        if (!room) {
+            console.error(`Missing mock chat room data for "${roomId}".`);
+            return;
+        }
+        handleSelectChat(room);
+    };
+
+    const handleRoomAction = (action: ChatRoomAction, room: ChatSearchItem) => {
+        if (action === "report") return;
+
+        setHiddenRoomIds((current) => new Set(current).add(room.id));
+        setSelectedRoom(null);
+    };
+
+    const visibleChatTiles = chatTiles.filter((chat) => !hiddenRoomIds.has(chat.roomId));
+    const visibleGroupTiles = groupTiles.filter((group) => !hiddenRoomIds.has(group.roomId));
+    const visibleSearchItems = chatSearchItems.filter((item) => !hiddenRoomIds.has(item.id));
 
     useEffect(() => {
         const timer = window.setTimeout(() => setIsLoading(false), 900);
@@ -46,22 +67,14 @@ export default function Direct() {
                     className="flex snap-x snap-mandatory scrollbar-none gap-4 overflow-x-auto"
                 >
                     {isLoading
-                        ? groupTiles.map((group) => (
+                        ? visibleGroupTiles.map((group) => (
                             <GroupTileSkeleton key={group.id} />
                         ))
-                        : groupTiles.map((group) => (
+                        : visibleGroupTiles.map((group) => (
                             <GroupTile
                                 key={group.id}
                                 {...group}
-                                onSelect={() => handleSelectChat({
-                                    id: group.roomId,
-                                    type: "group",
-                                    sender: group.sender,
-                                    groupName: group.name,
-                                    avatar: group.avatar,
-                                    meta: `${group.participants.length} members`,
-                                    message: group.lastMessage,
-                                })}
+                                onSelect={() => handleSelectRoomById(group.roomId)}
                             />
                         ))}
                 </motion.div>
@@ -76,21 +89,14 @@ export default function Direct() {
                 className="rounded-t-3xl border border-neutral-900 overflow-hidden divide-y divide-neutral-900"
             >
                 {isLoading
-                    ? chatTiles.map((chat) => (
+                    ? visibleChatTiles.map((chat) => (
                         <ChatTileSkeleton key={chat.id} />
                     ))
-                    : chatTiles.map((chat) => (
+                    : visibleChatTiles.map((chat) => (
                         <ChatTile
                             key={chat.id}
                             {...chat}
-                            onSelect={() => handleSelectChat({
-                                id: chat.roomId,
-                                type: "direct",
-                                sender: chat.sender,
-                                avatar: chat.avatar,
-                                meta: "Last seen recently",
-                                message: chat.message,
-                            })}
+                            onSelect={() => handleSelectRoomById(chat.roomId)}
                         />
                     ))}
             </motion.ul>
@@ -98,7 +104,7 @@ export default function Direct() {
             <ChatSearch
                 isOpen={isSearchOpen}
                 isLoading={isLoading}
-                items={chatSearchItems}
+                items={visibleSearchItems}
                 onSelect={handleSelectChat}
                 onClose={() => setIsSearchOpen(false)}
             />
@@ -107,6 +113,7 @@ export default function Direct() {
                 <ChatRoom
                     room={selectedRoom}
                     onClose={() => setSelectedRoom(null)}
+                    onRoomAction={handleRoomAction}
                     messages={chatMessages.filter((message) => message.roomId === selectedRoom.id)}
                     onSendMessage={(message) => {
                         console.log("Sending:", message);

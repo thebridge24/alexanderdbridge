@@ -2,20 +2,40 @@
 
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
-import type { ChatSearchItem } from "../types/types";
 import { tileListVariants } from "../types/animations";
+import type { ChatRoomAction, ChatSearchItem } from "../types/types";
 import { groupTiles, chatMessages, chatSearchItems } from "../data/data";
 import { Header, ChatRoom, ChatTile, ChatSearch, ChatTileSkeleton } from "../components";
 
 export default function Groups() {
     const [isLoading, setIsLoading] = useState(true);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [hiddenRoomIds, setHiddenRoomIds] = useState<Set<string>>(new Set());
     const [selectedRoom, setSelectedRoom] = useState<ChatSearchItem | null>(null);
 
     const handleSelectChat = (item: ChatSearchItem) => {
         setSelectedRoom(item);
         setIsSearchOpen(false);
     };
+
+    const handleSelectRoomById = (roomId: string) => {
+        const room = chatSearchItems.find((item) => item.id === roomId);
+        if (!room) {
+            console.error(`Missing mock group room data for "${roomId}".`);
+            return;
+        }
+        handleSelectChat(room);
+    };
+
+    const handleRoomAction = (action: ChatRoomAction, room: ChatSearchItem) => {
+        if (action === "report") return;
+
+        setHiddenRoomIds((current) => new Set(current).add(room.id));
+        setSelectedRoom(null);
+    };
+
+    const visibleGroupTiles = groupTiles.filter((group) => !hiddenRoomIds.has(group.roomId));
+    const visibleSearchItems = chatSearchItems.filter((item) => !hiddenRoomIds.has(item.id));
 
     useEffect(() => {
         const timer = window.setTimeout(() => setIsLoading(false), 900);
@@ -36,10 +56,10 @@ export default function Groups() {
                 className="overflow-hidden mt-4 divide-y divide-neutral-900"
             >
                 {isLoading
-                    ? groupTiles.map((group) => (
+                    ? visibleGroupTiles.map((group) => (
                         <ChatTileSkeleton key={group.id} />
                     ))
-                    : groupTiles.map((group) => (
+                    : visibleGroupTiles.map((group) => (
                         <ChatTile
                             id={group.id}
                             key={group.id}
@@ -51,15 +71,7 @@ export default function Groups() {
                             message={group.lastMessage}
                             isRead={group.unread === 0}
                             timestamp={new Date("2026-11-21T11:50:00")}
-                            onSelect={() => handleSelectChat({
-                                id: group.roomId,
-                                type: "group",
-                                sender: group.sender,
-                                groupName: group.name,
-                                avatar: group.avatar,
-                                meta: `${group.participants.length} members`,
-                                message: group.lastMessage,
-                            })}
+                            onSelect={() => handleSelectRoomById(group.roomId)}
                         />
                     ))}
             </motion.ul>
@@ -67,7 +79,7 @@ export default function Groups() {
             <ChatSearch
                 isOpen={isSearchOpen}
                 isLoading={isLoading}
-                items={chatSearchItems}
+                items={visibleSearchItems}
                 onSelect={handleSelectChat}
                 onClose={() => setIsSearchOpen(false)}
             />
@@ -76,6 +88,7 @@ export default function Groups() {
                 <ChatRoom
                     room={selectedRoom}
                     onClose={() => setSelectedRoom(null)}
+                    onRoomAction={handleRoomAction}
                     messages={chatMessages.filter((message) => message.roomId === selectedRoom.id)}
                     onSendMessage={(message) => {
                         console.log("Sending:", message);

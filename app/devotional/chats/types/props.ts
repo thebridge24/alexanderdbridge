@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
-import type { ChatMessage, ChatSearchItem } from "./types";
+import type { ChatMessage, ChatRoomAction, ChatSearchItem } from "./types";
+
+// Chat Action Props
+export interface ChatActionProps {
+    isGroup: boolean; // Indicates if the chat is a group chat
+    onAction: (action: ChatRoomAction) => void; // Callback function to handle chat actions
+}
 
 // Header Props
 export interface HeaderProps {
@@ -33,6 +39,7 @@ export interface ChatRoomProps {
     onClose: () => void; // Callback function to close the chat room
     isSending?: boolean; // Optional flag to indicate if a message is being sent (default: false)
     onSendMessage: (message: string) => void; // Callback function to send a new message in the chat room
+    onRoomAction: (action: ChatRoomAction, room: ChatSearchItem) => void;
 }
 
 // Chat Search Props

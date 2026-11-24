@@ -1,4 +1,5 @@
 export type ChatSearchType = "direct" | "group";
+export type ChatRoomAction = "report" | "block" | "delete" | "leave";
 
 export interface ChatMessage {
     id: string;

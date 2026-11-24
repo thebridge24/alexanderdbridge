@@ -284,7 +284,7 @@ export const chatSearchItems: ChatSearchItem[] = [
     type: "direct",
     sender: "Jane Doe",
     meta: "Last seen recently",
-    verificationTier: "verified",
+    verificationTier: "supporter",
     avatar: "/stack_menu_logo.png",
     message: "Hello, how are you doing?",
   },

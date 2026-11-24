@@ -55,7 +55,7 @@ export default function Drawer({
                         initial={{ x: slideDirection }}
                         transition={{ damping: 32, type: "spring", stiffness: 320 }}
                         className={`
-                            fixed inset-y-0 z-101 flex flex-col shadow-2xl outline-none 
+                            fixed top-0 h-dvh max-h-dvh min-h-0 overflow-hidden z-99999 flex flex-col shadow-2xl outline-none
                             ${position === "right" ? "right-0" : "left-0"} ${className}
                         `}
                     >

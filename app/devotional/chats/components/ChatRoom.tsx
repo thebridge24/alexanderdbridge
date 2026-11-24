@@ -9,6 +9,7 @@ import type { ChatRoomProps } from "../types/props";
 
 import Drawer from "./Drawer";
 import Avatar from "./Avatar";
+import ChatAction from "./ChatAction";
 import Preloader from "@/app/components/ui/Preloader";
 import { VerifiedBadge } from "@/app/components/VerifiedBadge";
 
@@ -16,6 +17,7 @@ export default function ChatRoom({
     room,
     onClose,
     messages,
+    onRoomAction,
     onSendMessage,
     isSending = false,
 }: ChatRoomProps) {
@@ -50,28 +52,28 @@ export default function ChatRoom({
             className="w-full max-w-2xl bg-black border-l border-neutral-800"
         >
             {/* Header */}
-            <header className="shrink-0 flex items-center gap-3 px-4 py-3 border-b border-neutral-900 bg-black">
+            <header className="shrink-0 flex items-center gap-2 px-3 py-2.5 border-b border-neutral-900 bg-black">
                 <button
                     type="button"
                     onClick={onClose}
                     aria-label="Close conversation"
-                    className="p-2.5 rounded-full hover:bg-neutral-900 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+                    className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-neutral-900 text-neutral-300 hover:text-white transition-colors cursor-pointer"
                 >
-                    <LuArrowLeft size={20} />
+                    <LuArrowLeft size={18} />
                 </button>
 
                 {room.avatar ? (
                     <Avatar
-                        size={42}
+                        size={34}
                         alt={roomName}
                         src={room.avatar}
                     />
                 ) : (
-                    <div className="size-11 shrink-0 rounded-full bg-neutral-900 border border-neutral-800 grid place-items-center">
+                    <div className="size-8.5 shrink-0 rounded-full bg-neutral-900 border border-neutral-800 grid place-items-center">
                         {isGroup ? (
-                            <LuUsers className="text-neutral-400" size={19} />
+                            <LuUsers className="text-neutral-400" size={15} />
                         ) : (
-                            <span className="text-sm font-bold">
+                            <span className="text-xs font-bold">
                                 {roomName.charAt(0).toUpperCase()}
                             </span>
                         )}
@@ -80,11 +82,12 @@ export default function ChatRoom({
 
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
-                        <h2 className="text-sm font-bold text-white truncate">{roomName}</h2>
+                        <h2 className="text-[13px] font-bold text-white truncate">{roomName}</h2>
 
                         {!isGroup && room.verificationTier && (
                             <VerifiedBadge
-                                size="sm"
+                                size="xs"
+                                className="p-0"
                                 name={room.sender}
                                 tier={room.verificationTier}
                             />
@@ -93,6 +96,10 @@ export default function ChatRoom({
 
                     <p className="text-[10px] text-neutral-500">{room.meta}</p>
                 </div>
+                <ChatAction
+                    isGroup={isGroup}
+                    onAction={(action) => onRoomAction(action, room)}
+                />
             </header>
 
             {/* Messages */}
@@ -128,10 +135,11 @@ export default function ChatRoom({
                                 )}
 
                                 <div
-                                    className={`px-3.5 py-2.5 rounded-2xl ${item.isMine
-                                        ? "bg-red-600 text-white rounded-br-sm"
-                                        : "bg-neutral-900 text-neutral-200 rounded-bl-sm"
-                                        }`}
+                                    className={`
+                                        px-3.5 py-2.5 rounded-2xl ${item.isMine
+                                            ? "bg-red-600 text-white rounded-br-sm"
+                                            : "bg-neutral-900 text-neutral-200 rounded-bl-sm"}
+                                    `}
                                 >
                                     <p className="text-xs leading-relaxed whitespace-pre-wrap wrap-break-word">
                                         {item.content}
@@ -162,7 +170,7 @@ export default function ChatRoom({
                         autoComplete="off"
                         placeholder="Write a message..."
                         onChange={(event) => setMessage(event.target.value)}
-                        className="flex-1 min-w-0 bg-neutral-950 border border-neutral-800 rounded-full px-4 py-3 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-red-600 transition-colors"
+                        className="flex-1 min-w-0 bg-neutral-950 border border-neutral-800 rounded-full px-4 py-3 text-base sm:text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-red-600 transition-colors"
                     />
 
                     <button
