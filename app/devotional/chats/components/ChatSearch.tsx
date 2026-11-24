@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useMemo, useState } from "react";
-import { LuX, LuUsers, LuSearch, LuMessageCircle } from "react-icons/lu";
+import { LuX, LuUsers, LuSearch, LuUserRound } from "react-icons/lu";
 
 import Drawer from "./Drawer";
 import Avatar from "./Avatar";
@@ -15,7 +15,7 @@ import { tileItemVariants, tileListVariants } from "../types/animations";
 
 const icons = {
     group: LuUsers,
-    direct: LuMessageCircle,
+    direct: LuUserRound,
 };
 
 export default function ChatSearch({
@@ -34,7 +34,7 @@ export default function ChatSearch({
         if (!value) return items;
 
         return items.filter((item) =>
-            `${item.title} ${item.subtitle ?? ""} ${item.meta ?? ""}`
+            `${item.sender} ${item.groupName ?? ""} ${item.message} ${item.meta ?? ""}`
                 .toLowerCase()
                 .includes(value)
         );
@@ -53,16 +53,15 @@ export default function ChatSearch({
             ariaLabel="Search chats and people"
             className="w-full max-w-md bg-black border-l border-neutral-800"
         >
-            {/* Header */}
             <header className="shrink-0 px-4 pt-5 pb-4 border-b border-neutral-900 bg-black">
                 <div className="flex items-center gap-3">
                     <button
                         type="button"
                         onClick={onClose}
                         aria-label="Close search"
-                        className="size-9 shrink-0 rounded-full grid place-items-center text-neutral-400 hover:text-white hover:bg-neutral-900 transition-colors"
+                        className="p-2.5 rounded-full hover:bg-neutral-900 text-neutral-300 hover:text-white transition-colors cursor-pointer"
                     >
-                        <LuX size={18} />
+                        <LuX size={20} />
                     </button>
 
                     <div className="relative flex-1">
@@ -70,11 +69,12 @@ export default function ChatSearch({
 
                         <input
                             autoFocus
+                            name="search"
                             type="search"
                             value={query}
+                            placeholder="Search chats or groups..."
                             onChange={(event) => setQuery(event.target.value)}
-                            placeholder="Search people, groups or chats..."
-                            className="w-full bg-neutral-950 border border-neutral-800 rounded-full py-3 pl-10 pr-4 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-red-600 transition-colors"
+                            className="w-full bg-neutral-950 border border-neutral-800 rounded-full py-3 pl-10 pr-4 text-xs text-white [&::-webkit-search-cancel-button]:cursor-pointer [&::-webkit-search-cancel-button]:brightness-0 [&::-webkit-search-cancel-button]:invert placeholder-neutral-500 focus:outline-none focus:border-red-600 transition-colors"
                         />
                     </div>
                 </div>
@@ -86,7 +86,6 @@ export default function ChatSearch({
                 </p>
             </header>
 
-            {/* Results */}
             <main className="flex-1 overflow-y-auto px-3 divide-y divide-neutral-900/80">
                 {isLoading ? (
                     <div className="py-16 text-center space-y-3">
@@ -131,20 +130,20 @@ export default function ChatSearch({
                                     variants={tileItemVariants}
                                     key={`${item.type}-${item.id}`}
                                     onClick={() => handleSelect(item)}
-                                    className="w-full flex items-center gap-3 py-3 px-2 text-left hover:bg-neutral-900/50 transition-colors"
+                                    className="w-full cursor-pointer flex items-center gap-3 py-3 px-2 text-left hover:bg-neutral-900/50 transition-colors"
                                 >
                                     {/* Avatar */}
-                                    {item.avatarUrl ? (
+                                    {item.avatar ? (
                                         <Avatar
                                             size={44}
-                                            alt={item.title}
-                                            src={item.avatarUrl}
+                                            src={item.avatar}
                                             className="shrink-0"
+                                            alt={item.groupName ?? item.sender}
                                         />
                                     ) : (
                                         <div className="size-11 shrink-0 rounded-full bg-neutral-900 border border-neutral-800 grid place-items-center">
                                             <span className="text-sm font-bold text-white">
-                                                {item.title.charAt(0).toUpperCase()}
+                                                {item.sender.charAt(0).toUpperCase()}
                                             </span>
                                         </div>
                                     )}
@@ -153,35 +152,33 @@ export default function ChatSearch({
                                     <div className="flex-1 min-w-0 space-y-1">
                                         <div className="flex items-center gap-1.5">
                                             <span className="text-xs font-bold text-white truncate">
-                                                {item.title}
+                                                {item.groupName ?? item.sender}
                                             </span>
 
                                             {item.verificationTier && (
                                                 <VerifiedBadge
-                                                    tier={item.verificationTier}
-                                                    name={item.title}
                                                     size="sm"
+                                                    name={item.sender}
+                                                    tier={item.verificationTier}
                                                 />
                                             )}
                                         </div>
 
-                                        {item.subtitle && (
-                                            <p className="text-[10px] text-neutral-500 truncate">
-                                                {item.subtitle}
-                                            </p>
-                                        )}
+                                        <p className="text-[10px] text-neutral-500 truncate">
+                                            {item.groupName && (
+                                                <span className="font-bold">{item.sender.split(" ")[0]}: </span>
+                                            )}
+                                            {item.message}
+                                        </p>
 
-                                        {item.meta && (
-                                            <p className="text-[10px] text-neutral-600 truncate">
-                                                {item.meta}
-                                            </p>
-                                        )}
+                                        <p className="text-[10px] text-neutral-600 truncate">
+                                            {item.meta}
+                                        </p>
                                     </div>
 
-                                    {/* Result Type */}
                                     <span className="shrink-0 flex items-center gap-1 text-[9px] text-neutral-500 capitalize">
                                         <Icon size={12} />
-                                        {item.type === "direct" ? "Chat" : item.type}
+                                        {item.type === "direct" ? "Direct" : item.type}
                                     </span>
                                 </motion.button>
                             );

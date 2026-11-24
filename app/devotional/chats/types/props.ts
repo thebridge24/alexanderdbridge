@@ -26,7 +26,6 @@ export interface DrawerProps {
     position?: "left" | "right"; // Optional position of the drawer (default: "right")
 }
 
-
 // Chat Search Props
 export interface ChatSearchProps {
     isOpen: boolean; // Indicates if the chat search drawer is open
