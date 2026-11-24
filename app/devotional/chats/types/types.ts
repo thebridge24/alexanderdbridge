@@ -1,5 +1,14 @@
 export type ChatSearchType = "direct" | "group";
 
+export interface ChatMessage {
+    id: string;
+    sender: string;
+    content: string;
+    timestamp: Date;
+    isMine: boolean;
+    avatar?: string;
+}
+
 export interface ChatSearchItem {
     id: string;
     meta: string;

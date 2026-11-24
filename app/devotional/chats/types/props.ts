@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { ChatSearchItem } from "./types";
+import type { ChatMessage, ChatSearchItem } from "./types";
 
 // Header Props
 export interface HeaderProps {
@@ -24,6 +24,15 @@ export interface DrawerProps {
     onClose: () => void; // Callback function to close the drawer
     children: ReactNode; // Content to be rendered inside the drawer
     position?: "left" | "right"; // Optional position of the drawer (default: "right")
+}
+
+// Chat Room Props
+export interface ChatRoomProps {
+    room: ChatSearchItem; // The chat room information, including id, sender, avatar, message, etc.
+    messages: ChatMessage[]; // Array of chat messages in the room
+    onClose: () => void; // Callback function to close the chat room
+    isSending?: boolean; // Optional flag to indicate if a message is being sent (default: false)
+    onSendMessage: (message: string) => void; // Callback function to send a new message in the chat room
 }
 
 // Chat Search Props

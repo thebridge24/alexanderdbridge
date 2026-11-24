@@ -1,0 +1,188 @@
+"use client";
+
+import { motion } from "framer-motion";
+import { useRef, useState, useEffect } from "react";
+import { LuSend, LuUsers, LuArrowLeft } from "react-icons/lu";
+
+import { formatTime } from "../utils";
+import type { ChatRoomProps } from "../types/props";
+
+import Drawer from "./Drawer";
+import Avatar from "./Avatar";
+import Preloader from "@/app/components/ui/Preloader";
+import { VerifiedBadge } from "@/app/components/VerifiedBadge";
+
+export default function ChatRoom({
+    room,
+    onClose,
+    messages,
+    onSendMessage,
+    isSending = false,
+}: ChatRoomProps) {
+    const [message, setMessage] = useState("");
+    const messagesEndRef = useRef<HTMLDivElement>(null);
+
+    const isGroup = room.type === "group";
+    const roomName = room.groupName ?? room.sender;
+
+    useEffect(() => {
+        messagesEndRef.current?.scrollIntoView({
+            behavior: "smooth",
+        });
+    }, [messages]);
+
+    const handleSend = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+
+        const trimmedMessage = message.trim();
+
+        if (!trimmedMessage || isSending) return;
+
+        onSendMessage(trimmedMessage);
+        setMessage("");
+    };
+
+    return (
+        <Drawer
+            onClose={onClose}
+            isOpen={Boolean(room)}
+            ariaLabel={`${roomName} conversation`}
+            className="w-full max-w-2xl bg-black border-l border-neutral-800"
+        >
+            {/* Header */}
+            <header className="shrink-0 flex items-center gap-3 px-4 py-3 border-b border-neutral-900 bg-black">
+                <button
+                    type="button"
+                    onClick={onClose}
+                    aria-label="Close conversation"
+                    className="p-2.5 rounded-full hover:bg-neutral-900 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+                >
+                    <LuArrowLeft size={20} />
+                </button>
+
+                {room.avatar ? (
+                    <Avatar
+                        size={42}
+                        alt={roomName}
+                        src={room.avatar}
+                    />
+                ) : (
+                    <div className="size-11 shrink-0 rounded-full bg-neutral-900 border border-neutral-800 grid place-items-center">
+                        {isGroup ? (
+                            <LuUsers className="text-neutral-400" size={19} />
+                        ) : (
+                            <span className="text-sm font-bold">
+                                {roomName.charAt(0).toUpperCase()}
+                            </span>
+                        )}
+                    </div>
+                )}
+
+                <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5">
+                        <h2 className="text-sm font-bold text-white truncate">
+                            {roomName}
+                        </h2>
+
+                        {!isGroup && room.verificationTier && (
+                            <VerifiedBadge
+                                size="sm"
+                                name={room.sender}
+                                tier={room.verificationTier}
+                            />
+                        )}
+                    </div>
+
+                    <p className="text-[10px] text-neutral-500">
+                        {isGroup ? room.meta || "Group conversation" : "Direct message"}
+                    </p>
+                </div>
+            </header>
+
+            {/* Messages */}
+            <main className="flex-1 min-h-0 overflow-y-auto px-4 py-5 space-y-4 scrollbar-none">
+                {messages.length === 0 ? (
+                    <div className="h-full flex flex-col items-center justify-center text-center">
+                        <div className="size-14 rounded-full bg-neutral-900 grid place-items-center mb-3">
+                            <LuSend size={22} className="text-neutral-600" />
+                        </div>
+
+                        <h3 className="text-sm font-bold text-neutral-300">
+                            Start a conversation
+                        </h3>
+
+                        <p className="text-[11px] text-neutral-500 mt-1">
+                            Send a message to get things started.
+                        </p>
+                    </div>
+                ) : (
+                    messages.map((item) => (
+                        <motion.div
+                            key={item.id}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className={`flex ${item.isMine ? "justify-end" : "justify-start"}`}
+                        >
+                            <div className={`max-w-[82%] min-w-0 ${item.isMine ? "items-end" : "items-start"} flex flex-col`}>
+                                {/* Group Sender */}
+                                {isGroup && !item.isMine && (
+                                    <span className="text-[10px] font-bold text-neutral-400 mb-1 ml-2">
+                                        {item.sender}
+                                    </span>
+                                )}
+
+                                <div
+                                    className={`px-3.5 py-2.5 rounded-2xl ${item.isMine
+                                        ? "bg-red-600 text-white rounded-br-sm"
+                                        : "bg-neutral-900 text-neutral-200 rounded-bl-sm"
+                                        }`}
+                                >
+                                    <p className="text-xs leading-relaxed whitespace-pre-wrap wrap-break-word">
+                                        {item.content}
+                                    </p>
+
+                                    <time className={`block text-[9px] mt-1.5 text-right ${item.isMine ? "text-red-200" : "text-neutral-500"}`}>
+                                        {formatTime(item.timestamp)}
+                                    </time>
+                                </div>
+                            </div>
+                        </motion.div>
+                    ))
+                )}
+
+                <div ref={messagesEndRef} />
+            </main>
+
+            {/* Message Input */}
+            <footer className="shrink-0 border-t border-neutral-900 p-3 bg-black">
+                <form
+                    onSubmit={handleSend}
+                    className="flex items-center gap-2"
+                >
+                    <input
+                        type="text"
+                        name="message"
+                        value={message}
+                        autoComplete="off"
+                        placeholder="Write a message..."
+                        onChange={(event) => setMessage(event.target.value)}
+                        className="flex-1 min-w-0 bg-neutral-950 border border-neutral-800 rounded-full px-4 py-3 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-red-600 transition-colors"
+                    />
+
+                    <button
+                        type="submit"
+                        aria-label="Send message"
+                        disabled={!message.trim() || isSending}
+                        className="size-11 shrink-0 rounded-full bg-red-600 hover:bg-red-700 grid place-items-center text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                    >
+                        {isSending ? (
+                            <Preloader size="sm" />
+                        ) : (
+                            <LuSend size={17} />
+                        )}
+                    </button>
+                </form>
+            </footer>
+        </Drawer>
+    );
+}
