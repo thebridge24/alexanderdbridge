@@ -45,7 +45,7 @@ export default function ChatTile(chat: ChatTileProps) {
                         ) : chat.isRead ? (
                             <BsCheck2 className="shrink-0 text-neutral-500" />
                         ) :
-                            <BsCheck2All className="shrink-0 text-green-500" />
+                            <BsCheck2All className="shrink-0 text-white" />
                         }
                     </div>
                 </div>

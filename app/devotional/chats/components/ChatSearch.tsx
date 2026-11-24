@@ -142,9 +142,13 @@ export default function ChatSearch({
                                         />
                                     ) : (
                                         <div className="size-11 shrink-0 rounded-full bg-neutral-900 border border-neutral-800 grid place-items-center">
-                                            <span className="text-sm font-bold text-white">
-                                                {item.sender.charAt(0).toUpperCase()}
-                                            </span>
+                                            {item.type === "group" ? (
+                                                <LuUsers />
+                                            ) : (
+                                                <span className="text-sm font-bold text-white">
+                                                    {item.sender.charAt(0).toUpperCase()}
+                                                </span>
+                                            )}
                                         </div>
                                     )}
 
