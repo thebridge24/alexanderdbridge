@@ -1,4 +1,4 @@
-import type { ChatSearchItem } from "../types/types";
+import type { ChatMessage, ChatSearchItem } from "../types/types";
 import type { ChatTileProps, GroupTileProps } from "../types/props";
 
 export const chatTiles: ChatTileProps[] = [
@@ -89,6 +89,103 @@ export const groupTiles: GroupTileProps[] = [
       "/stack_menu_logo.png",
       "/stact-gate_black_on_white.png",
     ],
+  },
+];
+
+export const chatMessages: ChatMessage[] = [
+  // Direct conversation
+  {
+    id: "msg-1",
+    sender: "Jane Doe",
+    content: "Hey! How are you doing today?",
+    timestamp: new Date("2026-11-24T08:30:00"),
+    isMine: false,
+    avatar: "/stack_menu_logo.png",
+  },
+  {
+    id: "msg-2",
+    sender: "Me",
+    content: "I'm doing great. How about you?",
+    timestamp: new Date("2026-11-24T08:32:00"),
+    isMine: true,
+  },
+  {
+    id: "msg-3",
+    sender: "Jane Doe",
+    content: "I'm good too. I wanted to ask about the project we discussed yesterday.",
+    timestamp: new Date("2026-11-24T08:34:00"),
+    isMine: false,
+    avatar: "/stack_menu_logo.png",
+  },
+  {
+    id: "msg-4",
+    sender: "Me",
+    content: "Sure, what would you like to know?",
+    timestamp: new Date("2026-11-24T08:35:00"),
+    isMine: true,
+  },
+  {
+    id: "msg-5",
+    sender: "Jane Doe",
+    content: "Have you had a chance to review the latest designs?",
+    timestamp: new Date("2026-11-24T08:36:00"),
+    isMine: false,
+    avatar: "/stack_menu_logo.png",
+  },
+  {
+    id: "msg-6",
+    sender: "Me",
+    content: "Yes, I reviewed them. Everything looks good so far. I'll send my feedback shortly.",
+    timestamp: new Date("2026-11-24T08:40:00"),
+    isMine: true,
+  },
+
+  // Group conversation
+  {
+    id: "msg-7",
+    sender: "Alice Smith",
+    content: "Good morning everyone! 👋",
+    timestamp: new Date("2026-11-24T09:00:00"),
+    isMine: false,
+    avatar: "/stack_menu_logo.png",
+  },
+  {
+    id: "msg-8",
+    sender: "David James",
+    content: "Morning Alice. Hope everyone is having a productive day.",
+    timestamp: new Date("2026-11-24T09:02:00"),
+    isMine: false,
+    avatar: "/business.png",
+  },
+  {
+    id: "msg-9",
+    sender: "Me",
+    content: "Good morning, everyone!",
+    timestamp: new Date("2026-11-24T09:05:00"),
+    isMine: true,
+  },
+  {
+    id: "msg-10",
+    sender: "Alice Smith",
+    content: "Just shared the meeting notes. Please check the document when you can.",
+    timestamp: new Date("2026-11-24T09:08:00"),
+    isMine: false,
+    avatar: "/stack_menu_logo.png",
+  },
+  {
+    id: "msg-11",
+    sender: "Michael Brown",
+    content: "I've checked it. The second section needs a few adjustments.",
+    timestamp: new Date("2026-11-24T09:12:00"),
+    isMine: false,
+    avatar: "/business.png",
+  },
+  {
+    id: "msg-12",
+    sender: "Me",
+    content: "I'll take a look at that and update it.",
+    timestamp: new Date("2026-11-24T09:15:00"),
+    isMine: true,
   },
 ];
 

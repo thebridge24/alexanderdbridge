@@ -6,7 +6,7 @@ import { useState, useEffect } from "react";
 import { LuChevronRight } from "react-icons/lu";
 import type { ChatSearchItem } from "../types/types";
 import { tileListVariants } from "../types/animations";
-import { chatTiles, groupTiles, chatSearchItems } from "../data/data";
+import { chatTiles, groupTiles, chatMessages, chatSearchItems } from "../data/data";
 import { Header, ChatRoom, ChatTile, GroupTile, ChatSearch, ChatTileSkeleton, GroupTileSkeleton } from "../components";
 
 
@@ -81,9 +81,11 @@ export default function Direct() {
 
             {selectedRoom && (
                 <ChatRoom
-                    messages={[]} // todo: Replace with messages for the selected conversation
                     room={selectedRoom}
                     onClose={() => setSelectedRoom(null)}
+                    messages={chatMessages.filter((message) =>
+                        ["msg-1", "msg-2", "msg-3", "msg-4", "msg-5", "msg-6"].includes(message.id)
+                    )}
                     onSendMessage={(message) => {
                         console.log("Sending:", message);
                     }}

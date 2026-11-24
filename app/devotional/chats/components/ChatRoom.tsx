@@ -80,9 +80,7 @@ export default function ChatRoom({
 
                 <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
-                        <h2 className="text-sm font-bold text-white truncate">
-                            {roomName}
-                        </h2>
+                        <h2 className="text-sm font-bold text-white truncate">{roomName}</h2>
 
                         {!isGroup && room.verificationTier && (
                             <VerifiedBadge
@@ -93,9 +91,7 @@ export default function ChatRoom({
                         )}
                     </div>
 
-                    <p className="text-[10px] text-neutral-500">
-                        {isGroup ? room.meta || "Group conversation" : "Direct message"}
-                    </p>
+                    <p className="text-[10px] text-neutral-500">{room.meta}</p>
                 </div>
             </header>
 

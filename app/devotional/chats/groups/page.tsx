@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { ChatSearchItem } from "../types/types";
 import { tileListVariants } from "../types/animations";
-import { groupTiles, chatSearchItems } from "../data/data";
+import { groupTiles, chatMessages, chatSearchItems } from "../data/data";
 import { Header, ChatRoom, ChatTile, ChatSearch, ChatTileSkeleton } from "../components";
 
 export default function Groups() {
@@ -63,9 +63,11 @@ export default function Groups() {
 
             {selectedRoom && (
                 <ChatRoom
-                    messages={[]} // todo: Replace with messages for the selected conversation
                     room={selectedRoom}
                     onClose={() => setSelectedRoom(null)}
+                    messages={chatMessages.filter((message) =>
+                        ["msg-1", "msg-2", "msg-3", "msg-4", "msg-5", "msg-6"].includes(message.id)
+                    )}
                     onSendMessage={(message) => {
                         console.log("Sending:", message);
                     }}
