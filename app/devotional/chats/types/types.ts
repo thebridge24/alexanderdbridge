@@ -9,6 +9,7 @@ export interface ChatMessage {
     timestamp: Date;
     isMine: boolean;
     avatar?: string;
+    verificationTier?: string | null;
 }
 
 export interface ChatSearchItem {

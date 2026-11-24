@@ -162,6 +162,7 @@ export const chatMessages: ChatMessage[] = [
     timestamp: new Date("2026-11-24T09:00:00"),
     isMine: false,
     avatar: "/stack_menu_logo.png",
+    verificationTier: "sponsor",
   },
   {
     id: "msg-8",
@@ -171,6 +172,7 @@ export const chatMessages: ChatMessage[] = [
     timestamp: new Date("2026-11-24T09:02:00"),
     isMine: false,
     avatar: "/business.png",
+    verificationTier: "supporter",
   },
   {
     id: "msg-9",
@@ -188,6 +190,7 @@ export const chatMessages: ChatMessage[] = [
     timestamp: new Date("2026-11-24T09:08:00"),
     isMine: false,
     avatar: "/stack_menu_logo.png",
+    verificationTier: "sponsor",
   },
   {
     id: "msg-11",
@@ -197,6 +200,7 @@ export const chatMessages: ChatMessage[] = [
     timestamp: new Date("2026-11-24T09:12:00"),
     isMine: false,
     avatar: "/business.png",
+    verificationTier: "patron",
   },
   {
     id: "msg-12",
@@ -257,6 +261,7 @@ export const chatMessages: ChatMessage[] = [
     timestamp: new Date("2026-11-24T09:20:00"),
     isMine: false,
     avatar: "/business.png",
+    verificationTier: "supporter",
   },
   {
     id: "msg-19",
@@ -274,6 +279,7 @@ export const chatMessages: ChatMessage[] = [
     timestamp: new Date("2026-11-24T09:30:00"),
     isMine: false,
     avatar: "/stack_menu_logo.png",
+    verificationTier: "sponsor",
   },
 ];
 
@@ -330,7 +336,6 @@ export const chatSearchItems: ChatSearchItem[] = [
     meta: "2 members",
     sender: "John Smith",
     groupName: "Winners circle",
-    avatar: "/business.png",
     message: "The time is not here and I am not waiting for the time to show up now",
   },
   // GROUP CHAT: With avatar and verification

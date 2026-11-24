@@ -2,6 +2,8 @@
 
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
+
+import { getChatTheme } from "../utils";
 import { tileListVariants } from "../types/animations";
 import type { ChatRoomAction, ChatSearchItem } from "../types/types";
 import { groupTiles, chatMessages, chatSearchItems } from "../data/data";
@@ -38,6 +40,7 @@ export default function Groups() {
     const visibleSearchItems = chatSearchItems.filter((item) => !hiddenRoomIds.has(item.id));
 
     useEffect(() => {
+        void getChatTheme();
         const timer = window.setTimeout(() => setIsLoading(false), 900);
 
         return () => window.clearTimeout(timer);

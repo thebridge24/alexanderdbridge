@@ -3,10 +3,10 @@
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
-import { LuSend, LuUsers, LuArrowLeft } from "react-icons/lu";
+import { BsSend, BsPeople, BsCheck2, BsCheck2All, BsArrowLeftShort } from "react-icons/bs";
 
-import { formatTime } from "../utils";
 import type { ChatRoomProps } from "../types/props";
+import { formatTime, getChatTheme } from "../utils";
 
 import Drawer from "./Drawer";
 import Avatar from "./Avatar";
@@ -24,6 +24,7 @@ export default function ChatRoom({
 }: ChatRoomProps) {
     const [message, setMessage] = useState("");
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const [chatTheme, setChatTheme] = useState("/chat.png");
 
     const isGroup = room.type === "group";
     const roomName = room.groupName ?? room.sender;
@@ -33,6 +34,16 @@ export default function ChatRoom({
             behavior: "smooth",
         });
     }, [messages]);
+
+    useEffect(() => {
+        let isMounted = true;
+
+        void getChatTheme().then((image) => {
+            if (isMounted && image) setChatTheme(image);
+        });
+
+        return () => { isMounted = false };
+    }, []);
 
     const handleSend = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -52,15 +63,24 @@ export default function ChatRoom({
             ariaLabel={`${roomName} conversation`}
             className="w-full max-w-2xl bg-black border-l border-neutral-800"
         >
+            <Image
+                fill
+                alt=""
+                preload
+                sizes="100vw"
+                src={chatTheme}
+                className="object-cover"
+            />
+
             {/* Header */}
-            <header className="shrink-0 z-10 flex items-center gap-2 p-3 border-b border-neutral-900 bg-black">
+            <header className="shrink-0 z-99 flex items-center gap-2 p-3 border-b border-neutral-900 bg-black">
                 <button
                     type="button"
                     onClick={onClose}
                     aria-label="Close conversation"
                     className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-neutral-900 text-neutral-300 hover:text-white transition-colors cursor-pointer"
                 >
-                    <LuArrowLeft size={18} />
+                    <BsArrowLeftShort size={20} />
                 </button>
 
                 {room.avatar ? (
@@ -72,7 +92,7 @@ export default function ChatRoom({
                 ) : (
                     <div className="size-8.5 shrink-0 rounded-full bg-neutral-900 border border-neutral-800 grid place-items-center">
                         {isGroup ? (
-                            <LuUsers className="text-neutral-400" size={15} />
+                            <BsPeople className="text-neutral-400" size={15} />
                         ) : (
                             <span className="text-xs font-bold">
                                 {roomName.charAt(0).toUpperCase()}
@@ -82,7 +102,7 @@ export default function ChatRoom({
                 )}
 
                 <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1">
                         <h2 className="text-[13px] font-bold text-white truncate">{roomName}</h2>
 
                         {!isGroup && room.verificationTier && (
@@ -106,9 +126,9 @@ export default function ChatRoom({
             {/* Messages */}
             <main className="flex-1 min-h-0 overflow-y-auto px-4 py-5 space-y-4 scrollbar-none">
                 {messages.length === 0 ? (
-                    <div className="h-full z-9 flex flex-col items-center justify-center text-center">
+                    <div className="relative z-10 flex h-full flex-col items-center justify-center text-center">
                         <div className="size-14 rounded-full bg-neutral-900 grid place-items-center mb-3">
-                            <LuSend size={22} className="text-neutral-600" />
+                            <BsSend size={22} className="text-neutral-600" />
                         </div>
 
                         <h3 className="text-sm font-bold text-neutral-300">
@@ -125,19 +145,12 @@ export default function ChatRoom({
                             key={item.id}
                             initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className={`z-9 flex relative ${item.isMine ? "justify-end" : "justify-start"}`}
+                            className={`relative z-10 flex ${item.isMine ? "justify-end" : "justify-start"}`}
                         >
                             <div className={`max-w-[82%] min-w-0 ${item.isMine ? "items-end" : "items-start"} flex flex-col`}>
-                                {/* Group Sender */}
-                                {isGroup && !item.isMine && (
-                                    <span className="text-[10px] font-bold text-neutral-400 mb-1 ml-2">
-                                        {item.sender}
-                                    </span>
-                                )}
-
                                 <div
                                     className={`
-                                        px-3.5 py-2.5 rounded-2xl ${item.isMine
+                                        px-3 py-2 rounded-2xl ${item.isMine
                                             ? "bg-red-600 text-white rounded-br-sm"
                                             : "bg-neutral-900 text-neutral-200 rounded-bl-sm"}
                                     `}
@@ -146,23 +159,47 @@ export default function ChatRoom({
                                         {item.content}
                                     </p>
 
-                                    <time className={`block text-[9px] mt-1.5 text-right ${item.isMine ? "text-red-200" : "text-neutral-500"}`}>
-                                        {formatTime(item.timestamp)}
-                                    </time>
+                                    <div className="mt-1.5 flex items-center gap-1">
+                                        {isGroup && !item.isMine && (
+                                            <>
+                                                {item.avatar ? (
+                                                    <Avatar
+                                                        alt=""
+                                                        size={22}
+                                                        src={item.avatar}
+                                                    />
+                                                ) : (
+                                                    <span className="grid size-5.5 shrink-0 place-items-center rounded-full bg-neutral-800 text-[9px] font-bold text-neutral-300">
+                                                        {item.sender.charAt(0).toUpperCase()}
+                                                    </span>
+                                                )}
+                                                <span className="text-[10px] font-bold text-neutral-400">
+                                                    {item.sender}
+                                                </span>
+                                                {item.verificationTier && (
+                                                    <VerifiedBadge
+                                                        size="xs"
+                                                        className="p-0"
+                                                        name={item.sender}
+                                                        tier={item.verificationTier}
+                                                    />
+                                                )}
+                                            </>
+                                        )}
+                                        <time className={`ml-auto text-[9px] ${item.isMine ? "text-red-200" : "text-neutral-500"}`}>
+                                            {formatTime(item.timestamp)}
+                                        </time>
+                                        {item.isMine && (item.avatar ? (
+                                            <BsCheck2 className="shrink-0 text-red-200" />
+                                        ) : (
+                                            <BsCheck2All className="shrink-0 text-white" />
+                                        ))}
+                                    </div>
                                 </div>
                             </div>
                         </motion.div>
                     ))
                 )}
-
-                <Image
-                    fill
-                    alt=""
-                    preload
-                    sizes="100vw"
-                    src="/chat.png"
-                    className="object-cover"
-                />
 
                 <div ref={messagesEndRef} />
             </main>
@@ -192,7 +229,7 @@ export default function ChatRoom({
                         {isSending ? (
                             <Preloader size="sm" />
                         ) : (
-                            <LuSend size={17} />
+                            <BsSend size={18} />
                         )}
                     </button>
                 </form>
