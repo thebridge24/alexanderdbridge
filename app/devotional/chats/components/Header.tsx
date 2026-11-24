@@ -1,9 +1,11 @@
+"use client";
+
 import { useRouter } from "next/navigation";
 import type { HeaderProps } from "../types/props";
 import { LuSearch, LuChevronLeft } from "react-icons/lu";
 import { AppleTypewriterText } from "@/app/components/ui/AppleTypewriterText";
 
-export default function Header({ back, heading }: HeaderProps) {
+export default function Header({ back, heading, onSearchClick }: HeaderProps) {
     const router = useRouter();
 
     return (
@@ -23,7 +25,8 @@ export default function Header({ back, heading }: HeaderProps) {
 
             <button
                 type="button"
-                aria-label="Search..."
+                onClick={onSearchClick}
+                aria-label="Open search"
                 className="size-10 cursor-pointer grid place-items-center border rounded-full border-neutral-800 text-neutral-300 hover:text-white transition-all"
             >
                 <LuSearch size={16} />

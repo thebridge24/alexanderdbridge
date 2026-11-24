@@ -4,24 +4,25 @@ import type { ReactNode } from "react";
 export interface HeaderProps {
     back?: boolean; // Indicates if a back button should be displayed
     heading: string; // Heading text for the AppleTypewriterText component
+    onSearchClick: () => void; // Callback function for search button click
 }
 
 // Avatar Props
 export interface AvatarProps {
     src: string; // Source URL for the avatar image
     alt: string; // Alternative text for the avatar image
-    size?: number; // Optional size for the avatar (default is 40)
+    size?: number; // Optional size for the avatar (default: 48)
     className?: string; // Optional additional CSS classes
 }
 
 // Drawer Props
 export interface DrawerProps {
-    isOpen: boolean;
-    className?: string;
-    ariaLabel?: string;
-    onClose: () => void;
-    children: ReactNode;
-    position?: "left" | "right";
+    isOpen: boolean; // Indicates if the drawer is open
+    className?: string; // Optional additional CSS classes for the drawer
+    ariaLabel?: string; // Optional ARIA label for accessibility (default: "side panel")
+    onClose: () => void; // Callback function to close the drawer
+    children: ReactNode; // Content to be rendered inside the drawer
+    position?: "left" | "right"; // Optional position of the drawer (default: "right")
 }
 
 // Group Tile Props
@@ -44,5 +45,5 @@ export interface ChatTileProps {
     timestamp: Date; // Timestamp of when the message was sent
     isRead: boolean; // Indicates if the message has been read
     avatar: string; // Source URL for the sender's avatar image
-    groupName?: string; // Group name for group chat tiles
+    groupName?: string; // Optional group name for group chat tiles
 }

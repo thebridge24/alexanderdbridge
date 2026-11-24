@@ -8,6 +8,7 @@ import { Header, ChatTile, ChatTileSkeleton } from "../components";
 
 export default function Groups() {
     const [isLoading, setIsLoading] = useState(true);
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
 
     useEffect(() => {
         const timer = window.setTimeout(() => setIsLoading(false), 900);
@@ -16,8 +17,8 @@ export default function Groups() {
     }, []);
 
     return (
-        <motion.div>
-            <Header back heading="Groups" />
+        <div>
+            <Header back heading="Groups" onSearchClick={() => setIsSearchOpen(true)} />
 
             <motion.ul
                 initial="hidden"
@@ -45,6 +46,6 @@ export default function Groups() {
                         />
                     ))}
             </motion.ul>
-        </motion.div>
+        </div>
     );
 }

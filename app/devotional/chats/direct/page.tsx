@@ -10,6 +10,7 @@ import { Header, ChatTile, GroupTile, ChatTileSkeleton, GroupTileSkeleton } from
 
 export default function Direct() {
     const [isLoading, setIsLoading] = useState(true);
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
 
     useEffect(() => {
         const timer = window.setTimeout(() => setIsLoading(false), 900);
@@ -19,7 +20,7 @@ export default function Direct() {
 
     return (
         <div>
-            <Header heading="Messages" />
+            <Header heading="Messages" onSearchClick={() => setIsSearchOpen(true)} />
 
             <div className="space-y-3 px-3 my-4">
                 <div className="flex items-center justify-between">
