@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { groupTiles } from "../data/data";
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import { tileListVariants } from "../types/animations";
 import { Header, ChatTile, ChatTileSkeleton } from "../components";
 

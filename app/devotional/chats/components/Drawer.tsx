@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import type { DrawerProps } from "../types/props";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function Drawer({
     isOpen,
