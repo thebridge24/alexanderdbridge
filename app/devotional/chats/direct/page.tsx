@@ -4,18 +4,19 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { LuChevronRight } from "react-icons/lu";
-import { ChatSearchItem } from "../types/types";
+import type { ChatSearchItem } from "../types/types";
 import { tileListVariants } from "../types/animations";
 import { chatTiles, groupTiles, chatSearchItems } from "../data/data";
-import { Header, ChatTile, GroupTile, ChatSearch, ChatTileSkeleton, GroupTileSkeleton } from "../components";
+import { Header, ChatRoom, ChatTile, GroupTile, ChatSearch, ChatTileSkeleton, GroupTileSkeleton } from "../components";
+
 
 export default function Direct() {
     const [isLoading, setIsLoading] = useState(true);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [selectedRoom, setSelectedRoom] = useState<ChatSearchItem | null>(null);
 
     const handleSelectChat = (item: ChatSearchItem) => {
-        // todo: open the selected conversation.
-        console.log("Selected:", item);
+        setSelectedRoom(item);
     };
 
     useEffect(() => {
@@ -77,6 +78,17 @@ export default function Direct() {
                 onSelect={handleSelectChat}
                 onClose={() => setIsSearchOpen(false)}
             />
+
+            {selectedRoom && (
+                <ChatRoom
+                    messages={[]} // todo: Replace with messages for the selected conversation
+                    room={selectedRoom}
+                    onClose={() => setSelectedRoom(null)}
+                    onSendMessage={(message) => {
+                        console.log("Sending:", message);
+                    }}
+                />
+            )}
         </div>
     );
 }

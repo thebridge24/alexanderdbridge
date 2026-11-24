@@ -5,15 +5,15 @@ import { useState, useEffect } from "react";
 import { ChatSearchItem } from "../types/types";
 import { tileListVariants } from "../types/animations";
 import { groupTiles, chatSearchItems } from "../data/data";
-import { Header, ChatTile, ChatSearch, ChatTileSkeleton } from "../components";
+import { Header, ChatRoom, ChatTile, ChatSearch, ChatTileSkeleton } from "../components";
 
 export default function Groups() {
     const [isLoading, setIsLoading] = useState(true);
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [selectedRoom, setSelectedRoom] = useState<ChatSearchItem | null>(null);
 
     const handleSelectChat = (item: ChatSearchItem) => {
-        // todo: open the selected conversation.
-        console.log("Selected:", item);
+        setSelectedRoom(item);
     };
 
     useEffect(() => {
@@ -60,6 +60,17 @@ export default function Groups() {
                 onSelect={handleSelectChat}
                 onClose={() => setIsSearchOpen(false)}
             />
+
+            {selectedRoom && (
+                <ChatRoom
+                    messages={[]} // todo: Replace with messages for the selected conversation
+                    room={selectedRoom}
+                    onClose={() => setSelectedRoom(null)}
+                    onSendMessage={(message) => {
+                        console.log("Sending:", message);
+                    }}
+                />
+            )}
         </div>
     );
 }
