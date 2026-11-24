@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 // Header Props
 export interface HeaderProps {
     back?: boolean; // Indicates if a back button should be displayed
@@ -10,6 +12,16 @@ export interface AvatarProps {
     alt: string; // Alternative text for the avatar image
     size?: number; // Optional size for the avatar (default is 40)
     className?: string; // Optional additional CSS classes
+}
+
+// Drawer Props
+export interface DrawerProps {
+    isOpen: boolean;
+    className?: string;
+    ariaLabel?: string;
+    onClose: () => void;
+    children: ReactNode;
+    position?: "left" | "right";
 }
 
 // Group Tile Props

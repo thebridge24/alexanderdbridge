@@ -1,0 +1,68 @@
+"use client";
+
+import { useEffect } from "react";
+import type { DrawerProps } from "../types/props";
+import { AnimatePresence, motion } from "framer-motion";
+
+export default function Drawer({
+    isOpen,
+    onClose,
+    children,
+    className = "",
+    position = "right",
+    ariaLabel = "side panel",
+}: DrawerProps) {
+    // Handle Escape key and body scroll locking
+    useEffect(() => {
+        if (!isOpen) return;
+
+        const previousOverflow = document.body.style.overflow;
+
+        document.body.style.overflow = "hidden";
+
+        const handleKeyDown = (event: KeyboardEvent) => {
+            if (event.key === "Escape") onClose();
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+
+        return () => {
+            document.body.style.overflow = previousOverflow;
+            window.removeEventListener("keydown", handleKeyDown);
+        };
+    }, [isOpen, onClose]);
+
+    const slideDirection = position === "right" ? "100%" : "-100%";
+
+    return (
+        <AnimatePresence>
+            {isOpen && (
+                <>
+                    <motion.div
+                        onClick={onClose}
+                        exit={{ opacity: 0 }}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="fixed inset-0 z-100 bg-black/70 backdrop-blur-sm"
+                    />
+
+                    <motion.aside
+                        role="dialog"
+                        aria-modal="true"
+                        animate={{ x: 0 }}
+                        aria-label={ariaLabel}
+                        exit={{ x: slideDirection }}
+                        initial={{ x: slideDirection }}
+                        transition={{ damping: 32, type: "spring", stiffness: 320 }}
+                        className={`
+                            fixed inset-y-0 z-101 flex flex-col shadow-2xl outline-none 
+                            ${position === "right" ? "right-0" : "left-0"} ${className}
+                        `}
+                    >
+                        {children}
+                    </motion.aside>
+                </>
+            )}
+        </AnimatePresence>
+    );
+}
