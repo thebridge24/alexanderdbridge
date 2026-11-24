@@ -4,6 +4,7 @@ import type { ChatTileProps, GroupTileProps } from "../types/props";
 export const chatTiles: ChatTileProps[] = [
   {
     id: "1",
+    roomId: "direct-1",
     sender: "Jane Doe",
     unread: 0,
     message: "Hello, how are you doing?",
@@ -13,6 +14,7 @@ export const chatTiles: ChatTileProps[] = [
   },
   {
     id: "2",
+    roomId: "direct-2",
     sender: "John Doe",
     unread: 0,
     message: "Hello, how are you doing today that is that message?",
@@ -22,6 +24,7 @@ export const chatTiles: ChatTileProps[] = [
   },
   {
     id: "3",
+    roomId: "direct-4",
     sender: "Jude Luke",
     unread: 0,
     message: "Hello, how are you doing?",
@@ -31,6 +34,7 @@ export const chatTiles: ChatTileProps[] = [
   },
   {
     id: "4",
+    roomId: "direct-3",
     sender: "Morris Doe",
     unread: 3,
     message: "Hello, how are you doing?",
@@ -43,6 +47,7 @@ export const chatTiles: ChatTileProps[] = [
 export const groupTiles: GroupTileProps[] = [
   {
     id: "1",
+    roomId: "group-1",
     unread: 0,
     sender: "Alice Smith",
     name: "Jesus Community",
@@ -61,6 +66,7 @@ export const groupTiles: GroupTileProps[] = [
   },
   {
     id: "2",
+    roomId: "group-2",
     unread: 3,
     sender: "John Smith",
     name: "Winners circle",
@@ -74,6 +80,7 @@ export const groupTiles: GroupTileProps[] = [
   },
   {
     id: "3",
+    roomId: "group-3",
     unread: 5,
     sender: "Alice Smith",
     name: "Jesus Community",
@@ -96,6 +103,7 @@ export const chatMessages: ChatMessage[] = [
   // Direct conversation
   {
     id: "msg-1",
+    roomId: "direct-1",
     sender: "Jane Doe",
     content: "Hey! How are you doing today?",
     timestamp: new Date("2026-11-24T08:30:00"),
@@ -104,6 +112,7 @@ export const chatMessages: ChatMessage[] = [
   },
   {
     id: "msg-2",
+    roomId: "direct-1",
     sender: "Me",
     content: "I'm doing great. How about you?",
     timestamp: new Date("2026-11-24T08:32:00"),
@@ -111,6 +120,7 @@ export const chatMessages: ChatMessage[] = [
   },
   {
     id: "msg-3",
+    roomId: "direct-1",
     sender: "Jane Doe",
     content: "I'm good too. I wanted to ask about the project we discussed yesterday.",
     timestamp: new Date("2026-11-24T08:34:00"),
@@ -119,6 +129,7 @@ export const chatMessages: ChatMessage[] = [
   },
   {
     id: "msg-4",
+    roomId: "direct-1",
     sender: "Me",
     content: "Sure, what would you like to know?",
     timestamp: new Date("2026-11-24T08:35:00"),
@@ -126,6 +137,7 @@ export const chatMessages: ChatMessage[] = [
   },
   {
     id: "msg-5",
+    roomId: "direct-1",
     sender: "Jane Doe",
     content: "Have you had a chance to review the latest designs?",
     timestamp: new Date("2026-11-24T08:36:00"),
@@ -134,6 +146,7 @@ export const chatMessages: ChatMessage[] = [
   },
   {
     id: "msg-6",
+    roomId: "direct-1",
     sender: "Me",
     content: "Yes, I reviewed them. Everything looks good so far. I'll send my feedback shortly.",
     timestamp: new Date("2026-11-24T08:40:00"),
@@ -143,6 +156,7 @@ export const chatMessages: ChatMessage[] = [
   // Group conversation
   {
     id: "msg-7",
+    roomId: "group-1",
     sender: "Alice Smith",
     content: "Good morning everyone! 👋",
     timestamp: new Date("2026-11-24T09:00:00"),
@@ -151,6 +165,7 @@ export const chatMessages: ChatMessage[] = [
   },
   {
     id: "msg-8",
+    roomId: "group-1",
     sender: "David James",
     content: "Morning Alice. Hope everyone is having a productive day.",
     timestamp: new Date("2026-11-24T09:02:00"),
@@ -159,6 +174,7 @@ export const chatMessages: ChatMessage[] = [
   },
   {
     id: "msg-9",
+    roomId: "group-1",
     sender: "Me",
     content: "Good morning, everyone!",
     timestamp: new Date("2026-11-24T09:05:00"),
@@ -166,6 +182,7 @@ export const chatMessages: ChatMessage[] = [
   },
   {
     id: "msg-10",
+    roomId: "group-1",
     sender: "Alice Smith",
     content: "Just shared the meeting notes. Please check the document when you can.",
     timestamp: new Date("2026-11-24T09:08:00"),
@@ -174,6 +191,7 @@ export const chatMessages: ChatMessage[] = [
   },
   {
     id: "msg-11",
+    roomId: "group-1",
     sender: "Michael Brown",
     content: "I've checked it. The second section needs a few adjustments.",
     timestamp: new Date("2026-11-24T09:12:00"),
@@ -182,10 +200,80 @@ export const chatMessages: ChatMessage[] = [
   },
   {
     id: "msg-12",
+    roomId: "group-1",
     sender: "Me",
     content: "I'll take a look at that and update it.",
     timestamp: new Date("2026-11-24T09:15:00"),
     isMine: true,
+  },
+  {
+    id: "msg-13",
+    roomId: "direct-2",
+    sender: "John Doe",
+    content: "Are we still meeting tomorrow?",
+    timestamp: new Date("2026-11-24T08:45:00"),
+    isMine: false,
+    avatar: "/stact-gate_black_on_white.png",
+  },
+  {
+    id: "msg-14",
+    roomId: "direct-2",
+    sender: "Me",
+    content: "Yes, same time as planned.",
+    timestamp: new Date("2026-11-24T08:47:00"),
+    isMine: true,
+  },
+  {
+    id: "msg-15",
+    roomId: "direct-3",
+    sender: "Morris Doe",
+    content: "I've sent you the documents.",
+    timestamp: new Date("2026-11-24T08:50:00"),
+    isMine: false,
+    avatar: "/stact-gate_black_on_white.png",
+  },
+  {
+    id: "msg-16",
+    roomId: "direct-3",
+    sender: "Me",
+    content: "Thanks, I'll review them shortly.",
+    timestamp: new Date("2026-11-24T08:52:00"),
+    isMine: true,
+  },
+  {
+    id: "msg-17",
+    roomId: "direct-4",
+    sender: "Jude Luke",
+    content: "Hello, how are you doing?",
+    timestamp: new Date("2026-11-24T08:55:00"),
+    isMine: false,
+    avatar: "/stack_menu_logo.png",
+  },
+  {
+    id: "msg-18",
+    roomId: "group-2",
+    sender: "John Smith",
+    content: "The time is not here and I am not waiting for the time to show up now.",
+    timestamp: new Date("2026-11-24T09:20:00"),
+    isMine: false,
+    avatar: "/business.png",
+  },
+  {
+    id: "msg-19",
+    roomId: "group-2",
+    sender: "Me",
+    content: "I hear you. Let's keep moving forward together.",
+    timestamp: new Date("2026-11-24T09:22:00"),
+    isMine: true,
+  },
+  {
+    id: "msg-20",
+    roomId: "group-3",
+    sender: "Alice Smith",
+    content: "Hello, everyone!",
+    timestamp: new Date("2026-11-24T09:30:00"),
+    isMine: false,
+    avatar: "/stack_menu_logo.png",
   },
 ];
 
@@ -217,6 +305,14 @@ export const chatSearchItems: ChatSearchItem[] = [
     meta: "Last seen 1 hour ago",
     message: "I've sent you the documents.",
   },
+  {
+    id: "direct-4",
+    type: "direct",
+    sender: "Jude Luke",
+    meta: "Last seen today",
+    avatar: "/stack_menu_logo.png",
+    message: "Hello, how are you doing?",
+  },
   // GROUP CHAT: With avatar
   {
     id: "group-1",
@@ -231,20 +327,20 @@ export const chatSearchItems: ChatSearchItem[] = [
   {
     id: "group-2",
     type: "group",
-    meta: "18 members",
-    sender: "David James",
-    groupName: "Developers Hub",
-    message: "Has anyone tried the latest Next.js update?",
+    meta: "2 members",
+    sender: "John Smith",
+    groupName: "Winners circle",
+    avatar: "/business.png",
+    message: "The time is not here and I am not waiting for the time to show up now",
   },
   // GROUP CHAT: With avatar and verification
   {
     id: "group-3",
     type: "group",
-    meta: "56 members",
-    sender: "Duke Luke",
-    groupName: "Tech Community",
-    verificationTier: "verified",
+    meta: "8 members",
+    sender: "Alice Smith",
+    groupName: "Jesus Community",
     avatar: "/stack_menu_logo.png",
-    message: "I've shared the new project update.",
+    message: "Hello, everyone!",
   },
 ];

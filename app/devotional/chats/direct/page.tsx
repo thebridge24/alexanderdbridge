@@ -17,6 +17,7 @@ export default function Direct() {
 
     const handleSelectChat = (item: ChatSearchItem) => {
         setSelectedRoom(item);
+        setIsSearchOpen(false);
     };
 
     useEffect(() => {
@@ -49,7 +50,19 @@ export default function Direct() {
                             <GroupTileSkeleton key={group.id} />
                         ))
                         : groupTiles.map((group) => (
-                            <GroupTile key={group.id} {...group} />
+                            <GroupTile
+                                key={group.id}
+                                {...group}
+                                onSelect={() => handleSelectChat({
+                                    id: group.roomId,
+                                    type: "group",
+                                    sender: group.sender,
+                                    groupName: group.name,
+                                    avatar: group.avatar,
+                                    meta: `${group.participants.length} members`,
+                                    message: group.lastMessage,
+                                })}
+                            />
                         ))}
                 </motion.div>
             </div>
@@ -67,7 +80,18 @@ export default function Direct() {
                         <ChatTileSkeleton key={chat.id} />
                     ))
                     : chatTiles.map((chat) => (
-                        <ChatTile key={chat.id} {...chat} />
+                        <ChatTile
+                            key={chat.id}
+                            {...chat}
+                            onSelect={() => handleSelectChat({
+                                id: chat.roomId,
+                                type: "direct",
+                                sender: chat.sender,
+                                avatar: chat.avatar,
+                                meta: "Last seen recently",
+                                message: chat.message,
+                            })}
+                        />
                     ))}
             </motion.ul>
 
@@ -83,9 +107,7 @@ export default function Direct() {
                 <ChatRoom
                     room={selectedRoom}
                     onClose={() => setSelectedRoom(null)}
-                    messages={chatMessages.filter((message) =>
-                        ["msg-1", "msg-2", "msg-3", "msg-4", "msg-5", "msg-6"].includes(message.id)
-                    )}
+                    messages={chatMessages.filter((message) => message.roomId === selectedRoom.id)}
                     onSendMessage={(message) => {
                         console.log("Sending:", message);
                     }}

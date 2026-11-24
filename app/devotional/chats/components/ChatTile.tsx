@@ -1,4 +1,5 @@
 import Avatar from "./Avatar";
+import { formatTime } from "../utils";
 import { motion } from "framer-motion";
 import type { ChatTileProps } from "../types/props";
 import { tileItemVariants } from "../types/animations";
@@ -6,39 +7,49 @@ import { BsCheck2, BsCheck2All } from "react-icons/bs";
 
 export default function ChatTile(chat: ChatTileProps) {
     return (
-        <motion.li variants={tileItemVariants} className="flex items-center gap-2 p-3 cursor-pointer hover:bg-neutral-900/50 transition-colors">
-            <Avatar
-                src={chat.avatar}
-                alt={chat.groupName ? `${chat.groupName} avatar` : `${chat.sender}'s avatar`}
-            />
+        <motion.li variants={tileItemVariants} className="relative">
+            <button
+                type="button"
+                onClick={chat.onSelect}
+                aria-label={`Open ${chat.groupName ?? chat.sender} conversation`}
+                className="flex w-full items-center gap-2 p-3 text-left hover:bg-neutral-900/50 transition-colors"
+            >
+                <Avatar
+                    src={chat.avatar}
+                    alt={chat.groupName ? `${chat.groupName} avatar` : `${chat.sender}'s avatar`}
+                />
 
-            <div className="flex-1 min-w-0 flex flex-col">
-                <div className="flex items-center justify-between gap-2 min-w-0">
-                    <h3 className="text-xs font-bold leading-snug truncate max-w-36">
-                        {chat.groupName ?? chat.sender}
-                    </h3>
-                    <time className="shrink-0 text-xs text-neutral-500 whitespace-nowrap">11:50 AM</time>
+                <div className="flex-1 min-w-0 flex flex-col">
+                    <div className="flex items-center justify-between gap-2 min-w-0">
+                        <h3 className="text-xs font-bold leading-snug truncate max-w-36">
+                            {chat.groupName ?? chat.sender}
+                        </h3>
+
+                        <time className="shrink-0 text-xs text-neutral-500 whitespace-nowrap">
+                            {formatTime(chat.timestamp)}
+                        </time>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 min-w-0">
+                        <p className="flex-1 text-neutral-500 min-w-0 overflow-hidden truncate text-[11px] font-mono">
+                            {chat.groupName && (
+                                <span className="font-bold">{chat.sender.split(" ")[0]}: </span>
+                            )}
+                            {chat.message}
+                        </p>
+
+                        {chat.unread > 0 ? (
+                            <span className="shrink-0 size-5 rounded-full grid place-items-center text-xs bg-[#ff0000]">
+                                {chat.unread}
+                            </span>
+                        ) : chat.isRead ? (
+                            <BsCheck2 className="shrink-0 text-neutral-500" />
+                        ) :
+                            <BsCheck2All className="shrink-0 text-green-500" />
+                        }
+                    </div>
                 </div>
-
-                <div className="flex items-center justify-between gap-2 min-w-0">
-                    <p className="flex-1 text-neutral-500 min-w-0 overflow-hidden truncate text-[11px] font-mono">
-                        {chat.groupName && (
-                            <span className="font-bold">{chat.sender.split(" ")[0]}: </span>
-                        )}
-                        {chat.message}
-                    </p>
-
-                    {chat.unread > 0 ? (
-                        <span className="shrink-0 size-5 rounded-full grid place-items-center text-xs bg-[#ff0000]">
-                            {chat.unread}
-                        </span>
-                    ) : chat.isRead ? (
-                        <BsCheck2 className="shrink-0 text-neutral-500" />
-                    ) :
-                        <BsCheck2All className="shrink-0 text-green-500" />
-                    }
-                </div>
-            </div>
+            </button>
         </motion.li>
     );
 }
