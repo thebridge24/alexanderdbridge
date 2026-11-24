@@ -1,4 +1,4 @@
-import type { ChatTileProps, GroupTileProps } from "../types/ui";
+import type { ChatTileProps, GroupTileProps } from "../types/props";
 
 export const chatTiles: ChatTileProps[] = [
   {

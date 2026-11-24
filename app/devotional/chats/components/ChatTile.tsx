@@ -1,7 +1,8 @@
 import Avatar from "./Avatar";
 import { motion } from "framer-motion";
+import { ChatTileProps } from "../types/props";
+import { tileItemVariants } from "../types/animations";
 import { BsCheck2, BsCheck2All } from "react-icons/bs";
-import { ChatTileProps, tileItemVariants } from "../types/ui";
 
 export default function ChatTile(chat: ChatTileProps) {
     return (

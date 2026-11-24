@@ -1,5 +1,5 @@
-import { HeaderProps } from "../types/ui";
 import { useRouter } from "next/navigation";
+import { HeaderProps } from "../types/props";
 import { LuSearch, LuChevronLeft } from "react-icons/lu";
 import { AppleTypewriterText } from "@/app/components/ui/AppleTypewriterText";
 

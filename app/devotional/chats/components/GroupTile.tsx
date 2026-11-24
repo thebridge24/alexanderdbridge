@@ -1,6 +1,7 @@
 import Avatar from "./Avatar";
 import { motion } from "framer-motion";
-import { GroupTileProps, tileItemVariants } from "../types/ui";
+import { GroupTileProps } from "../types/props";
+import { tileItemVariants } from "../types/animations";
 
 export default function GroupTile(group: GroupTileProps) {
     return (

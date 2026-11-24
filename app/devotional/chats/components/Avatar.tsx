@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { AvatarProps } from "../types/ui";
+import { AvatarProps } from "../types/props";
 
 export default function Avatar({ src, alt, size = 50, className = "" }: AvatarProps) {
     return (

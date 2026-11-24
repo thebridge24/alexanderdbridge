@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { tileListVariants } from "../types/ui";
 import { LuChevronRight } from "react-icons/lu";
 import { chatTiles, groupTiles } from "../data/data";
+import { tileListVariants } from "../types/animations";
 import { Header, ChatTile, GroupTile, ChatTileSkeleton, GroupTileSkeleton } from "../components";
 
 export default function Direct() {

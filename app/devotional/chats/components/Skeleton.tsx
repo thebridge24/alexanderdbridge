@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { tileItemVariants } from "../types/ui";
+import { tileItemVariants } from "../types/animations";
 
 export function ChatTileSkeleton() {
     return (
