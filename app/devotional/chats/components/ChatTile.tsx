@@ -12,7 +12,7 @@ export default function ChatTile(chat: ChatTileProps) {
                 type="button"
                 onClick={chat.onSelect}
                 aria-label={`Open ${chat.groupName ?? chat.sender} conversation`}
-                className="flex w-full items-center gap-2 p-3 text-left hover:bg-neutral-900/50 transition-colors"
+                className="flex cursor-pointer w-full items-center gap-2 p-3 text-left hover:bg-neutral-900/50 transition-colors"
             >
                 <Avatar
                     src={chat.avatar}

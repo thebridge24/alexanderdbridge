@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { motion } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
 import { LuSend, LuUsers, LuArrowLeft } from "react-icons/lu";
@@ -52,7 +53,7 @@ export default function ChatRoom({
             className="w-full max-w-2xl bg-black border-l border-neutral-800"
         >
             {/* Header */}
-            <header className="shrink-0 flex items-center gap-2 px-3 py-2.5 border-b border-neutral-900 bg-black">
+            <header className="shrink-0 z-10 flex items-center gap-2 p-3 border-b border-neutral-900 bg-black">
                 <button
                     type="button"
                     onClick={onClose}
@@ -105,7 +106,7 @@ export default function ChatRoom({
             {/* Messages */}
             <main className="flex-1 min-h-0 overflow-y-auto px-4 py-5 space-y-4 scrollbar-none">
                 {messages.length === 0 ? (
-                    <div className="h-full flex flex-col items-center justify-center text-center">
+                    <div className="h-full z-9 flex flex-col items-center justify-center text-center">
                         <div className="size-14 rounded-full bg-neutral-900 grid place-items-center mb-3">
                             <LuSend size={22} className="text-neutral-600" />
                         </div>
@@ -124,7 +125,7 @@ export default function ChatRoom({
                             key={item.id}
                             initial={{ opacity: 0, y: 8 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className={`flex ${item.isMine ? "justify-end" : "justify-start"}`}
+                            className={`z-9 flex relative ${item.isMine ? "justify-end" : "justify-start"}`}
                         >
                             <div className={`max-w-[82%] min-w-0 ${item.isMine ? "items-end" : "items-start"} flex flex-col`}>
                                 {/* Group Sender */}
@@ -154,11 +155,20 @@ export default function ChatRoom({
                     ))
                 )}
 
+                <Image
+                    fill
+                    alt=""
+                    preload
+                    sizes="100vw"
+                    src="/chat.png"
+                    className="object-cover"
+                />
+
                 <div ref={messagesEndRef} />
             </main>
 
             {/* Message Input */}
-            <footer className="shrink-0 border-t border-neutral-900 p-3 bg-black">
+            <footer className="shrink-0 z-9 p-3">
                 <form
                     onSubmit={handleSend}
                     className="flex items-center gap-2"

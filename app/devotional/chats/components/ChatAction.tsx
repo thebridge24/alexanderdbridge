@@ -119,7 +119,7 @@ export default function ChatAction({ isGroup, onAction }: ChatActionProps) {
                 aria-expanded={isOpen}
                 aria-label="Conversation options"
                 onClick={() => setIsOpen((open) => !open)}
-                className="grid size-9 place-items-center rounded-full text-neutral-300 hover:bg-neutral-900 hover:text-white transition-colors"
+                className="grid size-9 cursor-pointer place-items-center rounded-full text-neutral-300 hover:bg-neutral-900 hover:text-white transition-colors"
             >
                 <LuEllipsisVertical size={19} />
             </button>
@@ -131,7 +131,7 @@ export default function ChatAction({ isGroup, onAction }: ChatActionProps) {
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -4, scale: 0.97 }}
                         initial={{ opacity: 0, y: -4, scale: 0.97 }}
-                        className="absolute right-0 top-full z-50 mt-2 min-w-48 overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950 py-1 shadow-xl"
+                        className="absolute right-0 top-full z-50 mt-3 min-w-48 overflow-hidden rounded-xl border border-neutral-800 bg-neutral-950 py-1 shadow-xl"
                     >
                         {actions.map(({ id, label, Icon, destructive }) => (
                             <button
@@ -142,7 +142,7 @@ export default function ChatAction({ isGroup, onAction }: ChatActionProps) {
                                     setIsOpen(false);
                                     setPendingAction(id);
                                 }}
-                                className={`flex w-full items-center gap-3 px-4 py-3 text-left text-xs transition-colors hover:bg-neutral-900 ${destructive ? "text-red-400" : "text-neutral-200"
+                                className={`flex w-full items-center gap-3 px-4 py-3 text-left text-xs transition-colors cursor-pointer hover:bg-neutral-900 ${destructive ? "text-red-400" : "text-neutral-200"
                                     }`}
                             >
                                 <Icon size={15} />
