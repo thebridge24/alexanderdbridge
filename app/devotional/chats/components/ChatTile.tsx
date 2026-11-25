@@ -39,7 +39,7 @@ export default function ChatTile(chat: ChatTileProps) {
                         </p>
 
                         {chat.unread > 0 ? (
-                            <span className="shrink-0 size-5 rounded-full grid place-items-center text-xs bg-[#ff0000]">
+                            <span className="shrink-0 size-5 rounded-full grid place-items-center text-xs bg-[#800020]">
                                 {chat.unread}
                             </span>
                         ) : chat.isRead ? (

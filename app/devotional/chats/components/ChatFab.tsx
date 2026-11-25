@@ -20,15 +20,13 @@ export default function ChatFab({
             title={isGroup ? "New Group" : "New Chat"}
             aria-label={isGroup ? "Create new group" : "Start new chat"}
             className={`
-                fixed bottom-20 right-6 z-40 grid size-14 place-items-center
-                transition-colors hover:bg-primary/90 cursor-pointer
-                rounded-full bg-primary shadow-xl shadow-black/30
+                fixed bottom-20 right-6 grid size-14 shadow-xl place-items-center
+                hover:bg-red-900 bg-[#800020] text-white shadow-black/30
+                transition-colors rounded-full cursor-pointer z-40
                 ${className}
             `}
         >
-            <span className="bg-white rounded-full size-7 grid place-items-center text-primary">
-                <Icon />
-            </span>
+            <Icon size={24} />
         </motion.button>
     );
 }

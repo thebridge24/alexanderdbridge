@@ -20,7 +20,7 @@ export default function GroupTile(group: GroupTileProps) {
                     </h3>
 
                     {group.unread > 0 && (
-                        <span className="shrink-0 size-5 rounded-full grid place-items-center text-xs bg-[#ff0000] ml-auto">
+                        <span className="shrink-0 size-5 rounded-full grid place-items-center text-xs bg-[#800020] ml-auto">
                             {group.unread}
                         </span>
                     )}

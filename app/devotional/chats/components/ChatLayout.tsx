@@ -105,7 +105,7 @@ export default function ChatLayout({
                         type="submit"
                         aria-label="Send message"
                         disabled={!message.trim() || isSending}
-                        className="size-11 shrink-0 rounded-full bg-[#800020] hover:bg-red-700 grid place-items-center text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        className="size-11 shrink-0 rounded-full bg-[#800020] hover:bg-red-900 grid place-items-center text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                     >
                         {isSending ? (
                             <Preloader size="sm" />

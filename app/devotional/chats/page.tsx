@@ -19,7 +19,7 @@ export default function ChatsComingSoon() {
             transition={{ delay: 0.1, damping: 20, stiffness: 260, type: "spring" }}
             className="size-28 rounded-full backdrop-blur-xl flex items-center justify-center relative"
           >
-            <HiChat className="size-20 text-primary" />
+            <HiChat className="size-20 text-[#800020]" />
           </motion.div>
         </div>
 
@@ -30,7 +30,7 @@ export default function ChatsComingSoon() {
           initial={{ opacity: 0, y: 16 }}
           transition={{ duration: 0.5, delay: 0.25 }}
         >
-          <span className="text-[11px] font-mono uppercase tracking-[0.3em] text-primary font-bold inline-block">
+          <span className="text-[11px] font-mono uppercase tracking-[0.3em] text-[#800020] font-bold inline-block">
             Live Chat Feature
           </span>
 
@@ -52,7 +52,7 @@ export default function ChatsComingSoon() {
         >
           <Link
             href="/support"
-            className="w-full py-3.5 px-4 rounded-full bg-primary hover:bg-primary/90 text-white text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition-all shadow-lg shadow-red-950/50 cursor-pointer"
+            className="w-full py-3.5 px-4 rounded-full bg-[#800020] hover:bg-red-900 text-white text-xs font-bold flex items-center justify-center gap-2 active:scale-95 transition-all shadow-lg shadow-red-950/50 cursor-pointer"
           >
             <HiHeart className="size-4 fill-current" />
             <span>Support Bridge Daily</span>
