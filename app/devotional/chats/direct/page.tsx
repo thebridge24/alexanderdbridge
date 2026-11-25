@@ -168,7 +168,7 @@ export default function Direct() {
                 </>
             )}
 
-            <ChatFab onAction={() => { console.log("Clicked") }} />
+            <ChatFab type="direct" onAction={() => { console.log("Clicked") }} />
 
             <ChatSearch
                 onRetry={retryChats}

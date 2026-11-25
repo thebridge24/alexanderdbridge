@@ -15,7 +15,7 @@ export interface ChatActionProps {
 
 // Chat Fab Props
 export interface ChatFabProps {
-    // chatType: ChatType; // Determines the button icon and action.
+    type: ChatType; // Determines the button icon and action.
     className?: string; // Additional classes for positioning the floating button.
     onAction: (action: ChatType) => void; // Called when the user selects a chat creation action.
 }

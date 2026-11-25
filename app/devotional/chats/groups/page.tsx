@@ -7,7 +7,7 @@ import { getChatTheme } from "../utils";
 import { tileListVariants } from "../types/animations";
 import { groupTiles, chatMessages, chatSearchItems } from "../data/data";
 import type { ChatDataStatus, ChatRoomAction, ChatSearchItem } from "../types/types";
-import { Header, ChatRoom, ChatTile, ChatSearch, ChatTileSkeleton, StateView } from "../components";
+import { Header, ChatFab, ChatRoom, ChatTile, ChatSearch, ChatTileSkeleton, StateView } from "../components";
 
 export default function Groups() {
     const [dataError, setDataError] = useState<string>();
@@ -137,26 +137,26 @@ export default function Groups() {
                 </motion.ul>
             )}
 
+            <ChatFab type="group" onAction={() => { console.log("Clicked") }} />
+
             <ChatSearch
                 isOpen={isSearchOpen}
                 isLoading={isLoading}
-                isRefreshing={dataStatus === "refreshing"}
-                error={dataStatus === "error" ? dataError ?? "Couldn't load conversations." : undefined}
                 onRetry={retryGroups}
                 items={visibleSearchItems}
                 onSelect={handleSelectChat}
                 onClose={() => setIsSearchOpen(false)}
+                isRefreshing={dataStatus === "refreshing"}
+                error={dataStatus === "error" ? dataError ?? "Couldn't load conversations." : undefined}
             />
 
             {selectedRoom && (
                 <ChatRoom
                     room={selectedRoom}
-                    onClose={() => setSelectedRoom(null)}
                     onRoomAction={handleRoomAction}
+                    onClose={() => setSelectedRoom(null)}
+                    onSendMessage={(message) => { console.log("Sending:", message) }}
                     messages={chatMessages.filter((message) => message.roomId === selectedRoom.id)}
-                    onSendMessage={(message) => {
-                        console.log("Sending:", message);
-                    }}
                 />
             )}
         </div>
