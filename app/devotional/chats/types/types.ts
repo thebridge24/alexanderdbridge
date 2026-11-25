@@ -1,5 +1,4 @@
-export type ChatSearchType = "direct" | "group";
-export type ChatFabAction = "new-chat" | "new-group";
+export type ChatType = "direct" | "group";
 export type ChatRoomAction = "report" | "block" | "delete" | "leave";
 export type ChatDataStatus = "loading" | "refreshing" | "error" | "empty" | "ready";
 
@@ -17,10 +16,10 @@ export interface ChatMessage {
 export interface ChatSearchItem {
     id: string;
     meta: string;
+    type: ChatType;
     sender: string;
     avatar?: string;
     message: string;
     groupName?: string;
-    type: ChatSearchType;
     verificationTier?: string | null;
 }

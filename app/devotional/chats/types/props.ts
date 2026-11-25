@@ -1,11 +1,5 @@
 import type { ReactNode } from "react";
-import type { ChatMessage, ChatDataStatus, ChatRoomAction, ChatSearchItem, ChatFabAction } from "./types";
-
-// Chat Fab Props
-export interface ChatFabProps {
-    className?: string; // Additional classes for positioning the floating button.
-    onAction: (action: ChatFabAction) => void; // Called when the user selects a chat creation action.
-}
+import type { ChatType, ChatMessage, ChatDataStatus, ChatRoomAction, ChatSearchItem } from "./types";
 
 // Message Bubble Props
 export interface MessageBubbleProps {
@@ -17,6 +11,13 @@ export interface MessageBubbleProps {
 export interface ChatActionProps {
     isGroup: boolean; // Indicates if the chat is a group chat
     onAction: (action: ChatRoomAction) => void; // Callback function to handle chat actions
+}
+
+// Chat Fab Props
+export interface ChatFabProps {
+    // chatType: ChatType; // Determines the button icon and action.
+    className?: string; // Additional classes for positioning the floating button.
+    onAction: (action: ChatType) => void; // Called when the user selects a chat creation action.
 }
 
 // Avatar Props

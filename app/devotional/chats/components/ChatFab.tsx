@@ -1,11 +1,11 @@
 "use client";
 
+import type { ChatType } from "../types/types";
+import type { ChatFabProps } from "../types/props";
+
 import { useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LuPlus, LuUsers, LuMessageCircle } from "react-icons/lu";
-
-import type { ChatFabProps } from "../types/props";
-import type { ChatFabAction } from "../types/types";
 
 export default function ChatFab({ onAction, className = "" }: ChatFabProps) {
     const [isOpen, setIsOpen] = useState(false);
@@ -36,23 +36,23 @@ export default function ChatFab({ onAction, className = "" }: ChatFabProps) {
     }, [isOpen]);
 
     const actions: {
-        id: ChatFabAction;
+        id: ChatType;
         label: string;
         Icon: typeof LuMessageCircle;
     }[] = [
             {
-                id: "new-chat",
+                id: "direct",
                 label: "New Chat",
                 Icon: LuMessageCircle,
             },
             {
-                id: "new-group",
+                id: "group",
                 label: "New Group",
                 Icon: LuUsers,
             },
         ];
 
-    const handleAction = (action: ChatFabAction) => {
+    const handleAction = (action: ChatType) => {
         setIsOpen(false);
         onAction(action);
     };
