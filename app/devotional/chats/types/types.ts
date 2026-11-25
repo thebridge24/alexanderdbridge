@@ -1,5 +1,6 @@
 export type ChatSearchType = "direct" | "group";
 export type ChatRoomAction = "report" | "block" | "delete" | "leave";
+export type ChatDataStatus = "loading" | "refreshing" | "error" | "empty" | "ready";
 
 export interface ChatMessage {
     id: string;

@@ -1,16 +1,18 @@
 "use client";
 
 import Image from "next/image";
-import { motion } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
-import { BsSend, BsPeople, BsCheck2, BsCheck2All, BsArrowLeftShort } from "react-icons/bs";
+import { BsSend, BsPeople, BsArrowLeftShort } from "react-icons/bs";
 
+import { getChatTheme } from "../utils";
 import type { ChatRoomProps } from "../types/props";
-import { formatTime, getChatTheme } from "../utils";
+import type { ChatDataStatus } from "../types/types";
 
 import Drawer from "./Drawer";
 import Avatar from "./Avatar";
+import StateView from "./StateView";
 import ChatAction from "./ChatAction";
+import MessageBubble from "./MessageBubble";
 import Preloader from "@/app/components/ui/Preloader";
 import { VerifiedBadge } from "@/app/components/VerifiedBadge";
 
@@ -19,7 +21,10 @@ export default function ChatRoom({
     onClose,
     messages,
     onRoomAction,
+    messageError,
     onSendMessage,
+    messageStatus,
+    onRetryMessages,
     isSending = false,
 }: ChatRoomProps) {
     const [message, setMessage] = useState("");
@@ -28,6 +33,7 @@ export default function ChatRoom({
 
     const isGroup = room.type === "group";
     const roomName = room.groupName ?? room.sender;
+    const resolvedMessageStatus: ChatDataStatus = messageStatus ?? (messages.length > 0 ? "ready" : "empty");
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({
@@ -84,11 +90,7 @@ export default function ChatRoom({
                 </button>
 
                 {room.avatar ? (
-                    <Avatar
-                        size={34}
-                        alt={roomName}
-                        src={room.avatar}
-                    />
+                    <Avatar size={34} alt={roomName} src={room.avatar} />
                 ) : (
                     <div className="size-8.5 shrink-0 rounded-full bg-neutral-900 border border-neutral-800 grid place-items-center">
                         {isGroup ? (
@@ -125,8 +127,23 @@ export default function ChatRoom({
 
             {/* Messages */}
             <main className="flex-1 min-h-0 overflow-y-auto px-4 py-5 space-y-4 scrollbar-none">
-                {messages.length === 0 ? (
+                {messages.length === 0 && resolvedMessageStatus === "loading" ? (
+                    <StateView status="loading" title="Loading messages..." />
+                ) : messages.length === 0 && resolvedMessageStatus === "error" ? (
+                    <StateView
+                        status="error"
+                        onRetry={onRetryMessages}
+                        description={messageError}
+                    />
+                ) : messages.length === 0 ? (
                     <div className="relative z-10 flex h-full flex-col items-center justify-center text-center">
+                        {resolvedMessageStatus === "refreshing" && (
+                            <StateView
+                                compact
+                                status="refreshing"
+                                title="Refreshing messages..."
+                            />
+                        )}
                         <div className="size-14 rounded-full bg-neutral-900 grid place-items-center mb-3">
                             <BsSend size={22} className="text-neutral-600" />
                         </div>
@@ -140,65 +157,20 @@ export default function ChatRoom({
                         </p>
                     </div>
                 ) : (
-                    messages.map((item) => (
-                        <motion.div
-                            key={item.id}
-                            initial={{ opacity: 0, y: 8 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className={`relative z-10 flex ${item.isMine ? "justify-end" : "justify-start"}`}
-                        >
-                            <div className={`max-w-[82%] min-w-0 ${item.isMine ? "items-end" : "items-start"} flex flex-col`}>
-                                <div
-                                    className={`
-                                        px-3 py-2 rounded-2xl ${item.isMine
-                                            ? "bg-red-600 text-white rounded-br-sm"
-                                            : "bg-neutral-900 text-neutral-200 rounded-bl-sm"}
-                                    `}
-                                >
-                                    <p className="text-xs leading-relaxed whitespace-pre-wrap wrap-break-word">
-                                        {item.content}
-                                    </p>
-
-                                    <div className="mt-1.5 flex items-center gap-1">
-                                        {isGroup && !item.isMine && (
-                                            <>
-                                                {item.avatar ? (
-                                                    <Avatar
-                                                        alt=""
-                                                        size={22}
-                                                        src={item.avatar}
-                                                    />
-                                                ) : (
-                                                    <span className="grid size-5.5 shrink-0 place-items-center rounded-full bg-neutral-800 text-[9px] font-bold text-neutral-300">
-                                                        {item.sender.charAt(0).toUpperCase()}
-                                                    </span>
-                                                )}
-                                                <span className="text-[10px] font-bold text-neutral-400">
-                                                    {item.sender}
-                                                </span>
-                                                {item.verificationTier && (
-                                                    <VerifiedBadge
-                                                        size="xs"
-                                                        className="p-0"
-                                                        name={item.sender}
-                                                        tier={item.verificationTier}
-                                                    />
-                                                )}
-                                            </>
-                                        )}
-                                        <time className={`ml-auto text-[9px] ${item.isMine ? "text-red-200" : "text-neutral-500"}`}>
-                                            {formatTime(item.timestamp)}
-                                        </time>
-                                        {item.isMine && (item.avatar ? (
-                                            <BsCheck2 className="shrink-0 text-red-200" />
-                                        ) : (
-                                            <BsCheck2All className="shrink-0 text-white" />
-                                        ))}
-                                    </div>
-                                </div>
-                            </div>
-                        </motion.div>
-                    ))
+                    <>
+                        {(resolvedMessageStatus === "refreshing" ||
+                            resolvedMessageStatus === "error") && (
+                                <StateView
+                                    compact
+                                    onRetry={onRetryMessages}
+                                    description={messageError}
+                                    status={resolvedMessageStatus}
+                                />
+                            )}
+                        {messages.map((item) => (
+                            <MessageBubble key={item.id} message={item} isGroup={isGroup} />
+                        ))}
+                    </>
                 )}
 
                 <div ref={messagesEndRef} />

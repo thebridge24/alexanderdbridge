@@ -5,13 +5,14 @@ import { useState, useEffect } from "react";
 
 import { getChatTheme } from "../utils";
 import { tileListVariants } from "../types/animations";
-import type { ChatRoomAction, ChatSearchItem } from "../types/types";
 import { groupTiles, chatMessages, chatSearchItems } from "../data/data";
-import { Header, ChatRoom, ChatTile, ChatSearch, ChatTileSkeleton } from "../components";
+import type { ChatDataStatus, ChatRoomAction, ChatSearchItem } from "../types/types";
+import { Header, ChatRoom, ChatTile, ChatSearch, ChatTileSkeleton, StateView } from "../components";
 
 export default function Groups() {
-    const [isLoading, setIsLoading] = useState(true);
+    const [dataError, setDataError] = useState<string>();
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [dataStatus, setDataStatus] = useState<ChatDataStatus>("loading");
     const [hiddenRoomIds, setHiddenRoomIds] = useState<Set<string>>(new Set());
     const [selectedRoom, setSelectedRoom] = useState<ChatSearchItem | null>(null);
 
@@ -41,28 +42,84 @@ export default function Groups() {
 
     useEffect(() => {
         void getChatTheme();
-        const timer = window.setTimeout(() => setIsLoading(false), 900);
+        const timer = window.setTimeout(() => {
+            setDataStatus(groupTiles.length ? "ready" : "empty");
+        }, 900);
 
         return () => window.clearTimeout(timer);
     }, []);
 
+    const refreshGroups = () => {
+        setDataError(undefined);
+        setDataStatus("refreshing");
+        window.setTimeout(() => {
+            setDataStatus(visibleGroupTiles.length ? "ready" : "empty");
+        }, 450);
+    };
+
+    const retryGroups = () => {
+        setDataError(undefined);
+        setDataStatus("loading");
+        window.setTimeout(() => {
+            setDataStatus(visibleGroupTiles.length ? "ready" : "empty");
+        }, 650);
+    };
+
+    const isLoading = dataStatus === "loading";
+
     return (
         <div>
-            <Header back heading="Groups" onSearchClick={() => setIsSearchOpen(true)} />
+            <Header
+                back
+                heading="Groups"
+                onRefreshClick={refreshGroups}
+                isRefreshing={dataStatus === "refreshing"}
+                onSearchClick={() => setIsSearchOpen(true)}
+            />
 
-            <motion.ul
-                initial="hidden"
-                animate="visible"
-                aria-busy={isLoading}
-                variants={tileListVariants}
-                key={isLoading ? "group-skeletons" : "groups"}
-                className="overflow-hidden mt-4 divide-y divide-neutral-900"
-            >
-                {isLoading
-                    ? visibleGroupTiles.map((group) => (
-                        <ChatTileSkeleton key={group.id} />
-                    ))
-                    : visibleGroupTiles.map((group) => (
+            {dataStatus === "refreshing" && (
+                <StateView status="refreshing" title="Refreshing groups..." compact />
+            )}
+
+            {dataStatus === "error" ? (
+                <StateView
+                    status="error"
+                    description={dataError}
+                    onRetry={retryGroups}
+                />
+            ) : isLoading ? (
+                visibleGroupTiles.length === 0 ? (
+                    <StateView status="loading" title="Loading groups..." />
+                ) : (
+                    <motion.ul
+                        initial="hidden"
+                        animate="visible"
+                        aria-busy
+                        variants={tileListVariants}
+                        key="group-skeletons"
+                        className="overflow-hidden mt-4 divide-y divide-neutral-900"
+                    >
+                        {visibleGroupTiles.map((group) => (
+                            <ChatTileSkeleton key={group.id} />
+                        ))}
+                    </motion.ul>
+                )
+            ) : visibleGroupTiles.length === 0 ? (
+                <StateView
+                    status="empty"
+                    title="No groups yet"
+                    description="Groups you join will appear here."
+                />
+            ) : (
+                <motion.ul
+                    initial="hidden"
+                    animate="visible"
+                    aria-busy={dataStatus === "refreshing"}
+                    variants={tileListVariants}
+                    key="groups"
+                    className="overflow-hidden mt-4 divide-y divide-neutral-900"
+                >
+                    {visibleGroupTiles.map((group) => (
                         <ChatTile
                             id={group.id}
                             key={group.id}
@@ -77,11 +134,15 @@ export default function Groups() {
                             onSelect={() => handleSelectRoomById(group.roomId)}
                         />
                     ))}
-            </motion.ul>
+                </motion.ul>
+            )}
 
             <ChatSearch
                 isOpen={isSearchOpen}
                 isLoading={isLoading}
+                isRefreshing={dataStatus === "refreshing"}
+                error={dataStatus === "error" ? dataError ?? "Couldn't load conversations." : undefined}
+                onRetry={retryGroups}
                 items={visibleSearchItems}
                 onSelect={handleSelectChat}
                 onClose={() => setIsSearchOpen(false)}

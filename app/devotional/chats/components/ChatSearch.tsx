@@ -4,27 +4,26 @@ import { motion } from "framer-motion";
 import { useMemo, useState } from "react";
 import { LuX, LuUsers, LuSearch, LuUserRound } from "react-icons/lu";
 
-import Drawer from "./Drawer";
 import Avatar from "./Avatar";
-import Preloader from "@/app/components/ui/Preloader";
+import Drawer from "./Drawer";
+import StateView from "./StateView";
 import { VerifiedBadge } from "@/app/components/VerifiedBadge";
 
 import type { ChatSearchItem } from "../types/types";
 import type { ChatSearchProps } from "../types/props";
 import { tileItemVariants, tileListVariants } from "../types/animations";
 
-const icons = {
-    group: LuUsers,
-    direct: LuUserRound,
-};
+const icons = { group: LuUsers, direct: LuUserRound };
 
 export default function ChatSearch({
     items,
     error,
     isOpen,
+    onRetry,
     onClose,
     onSelect,
     isLoading = false,
+    isRefreshing = false,
 }: ChatSearchProps) {
     const [query, setQuery] = useState("");
 
@@ -88,16 +87,13 @@ export default function ChatSearch({
 
             <main className="flex-1 overflow-y-auto px-3 divide-y divide-neutral-900/80">
                 {isLoading ? (
-                    <div className="py-16 text-center space-y-3">
-                        <Preloader />
-                        <p className="text-[11px] text-neutral-500 font-mono">
-                            Finding conversations...
-                        </p>
-                    </div>
+                    <StateView status="loading" title="Finding conversations..." />
                 ) : error ? (
-                    <div className="py-20 text-center px-6">
-                        <p className="text-xs text-red-400">{error}</p>
-                    </div>
+                    <StateView
+                        status="error"
+                        description={error}
+                        onRetry={onRetry}
+                    />
                 ) : filteredItems.length === 0 ? (
                     <div className="py-20 text-center space-y-3">
                         <div className="size-12 rounded-full bg-neutral-900 flex items-center justify-center mx-auto">
@@ -115,79 +111,88 @@ export default function ChatSearch({
                         </p>
                     </div>
                 ) : (
-                    <motion.div
-                        initial="hidden"
-                        animate="visible"
-                        variants={tileListVariants}
-                        className="divide-y divide-neutral-900/80"
-                    >
-                        {filteredItems.map((item) => {
-                            const Icon = icons[item.type];
+                    <>
+                        {isRefreshing && (
+                            <StateView
+                                status="refreshing"
+                                title="Updating conversations..."
+                                compact
+                            />
+                        )}
+                        <motion.div
+                            initial="hidden"
+                            animate="visible"
+                            variants={tileListVariants}
+                            className="divide-y divide-neutral-900/80"
+                        >
+                            {filteredItems.map((item) => {
+                                const Icon = icons[item.type];
 
-                            return (
-                                <motion.button
-                                    type="button"
-                                    variants={tileItemVariants}
-                                    key={`${item.type}-${item.id}`}
-                                    onClick={() => handleSelect(item)}
-                                    className="w-full cursor-pointer flex items-center gap-3 py-3 px-2 text-left hover:bg-neutral-900/50 transition-colors"
-                                >
-                                    {/* Avatar */}
-                                    {item.avatar ? (
-                                        <Avatar
-                                            size={44}
-                                            src={item.avatar}
-                                            className="shrink-0"
-                                            alt={item.groupName ?? item.sender}
-                                        />
-                                    ) : (
-                                        <div className="size-11 shrink-0 rounded-full bg-neutral-900 border border-neutral-800 grid place-items-center">
-                                            {item.type === "group" ? (
-                                                <LuUsers />
-                                            ) : (
-                                                <span className="text-sm font-bold text-white">
-                                                    {item.sender.charAt(0).toUpperCase()}
+                                return (
+                                    <motion.button
+                                        type="button"
+                                        variants={tileItemVariants}
+                                        key={`${item.type}-${item.id}`}
+                                        onClick={() => handleSelect(item)}
+                                        className="w-full cursor-pointer flex items-center gap-2 py-3 px-2 text-left hover:bg-neutral-900/50 transition-colors"
+                                    >
+                                        {/* Avatar */}
+                                        {item.avatar ? (
+                                            <Avatar
+                                                size={44}
+                                                src={item.avatar}
+                                                className="shrink-0"
+                                                alt={item.groupName ?? item.sender}
+                                            />
+                                        ) : (
+                                            <div className="size-11 shrink-0 rounded-full bg-neutral-900 border border-neutral-800 grid place-items-center">
+                                                {item.type === "group" ? (
+                                                    <LuUsers />
+                                                ) : (
+                                                    <span className="text-sm font-bold text-white">
+                                                        {item.sender.charAt(0).toUpperCase()}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        )}
+
+                                        {/* Details */}
+                                        <div className="flex-1 min-w-0 space-y-1">
+                                            <div className="flex items-center gap-1">
+                                                <span className="text-xs font-bold text-white truncate">
+                                                    {item.groupName ?? item.sender}
                                                 </span>
-                                            )}
+
+                                                {item.verificationTier && (
+                                                    <VerifiedBadge
+                                                        size="sm"
+                                                        name={item.sender}
+                                                        tier={item.verificationTier}
+                                                    />
+                                                )}
+                                            </div>
+
+                                            <p className="text-[10px] text-neutral-500 truncate">
+                                                {item.groupName && (
+                                                    <span className="font-bold">{item.sender.split(" ")[0]}: </span>
+                                                )}
+                                                {item.message}
+                                            </p>
+
+                                            <p className="text-[10px] text-neutral-600 truncate">
+                                                {item.meta}
+                                            </p>
                                         </div>
-                                    )}
 
-                                    {/* Details */}
-                                    <div className="flex-1 min-w-0 space-y-1">
-                                        <div className="flex items-center gap-1.5">
-                                            <span className="text-xs font-bold text-white truncate">
-                                                {item.groupName ?? item.sender}
-                                            </span>
-
-                                            {item.verificationTier && (
-                                                <VerifiedBadge
-                                                    size="sm"
-                                                    name={item.sender}
-                                                    tier={item.verificationTier}
-                                                />
-                                            )}
-                                        </div>
-
-                                        <p className="text-[10px] text-neutral-500 truncate">
-                                            {item.groupName && (
-                                                <span className="font-bold">{item.sender.split(" ")[0]}: </span>
-                                            )}
-                                            {item.message}
-                                        </p>
-
-                                        <p className="text-[10px] text-neutral-600 truncate">
-                                            {item.meta}
-                                        </p>
-                                    </div>
-
-                                    <span className="shrink-0 flex items-center gap-1 text-[9px] text-neutral-500 capitalize">
-                                        <Icon size={12} />
-                                        {item.type === "direct" ? "Direct" : item.type}
-                                    </span>
-                                </motion.button>
-                            );
-                        })}
-                    </motion.div>
+                                        <span className="shrink-0 flex items-center gap-1 text-[9px] text-neutral-500 capitalize">
+                                            <Icon size={12} />
+                                            {item.type === "direct" ? "Direct" : item.type}
+                                        </span>
+                                    </motion.button>
+                                );
+                            })}
+                        </motion.div>
+                    </>
                 )}
             </main>
         </Drawer>
