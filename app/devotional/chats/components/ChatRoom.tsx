@@ -64,7 +64,7 @@ export default function ChatRoom({
                 preload
                 sizes="100vw"
                 src={chatTheme}
-                className="object-cover"
+                className="object-cover opacity-45"
             />
 
             <ChatLayout
