@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
-import type { ChatMessage, ChatDataStatus, ChatRoomAction, ChatSearchItem } from "./types";
+import type { ChatMessage, ChatDataStatus, ChatRoomAction, ChatSearchItem, ChatFabAction } from "./types";
+
+// Chat Fab Props
+export interface ChatFabProps {
+    className?: string; // Additional classes for positioning the floating button.
+    onAction: (action: ChatFabAction) => void; // Called when the user selects a chat creation action.
+}
 
 // Message Bubble Props
 export interface MessageBubbleProps {

@@ -1,4 +1,5 @@
 export type ChatSearchType = "direct" | "group";
+export type ChatFabAction = "new-chat" | "new-group";
 export type ChatRoomAction = "report" | "block" | "delete" | "leave";
 export type ChatDataStatus = "loading" | "refreshing" | "error" | "empty" | "ready";
 
