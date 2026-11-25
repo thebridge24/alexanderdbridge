@@ -12,7 +12,7 @@ export default function MessageBubble({ message, isGroup }: MessageBubbleProps) 
             animate={{ opacity: 1, y: 0 }}
             className={`
                 relative z-10 flex w-fit max-w-[82%] min-w-0 flex-col rounded-2xl px-3 py-2 
-                ${message.isMine ? "ml-auto bg-red-600 text-white rounded-br-sm"
+                ${message.isMine ? "ml-auto bg-[#800020] text-white rounded-br-sm"
                     : "mr-auto bg-neutral-900 text-neutral-200 rounded-bl-sm"}
             `}
         >

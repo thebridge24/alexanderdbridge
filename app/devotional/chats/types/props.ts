@@ -1,6 +1,12 @@
 import type { ReactNode } from "react";
 import type { ChatMessage, ChatDataStatus, ChatRoomAction, ChatSearchItem } from "./types";
 
+// Message Bubble Props
+export interface MessageBubbleProps {
+    isGroup: boolean; // Indicates if the chat is a group chat
+    message: ChatMessage; // chat message for the message bubble
+}
+
 // Chat Action Props
 export interface ChatActionProps {
     isGroup: boolean; // Indicates if the chat is a group chat
@@ -24,6 +30,15 @@ export interface HeaderProps {
     isRefreshing: boolean; // Flag to indicate if the refresh action is in progress (default: false)
 }
 
+// State View Props
+export interface StateViewProps {
+    title?: string; // Heading displayed in the state view.
+    compact?: boolean; // Renders a smaller, compact version of the view.
+    description?: string; // Additional information explaining the current state.
+    onRetry?: () => void; // Callback triggered when the user clicks retry.
+    status: ChatDataStatus; // Determines which state to display (loading, error, empty, etc.).
+}
+
 // Drawer Props
 export interface DrawerProps {
     isOpen: boolean; // Indicates if the drawer is open
@@ -36,15 +51,25 @@ export interface DrawerProps {
 
 // Chat Room Props
 export interface ChatRoomProps {
-    room: ChatSearchItem; // The chat room information, including id, sender, avatar, message, etc.
-    messages: ChatMessage[]; // Array of chat messages in the room
+    room: ChatSearchItem; // The currently selected direct or group conversation.
+    messages: ChatMessage[]; // Messages belonging to the currently selected conversation
     onClose: () => void; // Callback function to close the chat room
-    isSending?: boolean; // Optional flag to indicate if a message is being sent (default: false)
-    onSendMessage: (message: string) => void; // Callback function to send a new message in the chat room
-    onRoomAction: (action: ChatRoomAction, room: ChatSearchItem) => void;
-    messageStatus?: ChatDataStatus; // Optional status of the chat messages (e.g., "loading", "ready", "empty", "error")
-    messageError?: string; // Optional error message
+    isSending?: boolean; // Optional flag to indicate if a message is being sent.
+    onSendMessage: (message: string) => void; // Callback function to send a new message.
+    onRoomAction: (action: ChatRoomAction, room: ChatSearchItem) => void; // Handles actions such as reporting, blocking, deleting or leaving a conversation
+    messageStatus?: ChatDataStatus; // Optional status of the conversation's messages
+    messageError?: string; // Optional error message returned when fetching messages fails.
     onRetryMessages?: () => void; // Optional callback function to retry fetching messages
+}
+
+// Chat Layout Props
+export interface ChatLayoutProps {
+    room: ChatSearchItem; // Conversation information used to populate the header.
+    onClose: () => void; // Called when the user clicks the back or close button.
+    onRoomAction: (action: ChatRoomAction, room: ChatSearchItem) => void; // Handles actions selected from the conversation options menu.
+    onSendMessage: (message: string) => void; // Called when the user submits a message from the composer.
+    isSending?: boolean; // Indicates that a message is currently being submitted.
+    children: ReactNode; // Main conversation content rendered between the header and footer.
 }
 
 // Chat Search Props
@@ -57,19 +82,6 @@ export interface ChatSearchProps {
     isRefreshing?: boolean;  // Optional flag to indicate if the refresh action is in progress (default: false)
     onRetry?: () => void; // Optional callback function to retry searching
     onSelect: (item: ChatSearchItem) => void; // Callback function when a chat search item is selected
-}
-
-export interface StateViewProps {
-    title?: string;
-    compact?: boolean;
-    description?: string;
-    onRetry?: () => void;
-    status: ChatDataStatus;
-}
-
-export interface MessageBubbleProps {
-    isGroup: boolean; // Indicates if the chat is a group chat
-    message: ChatMessage; // chat message for the message bubble
 }
 
 // Group Tile Props
