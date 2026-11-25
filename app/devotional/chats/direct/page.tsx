@@ -74,7 +74,7 @@ export default function Direct() {
     return (
         <div>
             <Header
-                heading="Messages"
+                heading="Bridge Chat"
                 onRefreshClick={refreshChats}
                 isRefreshing={dataStatus === "refreshing"}
                 onSearchClick={() => setIsSearchOpen(true)}

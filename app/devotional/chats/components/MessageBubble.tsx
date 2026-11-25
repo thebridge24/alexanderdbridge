@@ -1,11 +1,15 @@
+"use client";
+
 import Avatar from "./Avatar";
 import { formatTime } from "../utils";
 import { motion } from "framer-motion";
-import { BsCheck2, BsCheck2All } from "react-icons/bs";
+import { BsCheck2All } from "react-icons/bs";
 import type { MessageBubbleProps } from "../types/props";
 import { VerifiedBadge } from "@/app/components/VerifiedBadge";
 
 export default function MessageBubble({ message, isGroup }: MessageBubbleProps) {
+    const showSender = isGroup && !message.isMine;
+
     return (
         <motion.div
             initial={{ opacity: 0, y: 8 }}
@@ -18,40 +22,49 @@ export default function MessageBubble({ message, isGroup }: MessageBubbleProps) 
         >
             <p className="text-sm leading-snug whitespace-pre-wrap wrap-break-word">
                 {message.content}
+
+                {!showSender && (
+                    <span
+                        aria-hidden="true"
+                        className={`inline-block h-[1em] align-baseline ${message.isMine ? "w-15" : "w-11"}`}
+                    />
+                )}
             </p>
 
-            <div className="mt-0.5 flex items-center gap-1">
-                {isGroup && !message.isMine && (
-                    <>
-                        {message.avatar ? (
-                            <Avatar alt="" size={22} src={message.avatar} />
-                        ) : (
-                            <span className="grid size-5.5 shrink-0 place-items-center rounded-full bg-neutral-800 text-[9px] font-bold text-neutral-300">
-                                {message.sender.charAt(0).toUpperCase()}
-                            </span>
-                        )}
-                        <span className="text-[10px] font-bold text-neutral-400">
-                            {message.sender}
-                        </span>
-                        {message.verificationTier && (
-                            <VerifiedBadge
-                                size="xs"
-                                className="p-0"
-                                name={message.sender}
-                                tier={message.verificationTier}
-                            />
-                        )}
-                    </>
-                )}
-                <time className={`ml-auto text-[10px] ${message.isMine ? "text-red-200" : "text-neutral-500"}`}>
-                    {formatTime(message.timestamp)}
-                </time>
-                {message.isMine &&
-                    (message.avatar ? (
-                        <BsCheck2 className="shrink-0 text-red-200" />
+            {showSender && (
+                <div className="mt-1 flex min-w-0 items-center gap-1 pr-16">
+                    {message.avatar ? (
+                        <Avatar alt="" size={20} src={message.avatar} />
                     ) : (
-                        <BsCheck2All className="shrink-0 text-white" />
-                    ))}
+                        <span className="grid size-5 shrink-0 place-items-center rounded-full bg-neutral-800 text-[9px] font-bold text-neutral-300">
+                            {message.sender.charAt(0).toUpperCase()}
+                        </span>
+                    )}
+
+                    <span className="truncate text-[10px] font-bold text-neutral-400">
+                        {message.sender}
+                    </span>
+
+                    {message.verificationTier && (
+                        <VerifiedBadge
+                            size="xs"
+                            name={message.sender}
+                            className="shrink-0 p-0"
+                            tier={message.verificationTier}
+                        />
+                    )}
+                </div>
+            )}
+
+            <div
+                className={`
+                    absolute bottom-2 right-3 flex items-center gap-1 text-[10px] leading-none
+                    ${message.isMine ? "text-red-200" : "text-neutral-500"}
+                `}
+            >
+                <time>{formatTime(message.timestamp)}</time>
+
+                {message.isMine && <BsCheck2All size={13} />}
             </div>
         </motion.div>
     );
