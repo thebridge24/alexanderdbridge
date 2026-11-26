@@ -46,6 +46,15 @@ export interface StateViewProps {
     status: ChatDataStatus; // Determines which state to display (loading, error, empty, etc.).
 }
 
+// Bottom Sheet Props
+export interface BottomSheetProps {
+    isOpen: boolean; // Controls whether the bottom sheet is visible.
+    className?: string; // Additional Tailwind classes for the sheet container.
+    ariaLabel?: string; // Accessible description of the sheet.
+    onClose: () => void; // Callback triggered when the sheet should close.
+    children: ReactNode; // Content rendered inside the bottom sheet.
+}
+
 // Drawer Props
 export interface DrawerProps {
     isOpen: boolean; // Indicates if the drawer is open
