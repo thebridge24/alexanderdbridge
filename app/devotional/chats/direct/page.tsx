@@ -97,13 +97,13 @@ export default function Direct() {
 
             <ChatSearch
                 onRetry={page.retry}
+                error={page.dataError}
                 isOpen={page.isSearchOpen}
                 isLoading={page.isLoading}
                 onSelect={page.selectChat}
                 items={page.visibleSearchItems}
                 onClose={() => page.setIsSearchOpen(false)}
                 isRefreshing={page.dataStatus === "refreshing"}
-                error={page.dataError ?? "Couldn't load conversations."}
             />
 
             {page.selectedRoom && (

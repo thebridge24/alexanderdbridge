@@ -58,7 +58,7 @@ export default function StateView({
                 <button
                     type="button"
                     onClick={onRetry}
-                    className="mt-4 rounded-full border border-neutral-700 px-4 py-2 text-[11px] font-semibold text-neutral-200 transition-colors hover:bg-neutral-900"
+                    className="cursor-pointer mt-4 rounded-full border border-neutral-700 px-4 py-2 text-[11px] font-semibold text-neutral-200 transition-colors hover:bg-neutral-900"
                 >
                     Try again
                 </button>
