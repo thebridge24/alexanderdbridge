@@ -25,7 +25,7 @@ export default function NewGroup({
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [showMemberPicker, setShowMemberPicker] = useState(false);
     const [visibility, setVisibility] = useState<GroupVisibility>("private");
-        const [scheduledDate, setScheduledDate] = useState<string | null>(null);
+    const [scheduledDate, setScheduledDate] = useState<string | null>(null);
 
     const handleReset = () => {
         setName("");
@@ -89,25 +89,26 @@ export default function NewGroup({
             isOpen={isOpen}
             onClose={handleClose}
             ariaLabel="Create a group"
-            className="max-w-md bg-white text-neutral-900"
+            className="max-w-md bg-black text-white"
         >
-            {/* Header */}
-            <header className="flex items-center justify-center px-5 pt-2 pb-4">
-                <h2 className="text-xl font-semibold tracking-tight text-neutral-900">
+            <header className="flex items-center justify-center p-4 pt-2">
+                <h2 className="text-xl font-semibold tracking-tight">
                     Create a group
                 </h2>
             </header>
 
-            <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-                <main className="min-h-0 flex-1 space-y-6 overflow-y-auto px-5 pb-6">
-                    {/* Group Image & Name */}
-                    <div className="overflow-hidden rounded-3xl bg-neutral-100/90">
-                        <label className="flex cursor-pointer items-center gap-3.5 px-4 py-3.5">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-neutral-700 shadow-xs">
+            <form onSubmit={handleSubmit} className="flex min-h-0 px-4 flex-1 flex-col">
+                <main className="min-h-0 flex-1 space-y-6 overflow-y-auto pb-6 no-scrollbar">
+                    <div className="overflow-hidden rounded-3xl border border-neutral-800/70 bg-neutral-900">
+                        <label className="flex cursor-pointer items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-neutral-800/40">
+                            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-800 text-neutral-300">
                                 <LuImage size={18} />
                             </span>
 
-                            <span className="min-w-0 flex-1 truncate text-base text-neutral-500">
+                            <span
+                                className={`min-w-0 flex-1 truncate text-base ${avatar ? "text-neutral-100" : "text-neutral-500"
+                                    }`}
+                            >
                                 {avatar?.name || "Add group image"}
                             </span>
 
@@ -115,7 +116,7 @@ export default function NewGroup({
                                 type="button"
                                 aria-label="Choose group image"
                                 onClick={() => imageInput.current?.click()}
-                                className="shrink-0 p-1 text-neutral-800 transition-transform active:scale-90"
+                                className="shrink-0 cursor-pointer p-1 text-neutral-300 transition-transform hover:text-white active:scale-90"
                             >
                                 <LuPlus size={20} />
                             </button>
@@ -129,10 +130,10 @@ export default function NewGroup({
                             />
                         </label>
 
-                        <div className="mx-4 h-px bg-neutral-200/80" />
+                        <div className="mx-4 h-px bg-neutral-800" />
 
                         <label className="flex items-center gap-3.5 px-4 py-3.5">
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center text-neutral-700">
+                            <span className="flex size-10 shrink-0 items-center justify-center text-neutral-300">
                                 <LuAlignLeft size={18} />
                             </span>
 
@@ -143,12 +144,11 @@ export default function NewGroup({
                                 id="room-name-input"
                                 placeholder="Group name"
                                 onChange={(event) => setName(event.target.value)}
-                                className="min-w-0 flex-1 bg-transparent text-base text-neutral-900 placeholder:text-neutral-500 focus:outline-none"
+                                className="min-w-0 flex-1 bg-transparent text-base text-neutral-100 placeholder:text-neutral-500 focus:outline-none"
                             />
                         </label>
                     </div>
 
-                    {/* Group Members */}
                     <GroupMembers
                         members={members}
                         onToggle={toggleMember}
@@ -156,7 +156,6 @@ export default function NewGroup({
                         onAdd={() => setShowMemberPicker(true)}
                     />
 
-                    {/* Group Settings */}
                     <GroupSettings
                         visibility={visibility}
                         onChange={setVisibility}
@@ -165,8 +164,7 @@ export default function NewGroup({
                     />
                 </main>
 
-                {/* Primary CTA */}
-                <footer className="shrink-0 px-5 pt-2 pb-5">
+                <footer className="shrink-0 pt-2 pb-5">
                     <button
                         type="submit"
                         disabled={!name.trim()}
@@ -177,7 +175,6 @@ export default function NewGroup({
                 </footer>
             </form>
 
-            {/* Member Picker */}
             <MemberPicker
                 members={members}
                 onToggle={toggleMember}

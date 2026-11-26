@@ -5,7 +5,7 @@ export default function Avatar({ src, alt, size = 48, className = "" }: AvatarPr
     return (
         <div
             style={{ width: size, height: size }}
-            className={`relative shrink-0 rounded-full bg-neutral-200 overflow-hidden ${className}`}
+            className={`relative shrink-0 rounded-full bg-neutral-800 overflow-hidden ${className}`}
         >
             <Image
                 fill

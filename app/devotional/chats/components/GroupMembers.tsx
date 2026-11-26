@@ -14,7 +14,7 @@ export default function GroupMembers({
         selectedIds.includes(member.id)
     );
 
-    const visibleMembers = selectedMembers.slice(0, 2);
+    const visibleMembers = selectedMembers.slice(0, 5);
     const remaining = selectedMembers.length - visibleMembers.length;
 
     return (
@@ -24,11 +24,11 @@ export default function GroupMembers({
                 onClick={onAdd}
                 className="flex cursor-pointer shrink-0 flex-col items-center text-center"
             >
-                <span className="flex h-14 w-14 items-center justify-center rounded-full border border-neutral-200 bg-white text-neutral-800 transition-colors hover:bg-neutral-50">
+                <span className="flex size-12 items-center justify-center rounded-full border border-neutral-800 bg-neutral-900 text-neutral-200 transition-colors hover:bg-neutral-800">
                     <LuPlus size={20} />
                 </span>
 
-                <span className="mt-2 text-xs font-semibold text-neutral-900">
+                <span className="mt-2 text-xs font-semibold">
                     Add
                 </span>
 
@@ -37,42 +37,34 @@ export default function GroupMembers({
                 </span>
             </button>
 
-            {/* Current User */}
             <div className="flex shrink-0 flex-col items-center text-center">
                 <Avatar
                     alt="You"
-                    size={56}
                     src="https://api.dicebear.com/9.x/avataaars/svg?seed=You"
                 />
 
-                <span className="mt-2 text-xs font-semibold text-neutral-900">
-                    You
-                </span>
+                <span className="mt-2 text-xs font-semibold">You</span>
 
-                <span className="text-[11px] text-neutral-400">
-                    Admin
-                </span>
+                <span className="text-[11px] text-neutral-400">Admin</span>
             </div>
 
-            {/* Selected Members */}
             {visibleMembers.map((member) => (
                 <button
                     type="button"
                     key={member.id}
                     onClick={() => onToggle(member.id)}
-                    className="flex  cursor-pointer shrink-0 flex-col items-center text-center"
+                    className="flex cursor-pointer shrink-0 flex-col items-center text-center"
                 >
                     <Avatar
-                        size={56}
                         alt={member.sender}
-                        className="ring-2 ring-[#800020] ring-offset-2"
+                        className="ring-2 ring-[#800020] ring-offset-2 ring-offset-neutral-950"
                         src={
                             member.avatar ||
                             `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(member.sender)}`
                         }
                     />
 
-                    <span className="mt-2 max-w-16 truncate text-xs font-semibold text-neutral-900">
+                    <span className="mt-2 max-w-16 truncate text-xs font-semibold">
                         {member.sender}
                     </span>
 
@@ -82,20 +74,15 @@ export default function GroupMembers({
                 </button>
             ))}
 
-            {/* Remaining Members */}
             {remaining > 0 && (
                 <div className="flex shrink-0 flex-col items-center text-center">
-                    <div className="grid size-14 place-items-center rounded-full bg-neutral-100 text-sm font-semibold text-neutral-700">
+                    <div className="grid size-12 place-items-center rounded-full border border-neutral-800 bg-neutral-900 text-sm font-semibold text-neutral-300">
                         +{remaining}
                     </div>
 
-                    <span className="mt-2 text-xs font-semibold text-neutral-900">
-                        More
-                    </span>
+                    <span className="mt-2 text-xs font-semibold text-neutral-100">More</span>
 
-                    <span className="text-[11px] text-neutral-400">
-                        Members
-                    </span>
+                    <span className="text-[11px] text-neutral-500">Members</span>
                 </div>
             )}
         </section>
