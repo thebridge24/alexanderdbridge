@@ -9,12 +9,24 @@ import { getChatTheme } from "../utils";
 import { tileListVariants } from "../types/animations";
 import { chatTiles, groupTiles, chatMessages, chatSearchItems } from "../data/data";
 import type { ChatDataStatus, ChatRoomAction, ChatSearchItem } from "../types/types";
-import { Header, ChatFab, ChatRoom, ChatTile, GroupTile, ChatSearch, StateView, ChatTileSkeleton, GroupTileSkeleton } from "../components";
+import {
+    Header,
+    ChatFab,
+    ChatRoom,
+    ChatTile,
+    GroupTile,
+    StateView,
+    ChatSearch,
+    BottomSheet,
+    ChatTileSkeleton,
+    GroupTileSkeleton
+} from "../components";
 
 
 export default function Direct() {
     const [dataError, setDataError] = useState<string>();
     const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const [isNewChatOpen, setIsNewChatOpen] = useState(false);
     const [dataStatus, setDataStatus] = useState<ChatDataStatus>("loading");
     const [hiddenRoomIds, setHiddenRoomIds] = useState<Set<string>>(new Set());
     const [selectedRoom, setSelectedRoom] = useState<ChatSearchItem | null>(null);
@@ -168,7 +180,16 @@ export default function Direct() {
                 </>
             )}
 
-            <ChatFab type="direct" onAction={() => { console.log("Clicked") }} />
+            <ChatFab type="direct" onAction={() => setIsNewChatOpen(true)} />
+
+            <BottomSheet
+                className="max-w-2xl"
+                isOpen={isNewChatOpen}
+                ariaLabel="Start a new chat"
+                onClose={() => setIsNewChatOpen(false)}
+            >
+                Hello
+            </BottomSheet>
 
             <ChatSearch
                 onRetry={retryChats}
