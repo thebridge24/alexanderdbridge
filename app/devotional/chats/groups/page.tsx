@@ -1,162 +1,101 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useState, useEffect } from "react";
-
-import { getChatTheme } from "../utils";
-import { tileListVariants } from "../types/animations";
+import useChatPage from "../hooks/useChatPage";
 import { groupTiles, chatMessages, chatSearchItems } from "../data/data";
-import type { ChatDataStatus, ChatRoomAction, ChatSearchItem } from "../types/types";
-import { Header, ChatFab, ChatRoom, ChatTile, ChatSearch, ChatTileSkeleton, StateView } from "../components";
+
+import {
+    Header,
+    ChatFab,
+    ChatRoom,
+    ChatList,
+    StateView,
+    ChatSearch,
+} from "../components";
+
+const roomIds = groupTiles.map((group) => group.roomId);
 
 export default function Groups() {
-    const [dataError, setDataError] = useState<string>();
-    const [isSearchOpen, setIsSearchOpen] = useState(false);
-    const [dataStatus, setDataStatus] = useState<ChatDataStatus>("loading");
-    const [hiddenRoomIds, setHiddenRoomIds] = useState<Set<string>>(new Set());
-    const [selectedRoom, setSelectedRoom] = useState<ChatSearchItem | null>(null);
+    const page = useChatPage({
+        roomIds,
+        searchItems: chatSearchItems,
+        errorMessage: "Missing mock group room data for",
+    });
 
-    const handleSelectChat = (item: ChatSearchItem) => {
-        setSelectedRoom(item);
-        setIsSearchOpen(false);
-    };
+    const visibleGroups = groupTiles.filter(
+        (group) => !page.hiddenRoomIds.has(group.roomId)
+    );
 
-    const handleSelectRoomById = (roomId: string) => {
-        const room = chatSearchItems.find((item) => item.id === roomId);
-        if (!room) {
-            console.error(`Missing mock group room data for "${roomId}".`);
-            return;
-        }
-        handleSelectChat(room);
-    };
-
-    const handleRoomAction = (action: ChatRoomAction, room: ChatSearchItem) => {
-        if (action === "report") return;
-
-        setHiddenRoomIds((current) => new Set(current).add(room.id));
-        setSelectedRoom(null);
-    };
-
-    const visibleGroupTiles = groupTiles.filter((group) => !hiddenRoomIds.has(group.roomId));
-    const visibleSearchItems = chatSearchItems.filter((item) => !hiddenRoomIds.has(item.id));
-
-    useEffect(() => {
-        void getChatTheme();
-        const timer = window.setTimeout(() => {
-            setDataStatus(groupTiles.length ? "ready" : "empty");
-        }, 900);
-
-        return () => window.clearTimeout(timer);
-    }, []);
-
-    const refreshGroups = () => {
-        setDataError(undefined);
-        setDataStatus("refreshing");
-        window.setTimeout(() => {
-            setDataStatus(visibleGroupTiles.length ? "ready" : "empty");
-        }, 450);
-    };
-
-    const retryGroups = () => {
-        setDataError(undefined);
-        setDataStatus("loading");
-        window.setTimeout(() => {
-            setDataStatus(visibleGroupTiles.length ? "ready" : "empty");
-        }, 650);
-    };
-
-    const isLoading = dataStatus === "loading";
+    const groupChats = visibleGroups.map((group) => ({
+        id: group.id,
+        roomId: group.roomId,
+        sender: group.sender,
+        unread: group.unread,
+        avatar: group.avatar,
+        groupName: group.name,
+        message: group.lastMessage,
+        isRead: group.unread === 0,
+        timestamp: new Date("2026-11-21T11:50:00"),
+    }));
 
     return (
         <div>
             <Header
                 back
                 heading="Groups"
-                onRefreshClick={refreshGroups}
-                isRefreshing={dataStatus === "refreshing"}
-                onSearchClick={() => setIsSearchOpen(true)}
+                onRefreshClick={page.refresh}
+                isRefreshing={page.dataStatus === "refreshing"}
+                onSearchClick={() => page.setIsSearchOpen(true)}
             />
 
-            {dataStatus === "refreshing" && (
-                <StateView status="refreshing" title="Refreshing groups..." compact />
+            {page.dataStatus === "refreshing" && (
+                <StateView
+                    compact
+                    status="refreshing"
+                    title="Refreshing groups..."
+                />
             )}
 
-            {dataStatus === "error" ? (
+            {page.dataStatus === "error" ? (
                 <StateView
                     status="error"
-                    description={dataError}
-                    onRetry={retryGroups}
-                />
-            ) : isLoading ? (
-                visibleGroupTiles.length === 0 ? (
-                    <StateView status="loading" title="Loading groups..." />
-                ) : (
-                    <motion.ul
-                        initial="hidden"
-                        animate="visible"
-                        aria-busy
-                        variants={tileListVariants}
-                        key="group-skeletons"
-                        className="overflow-hidden mt-4 divide-y divide-neutral-900"
-                    >
-                        {visibleGroupTiles.map((group) => (
-                            <ChatTileSkeleton key={group.id} />
-                        ))}
-                    </motion.ul>
-                )
-            ) : visibleGroupTiles.length === 0 ? (
-                <StateView
-                    status="empty"
-                    title="No groups yet"
-                    description="Groups you join will appear here."
+                    onRetry={page.retry}
+                    description={page.dataError}
                 />
             ) : (
-                <motion.ul
-                    initial="hidden"
-                    animate="visible"
-                    aria-busy={dataStatus === "refreshing"}
-                    variants={tileListVariants}
-                    key="groups"
-                    className="overflow-hidden mt-4 divide-y divide-neutral-900"
-                >
-                    {visibleGroupTiles.map((group) => (
-                        <ChatTile
-                            id={group.id}
-                            key={group.id}
-                            roomId={group.roomId}
-                            sender={group.sender}
-                            unread={group.unread}
-                            avatar={group.avatar}
-                            groupName={group.name}
-                            message={group.lastMessage}
-                            isRead={group.unread === 0}
-                            timestamp={new Date("2026-11-21T11:50:00")}
-                            onSelect={() => handleSelectRoomById(group.roomId)}
-                        />
-                    ))}
-                </motion.ul>
+                <ChatList
+                    className="mt-4"
+                    items={groupChats}
+                    isLoading={page.isLoading}
+                    emptyTitle="No groups yet"
+                    onSelect={page.selectRoomById}
+                    loadingTitle="Loading groups..."
+                    isRefreshing={page.dataStatus === "refreshing"}
+                    emptyDescription="Groups you join will appear here."
+                />
             )}
 
-            <ChatFab type="group" onAction={() => { console.log("Clicked") }} />
+            <ChatFab type="group" onAction={() => console.log("Create new group")} />
 
             <ChatSearch
-                isOpen={isSearchOpen}
-                isLoading={isLoading}
-                onRetry={retryGroups}
-                items={visibleSearchItems}
-                onSelect={handleSelectChat}
-                onClose={() => setIsSearchOpen(false)}
-                isRefreshing={dataStatus === "refreshing"}
-                error={dataStatus === "error" ? dataError ?? "Couldn't load conversations." : undefined}
+                onRetry={page.retry}
+                isOpen={page.isSearchOpen}
+                isLoading={page.isLoading}
+                onSelect={page.selectChat}
+                items={page.visibleSearchItems}
+                onClose={() => page.setIsSearchOpen(false)}
+                isRefreshing={page.dataStatus === "refreshing"}
+                error={page.dataError ?? "Couldn't load groups."}
             />
 
-            {selectedRoom && (
+            {page.selectedRoom && (
                 <ChatRoom
-                    room={selectedRoom}
-                    onRoomAction={handleRoomAction}
-                    onClose={() => setSelectedRoom(null)}
-                    onSendMessage={(message) => { console.log("Sending:", message) }}
-                    messages={chatMessages.filter((message) => message.roomId === selectedRoom.id)}
+                    room={page.selectedRoom}
+                    onRoomAction={page.handleRoomAction}
+                    onClose={() => page.setSelectedRoom(null)}
+                    onSendMessage={(message) => console.log("Sending:", message)}
+                    messages={chatMessages.filter(
+                        (message) => message.roomId === page.selectedRoom!.id
+                    )}
                 />
             )}
         </div>
