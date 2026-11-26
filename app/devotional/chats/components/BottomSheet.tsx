@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import type { BottomSheetProps } from "../types/props";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useDragControls } from "framer-motion";
 
 export default function BottomSheet({
     isOpen,
@@ -11,6 +11,8 @@ export default function BottomSheet({
     className = "",
     ariaLabel = "bottom sheet",
 }: BottomSheetProps) {
+    const dragControls = useDragControls();
+
     useEffect(() => {
         if (!isOpen) return;
 
@@ -29,6 +31,15 @@ export default function BottomSheet({
         };
     }, [isOpen, onClose]);
 
+    const handleDragEnd = (
+        _: MouseEvent | TouchEvent | PointerEvent,
+        info: { offset: { y: number }; velocity: { y: number } },
+    ) => {
+        if (info.offset.y > 120 || info.velocity.y > 700) {
+            onClose();
+        }
+    };
+
     return (
         <AnimatePresence>
             {isOpen && (
@@ -43,22 +54,32 @@ export default function BottomSheet({
                     />
 
                     <motion.section
+                        drag="y"
                         role="dialog"
                         tabIndex={-1}
                         aria-modal="true"
                         animate={{ y: 0 }}
                         exit={{ y: "100%" }}
+                        dragListener={false}
+                        dragMomentum={false}
                         aria-label={ariaLabel}
                         initial={{ y: "100%" }}
+                        onDragEnd={handleDragEnd}
+                        dragControls={dragControls}
+                        dragElastic={{ top: 0, bottom: 0.6 }}
+                        dragConstraints={{ top: 0, bottom: 0 }}
                         transition={{ damping: 32, type: "spring", stiffness: 320 }}
                         className={`
-                            fixed bottom-0 inset-x-0 z-101 mx-auto flex max-h-[90dvh] w-full flex-col
-                            shadow-2xl overflow-hidden rounded-t-2xl border-t border-neutral-800
+                            fixed bottom-0 inset-x-0 z-101 shadow-2xl mx-auto h-full max-h-[90dvh] w-full 
+                            flex flex-col overflow-hidden rounded-t-2xl border-t border-neutral-800
                             bg-neutral-950 pb-[env(safe-area-inset-bottom)] ${className}
                         `}
                     >
-                        <div className="shrink-0 flex justify-center py-3">
-                            <span className="h-1 w-10 rounded-full bg-neutral-700" />
+                        <div
+                            onPointerDown={(event) => dragControls.start(event)}
+                            className="shrink-0 flex justify-center py-3 cursor-grab active:cursor-grabbing touch-none"
+                        >
+                            <span className="h-1 w-10 rounded-full bg-neutral-700 transition-colors hover:bg-neutral-500" />
                         </div>
 
                         {children}
