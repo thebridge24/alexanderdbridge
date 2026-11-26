@@ -7,6 +7,8 @@ export default function Avatar({ src, alt, size = 48, className = "" }: AvatarPr
             <Image
                 fill
                 src={src}
+                unoptimized
+                sizes={`${size}px`}
                 alt={alt || "image"}
                 style={{ objectFit: "cover" }}
             />

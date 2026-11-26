@@ -1,6 +1,15 @@
 export type ChatType = "direct" | "group";
+export type GroupVisibility = "private" | "public";
 export type ChatRoomAction = "report" | "block" | "delete" | "leave";
+export type GroupMember = Pick<ChatSearchItem, "id" | "sender" | "avatar">;
 export type ChatDataStatus = "loading" | "refreshing" | "error" | "empty" | "ready";
+
+export interface CreateGroupData {
+    name: string;
+    avatar: File | null;
+    memberIds: string[];
+    visibility: GroupVisibility;
+}
 
 export interface ChatMessage {
     id: string;

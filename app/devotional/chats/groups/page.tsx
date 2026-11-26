@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import useChatPage from "../hooks/useChatPage";
 import { groupTiles, chatMessages, chatSearchItems } from "../data/data";
 
 import {
     Header,
     ChatFab,
+    NewGroup,
     ChatRoom,
     ChatList,
     StateView,
@@ -15,6 +17,8 @@ import {
 const roomIds = groupTiles.map((group) => group.roomId);
 
 export default function Groups() {
+    const [isNewGroupOpen, setIsNewGroupOpen] = useState(false);
+
     const page = useChatPage({
         roomIds,
         searchItems: chatSearchItems,
@@ -74,7 +78,14 @@ export default function Groups() {
                 />
             )}
 
-            <ChatFab type="group" onAction={() => console.log("Create new group")} />
+            <ChatFab type="group" onAction={() => setIsNewGroupOpen(true)} />
+
+            <NewGroup
+                isOpen={isNewGroupOpen}
+                onClose={() => setIsNewGroupOpen(false)}
+                onCreate={() => setIsNewGroupOpen(false)}
+                members={chatSearchItems.filter((item) => item.type === "direct")}
+            />
 
             <ChatSearch
                 onRetry={page.retry}
@@ -96,6 +107,9 @@ export default function Groups() {
                     messages={chatMessages.filter(
                         (message) => message.roomId === page.selectedRoom!.id
                     )}
+                    participants={groupTiles.find(
+                        (group) => group.roomId === page.selectedRoom?.id
+                    )?.participants}
                 />
             )}
         </div>

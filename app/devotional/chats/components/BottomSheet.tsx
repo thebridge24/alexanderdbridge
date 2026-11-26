@@ -20,14 +20,17 @@ export default function BottomSheet({
         document.body.style.overflow = "hidden";
 
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") onClose();
+            if (event.key === "Escape") {
+                event.stopPropagation();
+                onClose();
+            }
         };
 
-        window.addEventListener("keydown", handleKeyDown);
+        window.addEventListener("keydown", handleKeyDown, true);
 
         return () => {
             document.body.style.overflow = previousOverflow;
-            window.removeEventListener("keydown", handleKeyDown);
+            window.removeEventListener("keydown", handleKeyDown, true);
         };
     }, [isOpen, onClose]);
 
@@ -70,7 +73,7 @@ export default function BottomSheet({
                         dragConstraints={{ top: 0, bottom: 0 }}
                         transition={{ damping: 32, type: "spring", stiffness: 320 }}
                         className={`
-                            fixed bottom-0 inset-x-0 z-101 shadow-2xl mx-auto h-full max-h-[90dvh] w-full 
+                            fixed bottom-0 inset-x-0 z-99999 shadow-2xl mx-auto max-h-[90dvh] w-full 
                             flex flex-col overflow-hidden rounded-t-2xl border-t border-neutral-800
                             bg-neutral-950 pb-[env(safe-area-inset-bottom)] ${className}
                         `}

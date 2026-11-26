@@ -18,6 +18,7 @@ export default function ChatRoom({
     onClose,
     messages,
     onRoomAction,
+    participants,
     messageError,
     onSendMessage,
     messageStatus,
@@ -71,6 +72,7 @@ export default function ChatRoom({
                 room={room}
                 onClose={onClose}
                 isSending={isSending}
+                participants={participants}
                 onRoomAction={onRoomAction}
                 onSendMessage={onSendMessage}
             >
