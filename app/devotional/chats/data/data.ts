@@ -205,13 +205,31 @@ export const chatMessages: ChatMessage[] = [
   {
     id: "msg-12",
     roomId: "group-1",
+    sender: "Dax Mich",
+    content: "What's happening?",
+    timestamp: new Date("2026-11-24T09:12:00"),
+    isMine: false,
+    avatar: "/business.png",
+  },
+  {
+    id: "msg-13",
+    roomId: "group-1",
+    sender: "Chris Brown",
+    content: "Hey everyone.",
+    timestamp: new Date("2026-11-24T09:12:00"),
+    isMine: false,
+    avatar: "/business.png",
+  },
+  {
+    id: "msg-14",
+    roomId: "group-1",
     sender: "Me",
     content: "I'll take a look at that and update it.",
     timestamp: new Date("2026-11-24T09:15:00"),
     isMine: true,
   },
   {
-    id: "msg-13",
+    id: "msg-15",
     roomId: "direct-2",
     sender: "John Doe",
     content: "Are we still meeting tomorrow?",
@@ -220,7 +238,7 @@ export const chatMessages: ChatMessage[] = [
     avatar: "/stact-gate_black_on_white.png",
   },
   {
-    id: "msg-14",
+    id: "msg-16",
     roomId: "direct-2",
     sender: "Me",
     content: "Yes, same time as planned.",
@@ -228,7 +246,7 @@ export const chatMessages: ChatMessage[] = [
     isMine: true,
   },
   {
-    id: "msg-15",
+    id: "msg-17",
     roomId: "direct-3",
     sender: "Morris Doe",
     content: "I've sent you the documents.",
@@ -237,7 +255,7 @@ export const chatMessages: ChatMessage[] = [
     avatar: "/stact-gate_black_on_white.png",
   },
   {
-    id: "msg-16",
+    id: "msg-18",
     roomId: "direct-3",
     sender: "Me",
     content: "Thanks, I'll review them shortly.",
@@ -245,7 +263,7 @@ export const chatMessages: ChatMessage[] = [
     isMine: true,
   },
   {
-    id: "msg-17",
+    id: "msg-19",
     roomId: "direct-4",
     sender: "Jude Luke",
     content: "Hello, how are you doing?",
@@ -254,7 +272,7 @@ export const chatMessages: ChatMessage[] = [
     avatar: "/stack_menu_logo.png",
   },
   {
-    id: "msg-18",
+    id: "msg-20",
     roomId: "group-2",
     sender: "John Smith",
     content: "The time is not here and I am not waiting for the time to show up now.",
@@ -264,7 +282,7 @@ export const chatMessages: ChatMessage[] = [
     verificationTier: "supporter",
   },
   {
-    id: "msg-19",
+    id: "msg-21",
     roomId: "group-2",
     sender: "Me",
     content: "I hear you. Let's keep moving forward together.",
@@ -272,7 +290,7 @@ export const chatMessages: ChatMessage[] = [
     isMine: true,
   },
   {
-    id: "msg-20",
+    id: "msg-22",
     roomId: "group-3",
     sender: "Alice Smith",
     content: "Hello, everyone!",

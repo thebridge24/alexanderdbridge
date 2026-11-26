@@ -172,7 +172,7 @@ export default function ChatAction({ isGroup, onAction }: ChatActionProps) {
                         animate={{ opacity: 1 }}
                         aria-labelledby="chat-action-title"
                         aria-describedby="chat-action-description"
-                        className="fixed inset-0 z-100000 grid h-dvh place-items-center bg-black/80 p-5 backdrop-blur-sm"
+                        className="fixed inset-0 z-100000 grid place-items-center bg-black/70 p-5 backdrop-blur-sm"
                     >
                         <motion.div
                             animate={{ opacity: 1, y: 0, scale: 1 }}

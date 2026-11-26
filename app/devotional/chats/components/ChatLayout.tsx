@@ -36,7 +36,7 @@ export default function ChatLayout({
 
     return (
         <div className="relative z-10 flex min-h-0 flex-1 flex-col">
-            <header className="relative z-20 shrink-0 flex items-center gap-2 p-3 border-b border-white/12 bg-black/82 backdrop-blur-sm">
+            <header className="relative z-21 shrink-0 flex items-center gap-2 p-3 bg-black">
                 <button
                     type="button"
                     onClick={onClose}
