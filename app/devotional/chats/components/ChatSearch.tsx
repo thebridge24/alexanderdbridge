@@ -91,8 +91,8 @@ export default function ChatSearch({
                 ) : error ? (
                     <StateView
                         status="error"
-                        description={error}
                         onRetry={onRetry}
+                        description={error}
                     />
                 ) : filteredItems.length === 0 ? (
                     <div className="py-20 text-center space-y-3">
@@ -114,9 +114,9 @@ export default function ChatSearch({
                     <>
                         {isRefreshing && (
                             <StateView
+                                compact
                                 status="refreshing"
                                 title="Updating conversations..."
-                                compact
                             />
                         )}
                         <motion.div
@@ -141,7 +141,6 @@ export default function ChatSearch({
                                             <Avatar
                                                 size={44}
                                                 src={item.avatar}
-                                                className="shrink-0"
                                                 alt={item.groupName ?? item.sender}
                                             />
                                         ) : (

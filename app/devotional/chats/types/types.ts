@@ -1,8 +1,8 @@
 export type ChatType = "direct" | "group";
 export type GroupVisibility = "private" | "public";
 export type ChatRoomAction = "report" | "block" | "delete" | "leave";
-export type GroupMember = Pick<ChatSearchItem, "id" | "sender" | "avatar">;
 export type ChatDataStatus = "loading" | "refreshing" | "error" | "empty" | "ready";
+export type GroupMember = Pick<ChatSearchItem, "id" | "sender" | "avatar" | "verificationTier">;
 
 export interface CreateGroupData {
     name: string;

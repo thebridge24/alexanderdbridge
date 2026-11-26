@@ -3,7 +3,10 @@ import type { AvatarProps } from "../types/props";
 
 export default function Avatar({ src, alt, size = 48, className = "" }: AvatarProps) {
     return (
-        <div className={`relative shrink-0 rounded-full overflow-hidden ${className}`} style={{ width: size, height: size }}>
+        <div
+            style={{ width: size, height: size }}
+            className={`relative shrink-0 rounded-full bg-neutral-200 overflow-hidden ${className}`}
+        >
             <Image
                 fill
                 src={src}

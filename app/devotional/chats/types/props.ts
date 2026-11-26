@@ -62,74 +62,6 @@ export interface StateViewProps {
     status: ChatDataStatus; // Current data state.
 }
 
-// Bottom Sheet Props
-export interface BottomSheetProps {
-    isOpen: boolean; // Controls sheet visibility.
-    className?: string; // Additional container styles.
-    ariaLabel?: string; // Accessible sheet description.
-    onClose: () => void; // Closes the sheet.
-    children: ReactNode; // Sheet content.
-}
-
-// Drawer Props
-export interface DrawerProps {
-    isOpen: boolean; // Controls drawer visibility.
-    className?: string; // Additional drawer styles.
-    ariaLabel?: string; // Accessible drawer description.
-    onClose: () => void; // Closes the drawer.
-    children: ReactNode; // Drawer content.
-    position?: "left" | "right"; // Drawer placement (default: right).
-}
-
-// Chat Layout Props
-export interface ChatLayoutProps {
-    onClose: () => void; // Closes the conversation.
-    isSending?: boolean; // Whether a message is being sent.
-    room: ChatSearchItem; // Current conversation details.
-    children: ReactNode; // Main conversation content.
-    onSendMessage: (message: string) => void; // Sends a message.
-    onRoomAction: (action: ChatRoomAction, room: ChatSearchItem) => void; // Handles room actions.
-    participants?: string[]; // Group member avatar URLs.
-}
-
-// Chat List Props
-export interface ChatListProps<TItem extends { id: string; roomId: string }> {
-    items: TItem[]; // Conversations to display.
-    isLoading: boolean; // Whether conversations are loading.
-    className?: string; // Additional list styles.
-    emptyTitle?: string; // Empty state heading.
-    loadingTitle?: string; // Loading state heading.
-    isRefreshing?: boolean; // Whether the list is refreshing.
-    emptyDescription?: string; // Empty state description.
-    onSelect: (roomId: string) => void; // Opens the selected conversation.
-}
-
-// Chat Search Props
-export interface ChatSearchProps {
-    isOpen: boolean; // Controls search drawer visibility.
-    items: ChatSearchItem[]; // Search results.
-    onClose: () => void; // Closes the search drawer.
-    error?: string; // Search error message.
-    isLoading?: boolean; // Whether results are loading.
-    isRefreshing?: boolean; // Whether results are refreshing.
-    onRetry?: () => void; // Retries the search.
-    onSelect: (item: ChatSearchItem) => void; // Opens the selected result.
-}
-
-// Chat Room Props
-export interface ChatRoomProps {
-    room: ChatSearchItem; // Current conversation.
-    messages: ChatMessage[]; // Conversation messages.
-    onClose: () => void; // Closes the chat room.
-    isSending?: boolean; // Whether a message is being sent.
-    onSendMessage: (message: string) => void; // Sends a message.
-    onRoomAction: (action: ChatRoomAction, room: ChatSearchItem) => void; // Handles room actions.
-    messageStatus?: ChatDataStatus; // Message loading state.
-    messageError?: string; // Message loading error.
-    onRetryMessages?: () => void; // Retries message loading.
-    participants?: string[]; // Group member avatar URLs.
-}
-
 // New Chat Props
 export interface NewChatProps {
     isOpen: boolean; // Controls drawer visibility.
@@ -156,18 +88,18 @@ export interface NewGroupProps {
 
 // Group Members Props
 export interface GroupMembersProps {
+    onAdd: () => void; // Opens the member picker.
     selectedIds: string[]; // IDs of selected members.
     members: GroupMember[]; // Available group members.
     onToggle: (id: string) => void; // Toggles member selection.
-    onAdd: () => void; // Opens the member picker.
 }
 
 // Member Picker Props
 export interface MemberPickerProps {
     isOpen: boolean; // Controls picker visibility.
-    members: GroupMember[]; // Searchable members.
-    selectedIds: string[]; // IDs of selected members.
     onClose: () => void; // Closes the picker.
+    selectedIds: string[]; // IDs of selected members.
+    members: GroupMember[]; // Searchable members.
     onToggle: (id: string) => void; // Toggles member selection.
 }
 
@@ -175,8 +107,76 @@ export interface MemberPickerProps {
 export interface GroupSettingsProps {
     visibility: GroupVisibility; // Current group visibility.
     scheduledDate: string | null; // Selected meeting date.
-    onChange: (visibility: GroupVisibility) => void; // Updates visibility.
     onScheduleToggle: () => void; // Toggles meeting scheduling.
+    onChange: (visibility: GroupVisibility) => void; // Updates visibility.
+}
+
+// Bottom Sheet Props
+export interface BottomSheetProps {
+    isOpen: boolean; // Controls sheet visibility.
+    className?: string; // Additional container styles.
+    ariaLabel?: string; // Accessible sheet description.
+    onClose: () => void; // Closes the sheet.
+    children: ReactNode; // Sheet content.
+}
+
+// Drawer Props
+export interface DrawerProps {
+    isOpen: boolean; // Controls drawer visibility.
+    className?: string; // Additional drawer styles.
+    ariaLabel?: string; // Accessible drawer description.
+    onClose: () => void; // Closes the drawer.
+    children: ReactNode; // Drawer content.
+    position?: "left" | "right"; // Drawer placement (default: right).
+}
+
+// Chat Layout Props
+export interface ChatLayoutProps {
+    onClose: () => void; // Closes the conversation.
+    isSending?: boolean; // Whether a message is being sent.
+    room: ChatSearchItem; // Current conversation details.
+    children: ReactNode; // Main conversation content.
+    participants?: string[]; // Group member avatar URLs.
+    onSendMessage: (message: string) => void; // Sends a message.
+    onRoomAction: (action: ChatRoomAction, room: ChatSearchItem) => void; // Handles room actions.
+}
+
+// Chat List Props
+export interface ChatListProps<TItem extends { id: string; roomId: string }> {
+    items: TItem[]; // Conversations to display.
+    isLoading: boolean; // Whether conversations are loading.
+    className?: string; // Additional list styles.
+    emptyTitle?: string; // Empty state heading.
+    loadingTitle?: string; // Loading state heading.
+    isRefreshing?: boolean; // Whether the list is refreshing.
+    emptyDescription?: string; // Empty state description.
+    onSelect: (roomId: string) => void; // Opens the selected conversation.
+}
+
+// Chat Search Props
+export interface ChatSearchProps {
+    isOpen: boolean; // Controls search drawer visibility.
+    error?: string; // Search error message.
+    items: ChatSearchItem[]; // Search results.
+    onClose: () => void; // Closes the search drawer.
+    isLoading?: boolean; // Whether results are loading.
+    onRetry?: () => void; // Retries the search.
+    isRefreshing?: boolean; // Whether results are refreshing.
+    onSelect: (item: ChatSearchItem) => void; // Opens the selected result.
+}
+
+// Chat Room Props
+export interface ChatRoomProps {
+    room: ChatSearchItem; // Current conversation.
+    onClose: () => void; // Closes the chat room.
+    isSending?: boolean; // Whether a message is being sent.
+    messageError?: string; // Message loading error.
+    messages: ChatMessage[]; // Conversation messages.
+    participants?: string[]; // Group member avatar URLs.
+    onRetryMessages?: () => void; // Retries message loading.
+    messageStatus?: ChatDataStatus; // Message loading state.
+    onSendMessage: (message: string) => void; // Sends a message.
+    onRoomAction: (action: ChatRoomAction, room: ChatSearchItem) => void; // Handles room actions.
 }
 
 // Group Tile Props
