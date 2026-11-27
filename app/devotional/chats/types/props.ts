@@ -41,7 +41,8 @@ export interface GroupRowProps<TGroup extends { id: string; roomId: string }> {
 
 // Avatar Props
 export interface AvatarProps {
-    src: string; // Avatar image URL.
+    src?: string; // Avatar image URL.
+    name?: string; // Name in case no avatar URL.
     alt: string; // Accessible image description.
     size?: number; // Avatar size (default: 48).
     className?: string; // Additional styling.

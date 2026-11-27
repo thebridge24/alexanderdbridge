@@ -1,20 +1,42 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import type { AvatarProps } from "../types/props";
 
-export default function Avatar({ src, alt, size = 48, className = "" }: AvatarProps) {
+export default function Avatar({
+    alt,
+    src,
+    name,
+    size = 48,
+    className = "",
+}: AvatarProps) {
+    const [hasError, setHasError] = useState(false);
+
+    const showImage = Boolean(src) && !hasError;
+    const initials = name?.trim().charAt(0).toUpperCase() || "?";
+
     return (
         <div
             style={{ width: size, height: size }}
-            className={`relative shrink-0 rounded-full bg-neutral-800 overflow-hidden ${className}`}
+            className={`
+                relative grid shrink-0 place-items-center overflow-hidden rounded-full
+                bg-neutral-900 text-base font-semibold text-neutral-200 ${className}
+            `}
         >
-            <Image
-                fill
-                src={src}
-                unoptimized
-                sizes={`${size}px`}
-                alt={alt || "image"}
-                style={{ objectFit: "cover" }}
-            />
+            {showImage ? (
+                <Image
+                    fill
+                    src={src!}
+                    unoptimized
+                    sizes={`${size}px`}
+                    alt={alt || name || "Avatar"}
+                    style={{ objectFit: "cover" }}
+                    onError={() => setHasError(true)}
+                />
+            ) : (
+                <span aria-hidden="true">{initials}</span>
+            )}
         </div>
     );
 }

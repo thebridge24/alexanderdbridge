@@ -22,17 +22,12 @@ export default function PersonOption<T extends Person>({
             variants={tileItemVariants}
             className="flex w-full cursor-pointer items-center gap-3 px-2 py-3 text-left transition-colors hover:bg-neutral-900/50"
         >
-            {person.avatar ? (
-                <Avatar
-                    size={44}
-                    alt={person.name}
-                    src={person.avatar}
-                />
-            ) : (
-                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-neutral-800 text-sm font-bold text-white">
-                    {person.name.charAt(0).toUpperCase()}
-                </span>
-            )}
+            <Avatar
+                size={44}
+                name={person.name}
+                src={person.avatar}
+                alt={`${person.name}'s avatar`}
+            />
 
             <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1">
@@ -42,7 +37,6 @@ export default function PersonOption<T extends Person>({
 
                     {person.verificationTier && (
                         <VerifiedBadge
-                            size="sm"
                             name={person.name}
                             tier={person.verificationTier}
                         />
@@ -53,8 +47,8 @@ export default function PersonOption<T extends Person>({
                     typeof person.isMutual === "boolean" && (
                         <span
                             className={`text-xs ${person.isMutual
-                                    ? "text-neutral-500"
-                                    : "text-rose-400"
+                                ? "text-neutral-500"
+                                : "text-rose-400"
                                 }`}
                         >
                             {person.isMutual ? "Friend" : "Message request"}
@@ -64,8 +58,8 @@ export default function PersonOption<T extends Person>({
 
             <span
                 className={`flex size-5 shrink-0 items-center justify-center rounded-full border transition-colors ${selected
-                        ? "border-[#800020] bg-[#800020] text-white"
-                        : "border-neutral-300 text-transparent"
+                    ? "border-[#800020] bg-[#800020] text-white"
+                    : "border-neutral-300 text-transparent"
                     }`}
             >
                 <LuCheck size={14} />

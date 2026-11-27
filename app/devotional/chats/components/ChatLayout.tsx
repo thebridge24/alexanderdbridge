@@ -55,18 +55,12 @@ export default function ChatLayout({
                     aria-label={`View ${roomName} information`}
                     className="flex flex-1 min-w-0 items-center gap-2 text-left"
                 >
-                    {room.avatar ? (
-                        <Avatar size={34} alt={roomName} src={room.avatar} />
-                    ) : (
-                        <div className="size-8.5 shrink-0 rounded-full bg-neutral-900 border border-neutral-800 grid place-items-center">
-                            {isGroup ? (
-                                <BsPeople className="text-neutral-400" size={15} />
-                            ) : (
-                                <span className="text-xs font-bold">
-                                    {roomName.charAt(0).toUpperCase()}
-                                </span>
-                            )}
+                    {isGroup && !room.avatar ? (
+                        <div className="grid size-8.5 shrink-0 place-items-center rounded-full border border-neutral-800 bg-neutral-900">
+                            <BsPeople className="text-neutral-400" size={15} />
                         </div>
+                    ) : (
+                        <Avatar size={34} alt={roomName} name={roomName} src={room.avatar} />
                     )}
 
                     <div className="min-w-0">

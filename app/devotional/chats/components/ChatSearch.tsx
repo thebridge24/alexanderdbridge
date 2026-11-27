@@ -136,26 +136,19 @@ export default function ChatSearch({
                                         onClick={() => handleSelect(item)}
                                         className="w-full cursor-pointer flex items-center gap-2 py-3 px-2 text-left hover:bg-neutral-900/50 transition-colors"
                                     >
-                                        {/* Avatar */}
-                                        {item.avatar ? (
+                                        {item.type === "group" && !item.avatar ? (
+                                            <div className="size-11 shrink-0 rounded-full bg-neutral-900 grid place-items-center">
+                                                <LuUsers />
+                                            </div>
+                                        ) : (
                                             <Avatar
                                                 size={44}
                                                 src={item.avatar}
                                                 alt={item.groupName ?? item.sender}
+                                                name={item.groupName ?? item.sender}
                                             />
-                                        ) : (
-                                            <div className="size-11 shrink-0 rounded-full bg-neutral-900 border border-neutral-800 grid place-items-center">
-                                                {item.type === "group" ? (
-                                                    <LuUsers />
-                                                ) : (
-                                                    <span className="text-sm font-bold text-white">
-                                                        {item.sender.charAt(0).toUpperCase()}
-                                                    </span>
-                                                )}
-                                            </div>
                                         )}
 
-                                        {/* Details */}
                                         <div className="flex-1 min-w-0 space-y-1">
                                             <div className="flex items-center gap-1">
                                                 <span className="text-xs font-bold text-white truncate">
@@ -164,7 +157,6 @@ export default function ChatSearch({
 
                                                 {item.verificationTier && (
                                                     <VerifiedBadge
-                                                        size="sm"
                                                         name={item.sender}
                                                         tier={item.verificationTier}
                                                     />

@@ -16,6 +16,7 @@ export default function ChatTile(chat: ChatTileProps) {
             >
                 <Avatar
                     src={chat.avatar}
+                    name={chat.groupName ?? chat.sender}
                     alt={chat.groupName ? `${chat.groupName} avatar` : `${chat.sender}'s avatar`}
                 />
 

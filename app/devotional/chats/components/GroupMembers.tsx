@@ -58,17 +58,12 @@ export default function GroupMembers({
                     onClick={() => onToggle(member.id)}
                     className="flex cursor-pointer shrink-0 flex-col items-center text-center"
                 >
-                    {member.avatar ? (
-                        <Avatar
-                            alt={member.name}
-                            className="ring-2 ring-[#800020] ring-offset-2 ring-offset-neutral-950"
-                            src={member.avatar}
-                        />
-                    ) : (
-                        <span className="grid size-12 place-items-center rounded-full bg-neutral-800 text-sm font-bold text-white ring-2 ring-[#800020] ring-offset-2 ring-offset-neutral-950">
-                            {member.name.charAt(0).toUpperCase()}
-                        </span>
-                    )}
+                    <Avatar
+                        name={member.name}
+                        src={member.avatar}
+                        alt={`${member.name}'s avatar`}
+                        className="ring-2 ring-[#800020] ring-offset-2 ring-offset-neutral-950"
+                    />
 
                     <span className="mt-2 max-w-16 truncate text-xs font-semibold">
                         {member.name}

@@ -33,13 +33,7 @@ export default function MessageBubble({ message, isGroup }: MessageBubbleProps) 
 
             {showSender && (
                 <div className="flex min-w-0 items-center gap-1 pr-14 py-1.5">
-                    {message.avatar ? (
-                        <Avatar alt="" size={24} src={message.avatar} />
-                    ) : (
-                        <span className="grid size-5 shrink-0 place-items-center rounded-full bg-neutral-800 text-[9px] font-bold text-neutral-300">
-                            {message.sender.charAt(0).toUpperCase()}
-                        </span>
-                    )}
+                    <Avatar size={24} alt={message.sender} src={message.avatar} name={message.sender} />
 
                     <span className="truncate text-[11px] font-bold text-neutral-400">
                         {message.sender}
@@ -48,8 +42,8 @@ export default function MessageBubble({ message, isGroup }: MessageBubbleProps) 
                     {message.verificationTier && (
                         <VerifiedBadge
                             size="xs"
+                            className="p-0"
                             name={message.sender}
-                            className="shrink-0 p-0"
                             tier={message.verificationTier}
                         />
                     )}

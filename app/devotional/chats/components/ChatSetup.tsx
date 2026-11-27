@@ -5,25 +5,10 @@ import type { ChatSetupProps } from "../types/props";
 import { VerifiedBadge } from "@/app/components/VerifiedBadge";
 import { LuPlus, LuSearch, LuSparkles, LuMessageCircle } from "react-icons/lu";
 
-function InitialAvatar({ name, highlighted = false }: { name: string; highlighted?: boolean }) {
-    return (
-        <span
-            aria-hidden="true"
-            className={`grid size-14 shrink-0 place-items-center rounded-full bg-neutral-800 text-base font-semibold text-neutral-200 ${
-                highlighted
-                    ? "ring-2 ring-[#800020] ring-offset-2 ring-offset-neutral-950"
-                    : ""
-            }`}
-        >
-            {name.charAt(0).toUpperCase()}
-        </span>
-    );
-}
-
 export default function ChatSetup({
     person,
-    currentUser,
     icebreaker,
+    currentUser,
     submitError,
     onOpenPicker,
     onIcebreakerChange,
@@ -49,7 +34,6 @@ export default function ChatSetup({
                             </span>
                             {person.verificationTier && (
                                 <VerifiedBadge
-                                    size="sm"
                                     name={person.name}
                                     tier={person.verificationTier}
                                 />
@@ -119,15 +103,11 @@ export default function ChatSetup({
                 className="flex items-start gap-5 overflow-x-auto px-1 pt-1 pb-2 no-scrollbar"
             >
                 <div className="flex shrink-0 flex-col items-center text-center opacity-80">
-                    {currentUser.avatar ? (
-                        <Avatar
-                            size={56}
-                            src={currentUser.avatar}
-                            alt={`${currentUser.name}'s avatar`}
-                        />
-                    ) : (
-                        <InitialAvatar name={currentUser.name || "You"} />
-                    )}
+                    <Avatar
+                        src={currentUser.avatar}
+                        name={currentUser.name || "You"}
+                        alt={`${currentUser.name}'s avatar`}
+                    />
 
                     <span className="mt-2 max-w-16 truncate text-xs font-semibold text-neutral-200">
                         You
@@ -137,16 +117,12 @@ export default function ChatSetup({
 
                 {person && (
                     <div className="flex shrink-0 flex-col items-center text-center">
-                        {person.avatar ? (
-                            <Avatar
-                                size={56}
-                                src={person.avatar}
-                                alt={`${person.name}'s avatar`}
-                                className="ring-2 ring-[#800020] ring-offset-2 ring-offset-neutral-950"
-                            />
-                        ) : (
-                            <InitialAvatar name={person.name} highlighted />
-                        )}
+                        <Avatar
+                            name={person.name}
+                            src={person.avatar}
+                            alt={`${person.name}'s avatar`}
+                            className="ring-2 ring-[#800020] ring-offset-2 ring-offset-neutral-950"
+                        />
 
                         <span className="mt-2 max-w-16 truncate text-xs font-semibold text-neutral-100">
                             {person.name}
