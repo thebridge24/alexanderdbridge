@@ -1,31 +1,36 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
+import type { ChangeEvent, SubmitEvent } from "react";
 import { LuAlignLeft, LuImage, LuPlus } from "react-icons/lu";
 
 import BottomSheet from "./BottomSheet";
+import PeoplePicker from "./PeoplePicker";
 import GroupMembers from "./GroupMembers";
-import MemberPicker from "./MemberPicker";
 import GroupSettings from "./GroupSettings";
 
 import type { NewGroupProps } from "../types/props";
 import type { GroupVisibility } from "../types/types";
 
 export default function NewGroup({
+    error,
     isOpen,
     members,
     onClose,
+    onRetry,
     onCreate,
+    isLoading,
 }: NewGroupProps) {
     const imageInput = useRef<HTMLInputElement>(null);
 
     const [name, setName] = useState("");
     const [avatar, setAvatar] = useState<File | null>(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState<string>();
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
-    const [showMemberPicker, setShowMemberPicker] = useState(false);
-    const [visibility, setVisibility] = useState<GroupVisibility>("private");
+    const [showPeoplePicker, setShowPeoplePicker] = useState(false);
     const [scheduledDate, setScheduledDate] = useState<string | null>(null);
+    const [visibility, setVisibility] = useState<GroupVisibility>("private");
 
     const handleReset = () => {
         setName("");
@@ -33,7 +38,9 @@ export default function NewGroup({
         setSelectedIds([]);
         setVisibility("private");
         setScheduledDate(null);
-        setShowMemberPicker(false);
+        setShowPeoplePicker(false);
+        setSubmitError(undefined);
+        setIsSubmitting(false);
 
         if (imageInput.current) {
             imageInput.current.value = "";
@@ -67,21 +74,33 @@ export default function NewGroup({
         );
     };
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         const trimmedName = name.trim();
 
-        if (!trimmedName) return;
+        if (!trimmedName || selectedIds.length + 1 < 2 || isSubmitting) return;
 
-        onCreate({
-            name: trimmedName,
-            avatar,
-            memberIds: selectedIds,
-            visibility,
-        });
+        setSubmitError(undefined);
+        setIsSubmitting(true);
 
-        handleClose();
+        try {
+            await onCreate({
+                name: trimmedName,
+                avatar,
+                memberIds: selectedIds,
+                visibility,
+            });
+            handleClose();
+        } catch (createError) {
+            setSubmitError(
+                createError instanceof Error
+                    ? createError.message
+                    : "The group could not be created.",
+            );
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -91,10 +110,14 @@ export default function NewGroup({
             ariaLabel="Create a group"
             className="max-w-md bg-black text-white"
         >
-            <header className="flex items-center justify-center p-4 pt-2">
+            <header className="grid place-items-center p-4 pt-2">
                 <h2 className="text-xl font-semibold tracking-tight">
                     Create a group
                 </h2>
+
+                <p className="mt-0.5 text-xs text-neutral-400">
+                    Chat up all your fiends
+                </p>
             </header>
 
             <form onSubmit={handleSubmit} className="flex min-h-0 px-4 flex-1 flex-col">
@@ -153,8 +176,13 @@ export default function NewGroup({
                         members={members}
                         onToggle={toggleMember}
                         selectedIds={selectedIds}
-                        onAdd={() => setShowMemberPicker(true)}
+                        onAdd={() => setShowPeoplePicker(true)}
                     />
+                    {selectedIds.length === 0 && (
+                        <p className="-mt-4 px-1 text-[11px] text-neutral-500">
+                            You will be included as admin. Add at least one other member.
+                        </p>
+                    )}
 
                     <GroupSettings
                         visibility={visibility}
@@ -162,25 +190,37 @@ export default function NewGroup({
                         scheduledDate={scheduledDate}
                         onScheduleToggle={handleScheduleToggle}
                     />
+                    {submitError && (
+                        <p role="alert" className="text-xs leading-relaxed text-rose-400">
+                            {submitError}
+                        </p>
+                    )}
                 </main>
 
                 <footer className="shrink-0 pt-2 pb-5">
                     <button
                         type="submit"
-                        disabled={!name.trim()}
+                        disabled={!name.trim() || selectedIds.length + 1 < 2 || isSubmitting}
                         className="w-full cursor-pointer rounded-full bg-[#800020] px-5 py-4 text-base font-medium text-white shadow-sm transition-all hover:bg-red-900 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        Create group
+                        {isSubmitting ? "Creating group..." : "Create group"}
                     </button>
                 </footer>
             </form>
 
-            <MemberPicker
-                members={members}
+            <PeoplePicker
+                mode="multiple"
+                people={members}
+                error={error}
+                onRetry={onRetry}
+                title="Add members"
+                isLoading={isLoading}
                 onToggle={toggleMember}
                 selectedIds={selectedIds}
-                isOpen={showMemberPicker}
-                onClose={() => setShowMemberPicker(false)}
+                isOpen={showPeoplePicker}
+                searchPlaceholder="Search people"
+                onClose={() => setShowPeoplePicker(false)}
+                description="Select people to add to your group."
             />
         </BottomSheet>
     );

@@ -1,13 +1,16 @@
 import type { ReactNode } from "react";
 import type {
+    Person,
     ChatType,
+    ChatPerson,
     ChatMessage,
     GroupMember,
+    NewChatData,
+    NewGroupData,
     ChatDataStatus,
     ChatRoomAction,
     ChatSearchItem,
     GroupVisibility,
-    CreateGroupData,
 } from "./types";
 
 // Message Bubble Props
@@ -62,14 +65,6 @@ export interface StateViewProps {
     status: ChatDataStatus; // Current data state.
 }
 
-// New Chat Props
-export interface NewChatProps {
-    isOpen: boolean; // Controls drawer visibility.
-    onClose: () => void; // Closes the drawer.
-    items: ChatSearchItem[]; // Available conversations.
-    onSelect: (item: ChatSearchItem) => void; // Opens the selected conversation.
-}
-
 // Room Info Props
 export interface RoomInfoProps {
     isOpen: boolean; // Controls room info visibility.
@@ -81,27 +76,84 @@ export interface RoomInfoProps {
 // New Group Props
 export interface NewGroupProps {
     isOpen: boolean; // Controls the creation sheet.
+    error?: string; // New group error message.
+    isLoading: boolean; // Whether group creation is loading.
+    onRetry: () => void;
     onClose: () => void; // Closes the sheet.
-    members: GroupMember[]; // Available friends to add.
-    onCreate: (data: CreateGroupData) => void; // Creates the group.
+    members: GroupMember[] | undefined; // Available people; undefined until loaded.
+    onCreate: (data: NewGroupData) => void | Promise<void>; // Creates the group.
 }
 
 // Group Members Props
 export interface GroupMembersProps {
     onAdd: () => void; // Opens the member picker.
     selectedIds: string[]; // IDs of selected members.
-    members: GroupMember[]; // Available group members.
+    members: GroupMember[] | undefined; // Available group members.
     onToggle: (id: string) => void; // Toggles member selection.
 }
 
-// Member Picker Props
-export interface MemberPickerProps {
-    isOpen: boolean; // Controls picker visibility.
-    onClose: () => void; // Closes the picker.
-    selectedIds: string[]; // IDs of selected members.
-    members: GroupMember[]; // Searchable members.
-    onToggle: (id: string) => void; // Toggles member selection.
+// New Chat Props
+export interface NewChatProps {
+    isOpen: boolean;
+    onClose: () => void;
+    people: ChatPerson[] | undefined;
+    currentUser?: Person;
+    mockPeople?: ChatPerson[];
+    error?: string; // New chat error message.
+    isLoading: boolean; // Whether chat creation is loading.
+    onRetry: () => void;
+    onStart: (data: NewChatData) => void | Promise<void>;
+    onSearchPlatform?: (query: string) => void;
 }
+
+// Chat Setup Props
+export interface ChatSetupProps {
+    currentUser: Person;
+    icebreaker: string;
+    submitError?: string;
+    onOpenPicker: () => void;
+    person: ChatPerson | null;
+    onIcebreakerChange: (value: string) => void;
+}
+
+export interface PersonOptionProps<T extends Person> {
+    person: T;
+    selected: boolean;
+    onClick: () => void;
+}
+
+// People Picker Props
+interface PeoplePickerBaseProps<T extends Person> {
+    people: T[] | undefined;
+    title: string;
+    isOpen: boolean;
+    onClose: () => void;
+    description: string;
+    searchPlaceholder?: string;
+    isLoading?: boolean; // Whether people are loading.
+    onRetry?: () => void;
+    error?: string; // Picker error message.
+    onSearch?: (query: string) => void;
+}
+
+export type PeoplePickerProps<T extends Person = Person> =
+    PeoplePickerBaseProps<T> &
+    (
+        | {
+            mode: "single";
+            selectedId?: string | null;
+            onSelect: (person: T) => void;
+            selectedIds?: never;
+            onToggle?: never;
+        }
+        | {
+            mode: "multiple";
+            selectedIds: string[];
+            onToggle: (id: string) => void;
+            selectedId?: never;
+            onSelect?: never;
+        }
+    );
 
 // Group Settings Props
 export interface GroupSettingsProps {

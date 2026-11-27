@@ -1,14 +1,30 @@
+export type GroupMember = Person;
 export type ChatType = "direct" | "group";
 export type GroupVisibility = "private" | "public";
 export type ChatRoomAction = "report" | "block" | "delete" | "leave";
 export type ChatDataStatus = "loading" | "refreshing" | "error" | "empty" | "ready";
-export type GroupMember = Pick<ChatSearchItem, "id" | "sender" | "avatar" | "verificationTier">;
 
-export interface CreateGroupData {
+export interface ChatPerson extends Person {
+    isMutual: boolean;
+}
+
+export interface NewChatData {
+    person: ChatPerson;
+    openingLine?: string;
+}
+
+export interface NewGroupData {
     name: string;
     avatar: File | null;
     memberIds: string[];
     visibility: GroupVisibility;
+}
+
+export interface Person {
+    id: string;
+    name: string;
+    avatar?: string;
+    verificationTier?: string | null;
 }
 
 export interface ChatMessage {
@@ -16,9 +32,9 @@ export interface ChatMessage {
     roomId: string;
     sender: string;
     content: string;
-    timestamp: Date;
-    isMine: boolean;
     avatar?: string;
+    isMine: boolean;
+    timestamp: Date;
     verificationTier?: string | null;
 }
 

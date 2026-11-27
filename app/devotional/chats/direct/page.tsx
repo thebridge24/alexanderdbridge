@@ -1,19 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { useChatPage } from "../hooks";
+import { useChatPage, useChatPeople } from "../hooks";
 
-import { chatTiles, groupTiles, chatMessages, chatSearchItems } from "../data/data";
+import {
+    chatTiles,
+    groupTiles,
+    chatPeople,
+    chatMessages,
+    chatSearchItems
+} from "../data/data";
 
 import {
     Header,
+    NewChat,
     ChatFab,
     ChatRoom,
     ChatList,
     GroupRow,
     StateView,
     ChatSearch,
-    BottomSheet,
 } from "../components";
 
 const roomIds = [
@@ -24,11 +30,18 @@ const roomIds = [
 export default function Direct() {
     const [isNewChatOpen, setIsNewChatOpen] = useState(false);
 
+    const availablePeople = useChatPeople(isNewChatOpen);
+
     const page = useChatPage({
         roomIds,
         searchItems: chatSearchItems,
         errorMessage: "Missing mock chat room data for",
     });
+    const mockPeople =
+        process.env.NODE_ENV !== "production" &&
+            !availablePeople.people?.length
+            ? chatPeople
+            : undefined;
 
     const visibleChats = chatTiles.filter(
         (chat) => !page.hiddenRoomIds.has(chat.roomId)
@@ -81,19 +94,23 @@ export default function Direct() {
                 </>
             )}
 
-            <ChatFab
-                type="direct"
-                onAction={() => setIsNewChatOpen(true)}
-            />
+            <ChatFab type="direct" onAction={() => setIsNewChatOpen(true)} />
 
-            <BottomSheet
-                className="max-w-2xl"
+            <NewChat
                 isOpen={isNewChatOpen}
-                ariaLabel="Start a new chat"
+                mockPeople={mockPeople}
+                error={availablePeople.error}
+                people={availablePeople.people}
+                onRetry={availablePeople.retry}
+                isLoading={availablePeople.isLoading}
                 onClose={() => setIsNewChatOpen(false)}
-            >
-                Hello
-            </BottomSheet>
+                currentUser={availablePeople.currentUser}
+                onStart={() => {
+                    throw new Error(
+                        "New chats are temporarily unavailable. Please try again later.",
+                    );
+                }}
+            />
 
             <ChatSearch
                 onRetry={page.retry}
@@ -115,6 +132,9 @@ export default function Direct() {
                     messages={chatMessages.filter(
                         (message) => message.roomId === page.selectedRoom!.id
                     )}
+                    participants={groupTiles.find(
+                        (group) => group.roomId === page.selectedRoom?.id
+                    )?.participants}
                 />
             )}
         </div>

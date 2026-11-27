@@ -15,7 +15,7 @@ export { default as GroupTile } from "./GroupTile";
 export { default as StateView } from "./StateView";
 export { default as ChatSearch } from "./ChatSearch";
 export { default as BottomSheet } from "./BottomSheet";
+export { default as PeoplePicker } from "./PeoplePicker";
 export { default as GroupMembers } from "./GroupMembers";
-export { default as MemberPicker } from "./MemberPicker";
 export { default as GroupSettings } from "./GroupSettings";
 export { default as MessageBubble } from "./MessageBubble";

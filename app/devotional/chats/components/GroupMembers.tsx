@@ -1,7 +1,7 @@
 "use client";
 
 import Avatar from "./Avatar";
-import { LuPlus } from "react-icons/lu";
+import { LuPlus, LuUserRound } from "react-icons/lu";
 import type { GroupMembersProps } from "../types/props";
 
 export default function GroupMembers({
@@ -10,12 +10,13 @@ export default function GroupMembers({
     onToggle,
     selectedIds,
 }: GroupMembersProps) {
-    const selectedMembers = members.filter((member) =>
-        selectedIds.includes(member.id)
-    );
+    const selectedMembers = members?.filter((member) =>
+        selectedIds.includes(member.id));
 
-    const visibleMembers = selectedMembers.slice(0, 5);
-    const remaining = selectedMembers.length - visibleMembers.length;
+    const visibleMembers = selectedMembers?.slice(0, 5);
+    const remaining = selectedMembers
+        ? selectedMembers.length - (visibleMembers?.length ?? 0)
+        : 0;
 
     return (
         <section className="flex items-start gap-5 overflow-x-auto pb-1 no-scrollbar">
@@ -38,34 +39,39 @@ export default function GroupMembers({
             </button>
 
             <div className="flex shrink-0 flex-col items-center text-center">
-                <Avatar
-                    alt="You"
-                    src="https://api.dicebear.com/9.x/avataaars/svg?seed=You"
-                />
+                <span
+                    aria-hidden="true"
+                    className="grid size-12 place-items-center rounded-full bg-neutral-800 text-sm font-bold text-neutral-300"
+                >
+                    <LuUserRound size={20} />
+                </span>
 
                 <span className="mt-2 text-xs font-semibold">You</span>
 
                 <span className="text-[11px] text-neutral-400">Admin</span>
             </div>
 
-            {visibleMembers.map((member) => (
+            {visibleMembers?.map((member) => (
                 <button
                     type="button"
                     key={member.id}
                     onClick={() => onToggle(member.id)}
                     className="flex cursor-pointer shrink-0 flex-col items-center text-center"
                 >
-                    <Avatar
-                        alt={member.sender}
-                        className="ring-2 ring-[#800020] ring-offset-2 ring-offset-neutral-950"
-                        src={
-                            member.avatar ||
-                            `https://api.dicebear.com/9.x/avataaars/svg?seed=${encodeURIComponent(member.sender)}`
-                        }
-                    />
+                    {member.avatar ? (
+                        <Avatar
+                            alt={member.name}
+                            className="ring-2 ring-[#800020] ring-offset-2 ring-offset-neutral-950"
+                            src={member.avatar}
+                        />
+                    ) : (
+                        <span className="grid size-12 place-items-center rounded-full bg-neutral-800 text-sm font-bold text-white ring-2 ring-[#800020] ring-offset-2 ring-offset-neutral-950">
+                            {member.name.charAt(0).toUpperCase()}
+                        </span>
+                    )}
 
                     <span className="mt-2 max-w-16 truncate text-xs font-semibold">
-                        {member.sender}
+                        {member.name}
                     </span>
 
                     <span className="text-[11px] text-neutral-400">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import useChatPage from "../hooks/useChatPage";
+import { useChatPage, useChatPeople } from "../hooks";
 import { groupTiles, chatMessages, chatSearchItems } from "../data/data";
 
 import {
@@ -18,6 +18,8 @@ const roomIds = groupTiles.map((group) => group.roomId);
 
 export default function Groups() {
     const [isNewGroupOpen, setIsNewGroupOpen] = useState(false);
+
+    const availablePeople = useChatPeople(isNewGroupOpen);
 
     const page = useChatPage({
         roomIds,
@@ -82,9 +84,16 @@ export default function Groups() {
 
             <NewGroup
                 isOpen={isNewGroupOpen}
+                error={availablePeople.error}
+                onRetry={availablePeople.retry}
+                members={availablePeople.members}
+                isLoading={availablePeople.isLoading}
                 onClose={() => setIsNewGroupOpen(false)}
-                onCreate={() => setIsNewGroupOpen(false)}
-                members={chatSearchItems.filter((item) => item.type === "direct")}
+                onCreate={() => {
+                    throw new Error(
+                        "Group creation is not connected to a group-creation flow yet.",
+                    );
+                }}
             />
 
             <ChatSearch
