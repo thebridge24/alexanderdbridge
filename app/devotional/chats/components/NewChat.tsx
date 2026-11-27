@@ -80,19 +80,9 @@ export default function NewChat({
             <BottomSheet
                 isOpen={isOpen}
                 onClose={handleClose}
-                ariaLabel="Start a new chat"
-                className="max-w-md bg-neutral-950 text-white"
+                title="Start a new chat"
+                subtitle="Message a friend or reach out to anyone"
             >
-                <header className="grid place-items-center p-4 pt-2">
-                    <h2 className="text-xl font-semibold tracking-tight">
-                        New chat
-                    </h2>
-
-                    <p className="mt-0.5 text-xs text-neutral-400">
-                        Message a friend or reach out to anyone
-                    </p>
-                </header>
-
                 <form
                     onSubmit={handleSubmit}
                     className="flex min-h-0 flex-1 flex-col"

@@ -167,8 +167,9 @@ export interface GroupSettingsProps {
 // Bottom Sheet Props
 export interface BottomSheetProps {
     isOpen: boolean; // Controls sheet visibility.
+    title?: string; // Header title.
+    subtitle?: string; // Header subtitle.
     className?: string; // Additional container styles.
-    ariaLabel?: string; // Accessible sheet description.
     onClose: () => void; // Closes the sheet.
     children: ReactNode; // Sheet content.
 }

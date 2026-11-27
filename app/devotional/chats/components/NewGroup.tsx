@@ -107,19 +107,9 @@ export default function NewGroup({
         <BottomSheet
             isOpen={isOpen}
             onClose={handleClose}
-            ariaLabel="Create a group"
-            className="max-w-md bg-black text-white"
+            title="Create a group"
+            subtitle="Chat up all your friends"
         >
-            <header className="grid place-items-center p-4 pt-2">
-                <h2 className="text-xl font-semibold tracking-tight">
-                    Create a group
-                </h2>
-
-                <p className="mt-0.5 text-xs text-neutral-400">
-                    Chat up all your fiends
-                </p>
-            </header>
-
             <form onSubmit={handleSubmit} className="flex min-h-0 px-4 flex-1 flex-col">
                 <main className="min-h-0 flex-1 space-y-6 overflow-y-auto pb-6 no-scrollbar">
                     <div className="overflow-hidden rounded-3xl border border-neutral-800/70 bg-neutral-900">

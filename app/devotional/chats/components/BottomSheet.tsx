@@ -5,11 +5,12 @@ import type { BottomSheetProps } from "../types/props";
 import { motion, AnimatePresence, useDragControls } from "framer-motion";
 
 export default function BottomSheet({
+    title,
     isOpen,
     onClose,
     children,
+    subtitle,
     className = "",
-    ariaLabel = "bottom sheet",
 }: BottomSheetProps) {
     const dragControls = useDragControls();
 
@@ -62,10 +63,10 @@ export default function BottomSheet({
                         tabIndex={-1}
                         aria-modal="true"
                         animate={{ y: 0 }}
+                        aria-label={title}
                         exit={{ y: "100%" }}
                         dragListener={false}
                         dragMomentum={false}
-                        aria-label={ariaLabel}
                         initial={{ y: "100%" }}
                         onDragEnd={handleDragEnd}
                         dragControls={dragControls}
@@ -73,9 +74,9 @@ export default function BottomSheet({
                         dragConstraints={{ top: 0, bottom: 0 }}
                         transition={{ damping: 32, type: "spring", stiffness: 320 }}
                         className={`
-                            fixed bottom-0 inset-x-0 z-99999 shadow-2xl mx-auto max-h-[90dvh] w-full 
-                            flex flex-col overflow-hidden rounded-t-2xl border-t border-neutral-800
-                            bg-neutral-950 pb-[env(safe-area-inset-bottom)] ${className}
+                            flex flex-col w-full overflow-hidden rounded-t-2xl border-t border-neutral-800
+                            fixed bottom-0 inset-x-0 z-99999 shadow-2xl mx-auto max-w-md max-h-[90dvh]
+                            text-white bg-neutral-950 pb-[env(safe-area-inset-bottom)] ${className}
                         `}
                     >
                         <div
@@ -84,6 +85,22 @@ export default function BottomSheet({
                         >
                             <span className="h-1 w-10 rounded-full bg-neutral-700 transition-colors hover:bg-neutral-500" />
                         </div>
+
+                        {(title || subtitle) && (
+                            <header className="shrink-0 grid place-items-center px-4 pt-2 pb-4">
+                                {title && (
+                                    <h2 className="text-xl font-semibold tracking-tight">
+                                        {title}
+                                    </h2>
+                                )}
+
+                                {subtitle && (
+                                    <p className="mt-0.5 text-xs text-neutral-400">
+                                        {subtitle}
+                                    </p>
+                                )}
+                            </header>
+                        )}
 
                         {children}
                     </motion.section>
