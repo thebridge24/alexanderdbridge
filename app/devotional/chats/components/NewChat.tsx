@@ -5,15 +5,12 @@ import type { SubmitEvent } from "react";
 
 import ChatSetup from "./ChatSetup";
 import BottomSheet from "./BottomSheet";
-import PeoplePicker from "./PeoplePicker";
 
-import { chatUser } from "../data/data";
 import type { ChatPerson } from "../types/types";
 import type { NewChatProps } from "../types/props";
 
 export default function NewChat({
     people,
-    currentUser,
     mockPeople,
     isLoading,
     error,
@@ -23,24 +20,32 @@ export default function NewChat({
     onStart,
     onSearchPlatform,
 }: NewChatProps) {
-    const [isPickerOpen, setIsPickerOpen] = useState(false);
     const [selectedPerson, setSelectedPerson] = useState<ChatPerson | null>(null);
-    const [icebreaker, setIcebreaker] = useState("");
+    const [message, setMessage] = useState("");
+    const [searchQuery, setSearchQuery] = useState("");
     const [submitError, setSubmitError] = useState<string>();
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const isRequest = selectedPerson?.isMutual === false;
-    const pickerPeople = mockPeople ?? people;
+    const availablePeople = mockPeople ?? people;
 
-    const handlePickerSelect = (person: ChatPerson) => {
+    const handleSelectPerson = (person: ChatPerson) => {
         setSelectedPerson(person);
+        setSearchQuery("");
         setSubmitError(undefined);
+    };
+
+    const handleSearchChange = (query: string) => {
+        setSearchQuery(query);
+        setSelectedPerson(null);
+        setSubmitError(undefined);
+        onSearchPlatform?.(query);
     };
 
     const handleReset = () => {
         setSelectedPerson(null);
-        setIcebreaker("");
-        setIsPickerOpen(false);
+        setMessage("");
+        setSearchQuery("");
         setSubmitError(undefined);
         setIsSubmitting(false);
     };
@@ -61,7 +66,7 @@ export default function NewChat({
         try {
             await onStart({
                 person: selectedPerson,
-                openingLine: icebreaker.trim() || undefined,
+                message: message.trim() || undefined,
             });
             handleClose();
         } catch (startError) {
@@ -76,61 +81,48 @@ export default function NewChat({
     };
 
     return (
-        <>
-            <BottomSheet
-                isOpen={isOpen}
-                onClose={handleClose}
-                title="Start a new chat"
-                subtitle="Message a friend or reach out to anyone"
+        <BottomSheet
+            isOpen={isOpen}
+            onClose={handleClose}
+            title="Start a new chat"
+            subtitle="Message a friend or reach out to anyone"
+        >
+            <form
+                onSubmit={handleSubmit}
+                className="flex min-h-0 flex-1 flex-col"
             >
-                <form
-                    onSubmit={handleSubmit}
-                    className="flex min-h-0 flex-1 flex-col"
-                >
-                    <main className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 pb-6 no-scrollbar">
-                        <ChatSetup
-                            person={selectedPerson}
-                            currentUser={currentUser ?? chatUser}
-                            icebreaker={icebreaker}
-                            submitError={submitError}
-                            onIcebreakerChange={setIcebreaker}
-                            onOpenPicker={() => setIsPickerOpen(true)}
-                        />
-                    </main>
+                <main className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 pb-6 no-scrollbar">
+                    <ChatSetup
+                        message={message}
+                        person={selectedPerson}
+                        people={availablePeople}
+                        searchQuery={searchQuery}
+                        submitError={submitError}
+                        onMessageChange={setMessage}
+                        onSearchChange={handleSearchChange}
+                        onSelectPerson={handleSelectPerson}
+                        error={mockPeople ? undefined : error}
+                        onRetry={mockPeople ? undefined : onRetry}
+                        isLoading={mockPeople ? false : isLoading}
+                    />
+                </main>
 
-                    <footer className="shrink-0 px-5 pt-2 pb-5">
-                        <button
-                            type="submit"
-                            disabled={!selectedPerson || isSubmitting}
-                            className="w-full cursor-pointer rounded-full bg-[#800020] px-5 py-4 text-base font-medium text-white shadow-sm transition-all hover:bg-[#9a0026] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
-                        >
-                            {isSubmitting
-                                ? "Starting..."
-                                : !selectedPerson
-                                    ? "Start chat"
-                                    : isRequest
-                                        ? `Send request to ${selectedPerson.name}`
-                                        : `Chat with ${selectedPerson.name}`}
-                        </button>
-                    </footer>
-                </form>
-            </BottomSheet>
-
-            <PeoplePicker<ChatPerson>
-                isOpen={isPickerOpen}
-                onClose={() => setIsPickerOpen(false)}
-                people={pickerPeople}
-                isLoading={mockPeople ? false : isLoading}
-                error={mockPeople ? undefined : error}
-                onRetry={mockPeople ? undefined : onRetry}
-                mode="single"
-                selectedId={selectedPerson?.id}
-                title="Select a person"
-                description="Choose someone to start a conversation with."
-                searchPlaceholder="Search people..."
-                onSearch={onSearchPlatform}
-                onSelect={handlePickerSelect}
-            />
-        </>
+                <footer className="shrink-0 px-5 pt-2 pb-5">
+                    <button
+                        type="submit"
+                        disabled={!selectedPerson || isSubmitting}
+                        className="w-full cursor-pointer rounded-full bg-[#800020] px-5 py-4 text-base font-medium text-white shadow-sm transition-all hover:bg-[#9a0026] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                        {isSubmitting
+                            ? "Starting..."
+                            : !selectedPerson
+                                ? "Start chat"
+                                : isRequest
+                                    ? `Send request to ${selectedPerson.name}`
+                                    : `Chat with ${selectedPerson.name}`}
+                    </button>
+                </footer>
+            </form>
+        </BottomSheet>
     );
 }

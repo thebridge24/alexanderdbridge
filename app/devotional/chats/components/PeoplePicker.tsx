@@ -8,11 +8,10 @@ import Drawer from "./Drawer";
 import StateView from "./StateView";
 import PersonOption from "./PersonOption";
 
-import type { Person } from "../types/types";
 import { tileListVariants } from "../types/animations";
 import type { PeoplePickerProps } from "../types/props";
 
-export default function PeoplePicker<T extends Person>({
+export default function PeoplePicker({
     title,
     isOpen,
     people,
@@ -20,14 +19,13 @@ export default function PeoplePicker<T extends Person>({
     onRetry,
     onClose,
     onSearch,
+    onToggle,
+    selectedIds,
     description,
     isLoading = false,
     searchPlaceholder = "Search people",
-    ...selection
-}: PeoplePickerProps<T>) {
+}: PeoplePickerProps) {
     const [search, setSearch] = useState("");
-
-    const isMultiple = selection.mode === "multiple";
 
     const filteredPeople = useMemo(() => {
         if (!people) return [];
@@ -49,27 +47,6 @@ export default function PeoplePicker<T extends Person>({
     const handleClose = () => {
         setSearch("");
         onClose();
-    };
-
-    const handleSelect = (person: T) => {
-        if (selection.mode !== "single") return;
-
-        selection.onSelect(person);
-        handleClose();
-    };
-
-    const handleToggle = (id: string) => {
-        if (selection.mode !== "multiple") return;
-
-        selection.onToggle(id);
-    };
-
-    const isSelected = (id: string) => {
-        if (selection.mode === "single") {
-            return selection.selectedId === id;
-        }
-
-        return selection.selectedIds.includes(id);
     };
 
     return (
@@ -148,10 +125,8 @@ export default function PeoplePicker<T extends Person>({
                             <PersonOption
                                 key={person.id}
                                 person={person}
-                                selected={isSelected(person.id)}
-                                onClick={() =>
-                                    isMultiple ? handleToggle(person.id) : handleSelect(person)
-                                }
+                                onClick={() => onToggle(person.id)}
+                                selected={selectedIds.includes(person.id)}
                             />
                         ))}
                     </motion.div>
@@ -164,18 +139,16 @@ export default function PeoplePicker<T extends Person>({
                 )}
             </main>
 
-            {isMultiple && (
-                <footer className="shrink-0 px-5 py-4">
-                    <button
-                        type="button"
-                        onClick={handleClose}
-                        disabled={selection.selectedIds.length === 0}
-                        className="w-full cursor-pointer rounded-full bg-[#800020] px-5 py-4 text-base font-medium text-white shadow-sm transition-all hover:bg-red-900 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                        Done ({selection.selectedIds.length} selected)
-                    </button>
-                </footer>
-            )}
+            <footer className="shrink-0 px-5 py-4">
+                <button
+                    type="button"
+                    onClick={handleClose}
+                    disabled={selectedIds.length === 0}
+                    className="w-full cursor-pointer rounded-full bg-[#800020] px-5 py-4 text-base font-medium text-white shadow-sm transition-all hover:bg-red-900 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                    Done ({selectedIds.length} selected)
+                </button>
+            </footer>
         </Drawer>
     );
 }

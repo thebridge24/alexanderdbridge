@@ -6,15 +6,14 @@ import { LuCheck } from "react-icons/lu";
 import Avatar from "./Avatar";
 import { VerifiedBadge } from "@/app/components/VerifiedBadge";
 
-import type { Person } from "../types/types";
 import { tileItemVariants } from "../types/animations";
 import type { PersonOptionProps } from "../types/props";
 
-export default function PersonOption<T extends Person>({
+export default function PersonOption({
     person,
     onClick,
     selected,
-}: PersonOptionProps<T>) {
+}: PersonOptionProps) {
     return (
         <motion.button
             type="button"

@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 
+import type { ChatPerson, GroupMember } from "../types/types";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import type { Person, ChatPerson, GroupMember } from "../types/types";
 
 interface ApiPerson {
     id: string;
@@ -27,12 +27,6 @@ function isApiPerson(value: unknown): value is ApiPerson {
             value.verificationTier === null) &&
         typeof value.isFollowing === "boolean"
     );
-}
-
-function getMetadataString(value: unknown): string | undefined {
-    return typeof value === "string" && value.trim()
-        ? value.trim()
-        : undefined;
 }
 
 async function readUsers(response: Response): Promise<ApiPerson[]> {
@@ -70,7 +64,6 @@ export default function useChatPeople(enabled: boolean) {
     const [isLoading, setIsLoading] = useState(true);
     const [people, setPeople] = useState<ChatPerson[]>();
     const [members, setMembers] = useState<GroupMember[]>();
-    const [currentUser, setCurrentUser] = useState<Person>();
 
     const retry = useCallback(() => {
         setError(undefined);
@@ -104,18 +97,6 @@ export default function useChatPeople(enabled: boolean) {
                     throw new Error("Sign in to find people for chats and groups.");
                 }
 
-                setCurrentUser({
-                    id: user.id,
-                    name:
-                        getMetadataString(user.user_metadata.full_name) ??
-                        getMetadataString(user.user_metadata.name) ??
-                        getMetadataString(user.email?.split("@")[0]) ??
-                        "You",
-                    avatar:
-                        getMetadataString(user.user_metadata.avatar_url) ??
-                        getMetadataString(user.user_metadata.picture),
-                });
-
                 const headers = { Authorization: `Bearer ${token}` };
                 const [suggestionsResponse, followersResponse] =
                     await Promise.all([
@@ -140,7 +121,7 @@ export default function useChatPeople(enabled: boolean) {
                     suggestions.map((person) => ({
                         id: person.id,
                         name: person.name,
-                        avatarUrl: person.avatarUrl || undefined,
+                        avatar: person.avatarUrl || undefined,
                         verificationTier: person.verificationTier,
                         isMutual:
                             person.isFollowing && followerIds.has(person.id),
@@ -150,7 +131,7 @@ export default function useChatPeople(enabled: boolean) {
                     suggestions.map((person) => ({
                         id: person.id,
                         name: person.name,
-                        avatarUrl: person.avatarUrl || undefined,
+                        avatar: person.avatarUrl || undefined,
                         verificationTier: person.verificationTier,
                     })),
                 );
@@ -177,5 +158,5 @@ export default function useChatPeople(enabled: boolean) {
         };
     }, [attempt, enabled, isLoaded]);
 
-    return { people, members, currentUser, isLoading, error, retry };
+    return { people, members, isLoading, error, retry };
 }

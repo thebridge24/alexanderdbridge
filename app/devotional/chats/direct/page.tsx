@@ -104,7 +104,6 @@ export default function Direct() {
                 onRetry={availablePeople.retry}
                 isLoading={availablePeople.isLoading}
                 onClose={() => setIsNewChatOpen(false)}
-                currentUser={availablePeople.currentUser}
                 onStart={() => {
                     throw new Error(
                         "New chats are temporarily unavailable. Please try again later.",

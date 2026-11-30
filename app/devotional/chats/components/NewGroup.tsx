@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
-import { LuAlignLeft, LuImage, LuPlus } from "react-icons/lu";
+import { LuType, LuImage, LuAlignLeft } from "react-icons/lu";
 
 import BottomSheet from "./BottomSheet";
 import PeoplePicker from "./PeoplePicker";
@@ -24,6 +24,7 @@ export default function NewGroup({
     const imageInput = useRef<HTMLInputElement>(null);
 
     const [name, setName] = useState("");
+    const [description, setDescription] = useState("");
     const [avatar, setAvatar] = useState<File | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState<string>();
@@ -34,6 +35,7 @@ export default function NewGroup({
 
     const handleReset = () => {
         setName("");
+        setDescription("");
         setAvatar(null);
         setSelectedIds([]);
         setVisibility("private");
@@ -112,34 +114,34 @@ export default function NewGroup({
         >
             <form onSubmit={handleSubmit} className="flex min-h-0 px-4 flex-1 flex-col">
                 <main className="min-h-0 flex-1 space-y-6 overflow-y-auto pb-6 no-scrollbar">
+                    <label className="mx-auto flex w-fit cursor-pointer">
+                        <span className="grid size-14 shrink-0 place-items-center rounded-full bg-neutral-800 text-neutral-300">
+                            <LuImage size={18} />
+                        </span>
+
+                        <input
+                            type="file"
+                            accept="image/*"
+                            ref={imageInput}
+                            className="hidden"
+                            onChange={handleImageChange}
+                        />
+                    </label>
+
                     <div className="overflow-hidden rounded-3xl border border-neutral-800/70 bg-neutral-900">
-                        <label className="flex cursor-pointer items-center gap-3.5 px-4 py-3.5 transition-colors hover:bg-neutral-800/40">
-                            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-neutral-800 text-neutral-300">
-                                <LuImage size={18} />
+                        <label className="flex items-center gap-3.5 px-4 py-3.5">
+                            <span className="flex size-10 shrink-0 items-center justify-center text-neutral-300">
+                                <LuType size={18} />
                             </span>
-
-                            <span
-                                className={`min-w-0 flex-1 truncate text-base ${avatar ? "text-neutral-100" : "text-neutral-500"
-                                    }`}
-                            >
-                                {avatar?.name || "Add group image"}
-                            </span>
-
-                            <button
-                                type="button"
-                                aria-label="Choose group image"
-                                onClick={() => imageInput.current?.click()}
-                                className="shrink-0 cursor-pointer p-1 text-neutral-300 transition-transform hover:text-white active:scale-90"
-                            >
-                                <LuPlus size={20} />
-                            </button>
 
                             <input
-                                type="file"
-                                accept="image/*"
-                                ref={imageInput}
-                                className="hidden"
-                                onChange={handleImageChange}
+                                required
+                                value={name}
+                                maxLength={40}
+                                id="group-name-input"
+                                placeholder="Group name"
+                                onChange={(event) => setName(event.target.value)}
+                                className="min-w-0 flex-1 bg-transparent text-base text-neutral-100 placeholder:text-neutral-500 focus:outline-none"
                             />
                         </label>
 
@@ -152,11 +154,11 @@ export default function NewGroup({
 
                             <input
                                 required
-                                value={name}
-                                maxLength={60}
-                                id="room-name-input"
-                                placeholder="Group name"
-                                onChange={(event) => setName(event.target.value)}
+                                maxLength={80}
+                                value={description}
+                                id="group-description-input"
+                                placeholder="Group description"
+                                onChange={(event) => setDescription(event.target.value)}
                                 className="min-w-0 flex-1 bg-transparent text-base text-neutral-100 placeholder:text-neutral-500 focus:outline-none"
                             />
                         </label>
@@ -199,7 +201,6 @@ export default function NewGroup({
             </form>
 
             <PeoplePicker
-                mode="multiple"
                 people={members}
                 error={error}
                 onRetry={onRetry}

@@ -76,7 +76,7 @@ export default function BottomSheet({
                         className={`
                             flex flex-col w-full overflow-hidden rounded-t-2xl border-t border-neutral-800
                             fixed bottom-0 inset-x-0 z-99999 shadow-2xl mx-auto max-w-md max-h-[90dvh]
-                            text-white bg-neutral-950 pb-[env(safe-area-inset-bottom)] ${className}
+                            text-white bg-black pb-[env(safe-area-inset-bottom)] ${className}
                         `}
                     >
                         <div

@@ -9,8 +9,8 @@ export interface ChatPerson extends Person {
 }
 
 export interface NewChatData {
+    message?: string;
     person: ChatPerson;
-    openingLine?: string;
 }
 
 export interface NewGroupData {

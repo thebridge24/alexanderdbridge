@@ -98,10 +98,9 @@ export interface NewChatProps {
     isOpen: boolean;
     onClose: () => void;
     people: ChatPerson[] | undefined;
-    currentUser?: Person;
     mockPeople?: ChatPerson[];
-    error?: string; // New chat error message.
-    isLoading: boolean; // Whether chat creation is loading.
+    error?: string; // Error loading available people.
+    isLoading: boolean; // Whether available people are loading.
     onRetry: () => void;
     onStart: (data: NewChatData) => void | Promise<void>;
     onSearchPlatform?: (query: string) => void;
@@ -109,52 +108,40 @@ export interface NewChatProps {
 
 // Chat Setup Props
 export interface ChatSetupProps {
-    currentUser: Person;
-    icebreaker: string;
+    message: string;
+    people: ChatPerson[] | undefined;
+    searchQuery: string;
+    isLoading: boolean;
+    error?: string;
     submitError?: string;
-    onOpenPicker: () => void;
+    onRetry?: () => void;
     person: ChatPerson | null;
-    onIcebreakerChange: (value: string) => void;
+    onSearchChange: (value: string) => void;
+    onSelectPerson: (person: ChatPerson) => void;
+    onMessageChange: (value: string) => void;
 }
 
-export interface PersonOptionProps<T extends Person> {
-    person: T;
+export interface PersonOptionProps {
+    person: Person;
     selected: boolean;
     onClick: () => void;
 }
 
 // People Picker Props
-interface PeoplePickerBaseProps<T extends Person> {
-    people: T[] | undefined;
+export interface PeoplePickerProps {
     title: string;
     isOpen: boolean;
     onClose: () => void;
     description: string;
+    selectedIds: string[];
     searchPlaceholder?: string;
+    onToggle: (id: string) => void;
+    people: GroupMember[] | undefined;
     isLoading?: boolean; // Whether people are loading.
     onRetry?: () => void;
     error?: string; // Picker error message.
     onSearch?: (query: string) => void;
 }
-
-export type PeoplePickerProps<T extends Person = Person> =
-    PeoplePickerBaseProps<T> &
-    (
-        | {
-            mode: "single";
-            selectedId?: string | null;
-            onSelect: (person: T) => void;
-            selectedIds?: never;
-            onToggle?: never;
-        }
-        | {
-            mode: "multiple";
-            selectedIds: string[];
-            onToggle: (id: string) => void;
-            selectedId?: never;
-            onSelect?: never;
-        }
-    );
 
 // Group Settings Props
 export interface GroupSettingsProps {
