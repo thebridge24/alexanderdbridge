@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { AnimatePresence } from "framer-motion";
 import { LuSearch, LuSparkles, LuMessageCircle } from "react-icons/lu";
 
-import PeopleSuggestions from "./PeopleSuggestions";
+import PersonPicker from "./PersonPicker";
 import Identity from "./Identity";
 import type { ChatSetupProps } from "../types/props";
 
@@ -97,7 +97,7 @@ export default function ChatSetup({
             <div className="relative min-h-48">
                 <AnimatePresence>
                     {showSuggestions && (
-                        <PeopleSuggestions
+                        <PersonPicker
                             key="people-suggestions"
                             people={filteredPeople}
                             isLoading={isLoading}

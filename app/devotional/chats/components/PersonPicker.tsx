@@ -5,33 +5,25 @@ import { LuRefreshCw, LuUserRound } from "react-icons/lu";
 
 import Avatar from "./Avatar";
 import Identity from "./Identity";
-import type { ChatPerson } from "../types/types";
+import { PersonPickerProps } from "../types/props";
 
-interface PeopleSuggestionsProps {
-    people: ChatPerson[];
-    isLoading: boolean;
-    error?: string;
-    onRetry?: () => void;
-    onSelect: (person: ChatPerson) => void;
-}
-
-export default function PeopleSuggestions({
-    people,
-    isLoading,
+export default function PersonPicker({
     error,
+    people,
     onRetry,
     onSelect,
-}: PeopleSuggestionsProps) {
+    isLoading,
+}: PersonPickerProps) {
     const showState = isLoading || Boolean(error) || people.length === 0;
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 15 }}
-            className="absolute inset-x-0 bottom-0 z-30 max-h-48 overflow-y-auto no-scrollbar rounded-2xl border border-neutral-800 bg-neutral-950 p-2 shadow-2xl"
             role="listbox"
             aria-label="People"
+            exit={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 15 }}
+            className="absolute inset-x-0 bottom-0 z-30 max-h-48 overflow-y-auto no-scrollbar rounded-2xl border border-neutral-800 bg-neutral-950 p-2 shadow-2xl"
         >
             <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-neutral-500">
                 Select a person
@@ -41,9 +33,8 @@ export default function PeopleSuggestions({
                     role={error ? "alert" : "status"}
                     className="px-3 py-2 text-xs text-neutral-400"
                 >
-                    {isLoading
-                        ? "Loading people..."
-                        : error || "No people found."}
+                    {isLoading ? "Loading people..." : error || "No people found."}
+
                     {error && onRetry && (
                         <button
                             type="button"
@@ -63,8 +54,8 @@ export default function PeopleSuggestions({
                             role="option"
                             key={person.id}
                             aria-selected={false}
-                            onMouseDown={(event) => event.preventDefault()}
                             onClick={() => onSelect(person)}
+                            onMouseDown={(event) => event.preventDefault()}
                             className="flex w-full cursor-pointer items-center gap-3 p-2 text-left transition-colors hover:bg-neutral-900/80"
                         >
                             {person.avatar ? (
@@ -88,9 +79,7 @@ export default function PeopleSuggestions({
                                     verificationTier={person.verificationTier}
                                 />
                                 <span className="block truncate text-[10px] text-neutral-500">
-                                    {person.isMutual
-                                        ? "Friend"
-                                        : "Message request"}
+                                    {person.isMutual ? "Friend" : "Request"}
                                 </span>
                             </span>
                         </button>

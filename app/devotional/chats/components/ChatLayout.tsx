@@ -6,10 +6,10 @@ import { BsSend, BsPeople, BsArrowLeftShort } from "react-icons/bs";
 
 import Avatar from "./Avatar";
 import Identity from "./Identity";
+import RoomInfo from "./RoomInfo";
 import ChatAction from "./ChatAction";
 import Preloader from "@/app/components/ui/Preloader";
 import type { ChatLayoutProps } from "../types/props";
-import RoomInfo from "./RoomInfo";
 
 export default function ChatLayout({
     room,
@@ -115,8 +115,8 @@ export default function ChatLayout({
             </footer>
 
             <RoomInfo
-                isOpen={isInfoOpen}
                 room={room}
+                isOpen={isInfoOpen}
                 participants={participants}
                 onClose={() => setIsInfoOpen(false)}
             />

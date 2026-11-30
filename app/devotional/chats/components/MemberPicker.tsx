@@ -9,9 +9,9 @@ import StateView from "./StateView";
 import PersonOption from "./PersonOption";
 
 import { tileListVariants } from "../types/animations";
-import type { PeoplePickerProps } from "../types/props";
+import type { MemberPickerProps } from "../types/props";
 
-export default function PeoplePicker({
+export default function MemberPicker({
     title,
     isOpen,
     people,
@@ -24,7 +24,7 @@ export default function PeoplePicker({
     description,
     isLoading = false,
     searchPlaceholder = "Search people",
-}: PeoplePickerProps) {
+}: MemberPickerProps) {
     const [search, setSearch] = useState("");
 
     const filteredPeople = useMemo(() => {

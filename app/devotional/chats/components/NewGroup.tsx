@@ -5,7 +5,7 @@ import type { ChangeEvent, SubmitEvent } from "react";
 import { LuType, LuImage, LuAlignLeft } from "react-icons/lu";
 
 import BottomSheet from "./BottomSheet";
-import PeoplePicker from "./PeoplePicker";
+import MemberPicker from "./MemberPicker";
 import GroupMembers from "./GroupMembers";
 import GroupSettings from "./GroupSettings";
 
@@ -29,7 +29,7 @@ export default function NewGroup({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState<string>();
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
-    const [showPeoplePicker, setShowPeoplePicker] = useState(false);
+    const [showMemberPicker, setShowMemberPicker] = useState(false);
     const [scheduledDate, setScheduledDate] = useState<string | null>(null);
     const [visibility, setVisibility] = useState<GroupVisibility>("private");
 
@@ -40,7 +40,7 @@ export default function NewGroup({
         setSelectedIds([]);
         setVisibility("private");
         setScheduledDate(null);
-        setShowPeoplePicker(false);
+        setShowMemberPicker(false);
         setSubmitError(undefined);
         setIsSubmitting(false);
 
@@ -168,7 +168,7 @@ export default function NewGroup({
                         members={members}
                         onToggle={toggleMember}
                         selectedIds={selectedIds}
-                        onAdd={() => setShowPeoplePicker(true)}
+                        onAdd={() => setShowMemberPicker(true)}
                     />
                     {selectedIds.length === 0 && (
                         <p className="-mt-4 px-1 text-[11px] text-neutral-500">
@@ -200,17 +200,17 @@ export default function NewGroup({
                 </footer>
             </form>
 
-            <PeoplePicker
-                people={members}
+            <MemberPicker
                 error={error}
+                people={members}
                 onRetry={onRetry}
                 title="Add members"
                 isLoading={isLoading}
                 onToggle={toggleMember}
                 selectedIds={selectedIds}
-                isOpen={showPeoplePicker}
+                isOpen={showMemberPicker}
                 searchPlaceholder="Search people"
-                onClose={() => setShowPeoplePicker(false)}
+                onClose={() => setShowMemberPicker(false)}
                 description="Select people to add to your group."
             />
         </BottomSheet>
