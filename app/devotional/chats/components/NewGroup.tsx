@@ -204,14 +204,11 @@ export default function NewGroup({
                 error={error}
                 people={members}
                 onRetry={onRetry}
-                title="Add members"
                 isLoading={isLoading}
                 onToggle={toggleMember}
                 selectedIds={selectedIds}
                 isOpen={showMemberPicker}
-                searchPlaceholder="Search people"
                 onClose={() => setShowMemberPicker(false)}
-                description="Select people to add to your group."
             />
         </BottomSheet>
     );

@@ -13,16 +13,16 @@ import type {
     GroupVisibility,
 } from "./types";
 
-// Message Bubble Props
-export interface MessageBubbleProps {
-    isGroup: boolean; // Whether the conversation is a group.
-    message: ChatMessage; // Message displayed in the bubble.
-}
-
 // Chat Action Props
 export interface ChatActionProps {
     isGroup: boolean; // Whether the chat is a group.
     onAction: (action: ChatRoomAction) => void; // Handles the selected action.
+}
+
+// Message Bubble Props
+export interface MessageBubbleProps {
+    isGroup: boolean; // Whether the conversation is a group.
+    message: ChatMessage; // Message displayed in the bubble.
 }
 
 // Chat Fab Props
@@ -39,23 +39,44 @@ export interface GroupRowProps<TGroup extends { id: string; roomId: string }> {
     onSelect: (roomId: string) => void; // Opens the selected group.
 }
 
+// Person Option Props
+export interface PersonOptionProps {
+    person: Person; // Person displayed in the picker.
+    selected: boolean; // Whether the person is selected.
+    onClick: () => void; // Handles person selection.
+}
+
+// Group Members Props
+export interface GroupMembersProps {
+    onAdd: () => void; // Opens the member picker.
+    selectedIds: string[]; // IDs of selected members.
+    members: GroupMember[] | undefined; // Available members.
+    onToggle: (id: string) => void; // Toggles member selection.
+}
+
+// Group Settings Props
+export interface GroupSettingsProps {
+    visibility: GroupVisibility; // Current group visibility.
+    scheduledDate: string | null; // Selected meeting date.
+    onScheduleToggle: () => void; // Toggles meeting scheduling.
+    onChange: (visibility: GroupVisibility) => void; // Updates visibility.
+}
+
+// Room Info Props
+export interface RoomInfoProps {
+    isOpen: boolean; // Controls room info visibility.
+    onClose: () => void; // Closes room info.
+    room: ChatSearchItem; // Current room details.
+    participants?: string[]; // Participant avatar URLs.
+}
+
 // Avatar Props
 export interface AvatarProps {
     src?: string; // Avatar image URL.
-    name?: string; // Name in case no avatar URL.
+    name?: string; // Name used when no avatar is available.
     alt: string; // Accessible image description.
     size?: number; // Avatar size (default: 48).
     className?: string; // Additional styling.
-}
-
-export interface IdentityProps {
-    name: string;
-    badgeName?: string;
-    className?: string;
-    textClass?: string;
-    badgeClass?: string;
-    verificationTier?: string | null;
-    badgeSize?: "xs" | "sm" | "md" | "lg";
 }
 
 // Header Props
@@ -67,6 +88,15 @@ export interface HeaderProps {
     isRefreshing: boolean; // Whether data is refreshing.
 }
 
+// Person Picker Props
+export interface PersonPickerProps {
+    error?: string; // Error loading people.
+    people: ChatPerson[]; // Available people.
+    onRetry?: () => void; // Retries loading people.
+    isLoading: boolean; // Whether people are loading.
+    onSelect: (person: ChatPerson) => void; // Selects a person.
+}
+
 // State View Props
 export interface StateViewProps {
     title?: string; // State heading.
@@ -76,96 +106,11 @@ export interface StateViewProps {
     status: ChatDataStatus; // Current data state.
 }
 
-// Room Info Props
-export interface RoomInfoProps {
-    isOpen: boolean; // Controls room info visibility.
-    onClose: () => void; // Closes room info.
-    room: ChatSearchItem; // Current room details.
-    participants?: string[]; // Participant avatar URLs.
-}
-
-// New Group Props
-export interface NewGroupProps {
-    isOpen: boolean; // Controls the creation sheet.
-    error?: string; // New group error message.
-    isLoading: boolean; // Whether group creation is loading.
-    onRetry: () => void;
-    onClose: () => void; // Closes the sheet.
-    members: GroupMember[] | undefined; // Available people; undefined until loaded.
-    onCreate: (data: NewGroupData) => void | Promise<void>; // Creates the group.
-}
-
-// Group Members Props
-export interface GroupMembersProps {
-    onAdd: () => void; // Opens the member picker.
-    selectedIds: string[]; // IDs of selected members.
-    members: GroupMember[] | undefined; // Available group members.
-    onToggle: (id: string) => void; // Toggles member selection.
-}
-
-// New Chat Props
-export interface NewChatProps {
-    isOpen: boolean;
-    onClose: () => void;
-    people: ChatPerson[] | undefined;
-    mockPeople?: ChatPerson[];
-    error?: string; // Error loading available people.
-    isLoading: boolean; // Whether available people are loading.
-    onRetry: () => void;
-    onStart: (data: NewChatData) => void | Promise<void>;
-    onSearchPlatform?: (query: string) => void;
-}
-
-// Chat Setup Props
-export interface ChatSetupProps {
-    message: string;
-    people: ChatPerson[] | undefined;
-    searchQuery: string;
-    isLoading: boolean;
-    error?: string;
-    submitError?: string;
-    onRetry?: () => void;
-    person: ChatPerson | null;
-    onSearchChange: (value: string) => void;
-    onSelectPerson: (person: ChatPerson) => void;
-    onMessageChange: (value: string) => void;
-}
-
-export interface PersonOptionProps {
-    person: Person;
-    selected: boolean;
-    onClick: () => void;
-}
-
-// People Picker Props
-export interface PeoplePickerProps {
-    title: string;
-    isOpen: boolean;
-    onClose: () => void;
-    description: string;
-    selectedIds: string[];
-    searchPlaceholder?: string;
-    onToggle: (id: string) => void;
-    people: GroupMember[] | undefined;
-    isLoading?: boolean; // Whether people are loading.
-    onRetry?: () => void;
-    error?: string; // Picker error message.
-    onSearch?: (query: string) => void;
-}
-
-// Group Settings Props
-export interface GroupSettingsProps {
-    visibility: GroupVisibility; // Current group visibility.
-    scheduledDate: string | null; // Selected meeting date.
-    onScheduleToggle: () => void; // Toggles meeting scheduling.
-    onChange: (visibility: GroupVisibility) => void; // Updates visibility.
-}
-
 // Bottom Sheet Props
 export interface BottomSheetProps {
     isOpen: boolean; // Controls sheet visibility.
-    title?: string; // Header title.
-    subtitle?: string; // Header subtitle.
+    title?: string; // Optional header title.
+    subtitle?: string; // Optional header subtitle.
     className?: string; // Additional container styles.
     onClose: () => void; // Closes the sheet.
     children: ReactNode; // Sheet content.
@@ -192,6 +137,28 @@ export interface ChatLayoutProps {
     onRoomAction: (action: ChatRoomAction, room: ChatSearchItem) => void; // Handles room actions.
 }
 
+// Identity Props
+export interface IdentityProps {
+    name: string; // Person's display name.
+    badgeName?: string; // Name associated with the verification badge.
+    className?: string; // Additional container styles.
+    textClass?: string; // Additional name text styles.
+    badgeClass?: string; // Additional badge styles.
+    verificationTier?: string | null; // Person's verification level.
+    badgeSize?: "xs" | "sm" | "md" | "lg"; // Verification badge size.
+}
+
+// New Group Props
+export interface NewGroupProps {
+    isOpen: boolean; // Controls the creation sheet.
+    error?: string; // Group creation error message.
+    isLoading: boolean; // Whether group creation is loading.
+    onRetry: () => void; // Retries loading available members.
+    onClose: () => void; // Closes the sheet.
+    members: GroupMember[] | undefined; // Available people; undefined until loaded.
+    onCreate: (data: NewGroupData) => void | Promise<void>; // Creates the group.
+}
+
 // Chat List Props
 export interface ChatListProps<TItem extends { id: string; roomId: string }> {
     items: TItem[]; // Conversations to display.
@@ -216,6 +183,45 @@ export interface ChatSearchProps {
     onSelect: (item: ChatSearchItem) => void; // Opens the selected result.
 }
 
+// Group Tile Props
+export interface GroupTileProps {
+    id: string; // Group identifier.
+    roomId: string; // Associated chat room ID.
+    name: string; // Group name.
+    sender: string; // Last message sender.
+    unread: number; // Unread message count.
+    avatar: string; // Group avatar URL.
+    participants: string[]; // Participant avatar URLs.
+    lastMessage: string; // Latest message content.
+    onSelect?: () => void; // Opens the group.
+}
+
+// Member Picker Props
+export interface MemberPickerProps {
+    isOpen: boolean; // Controls picker visibility.
+    onClose: () => void; // Closes the picker.
+    selectedIds: string[]; // IDs of selected people.
+    onToggle: (id: string) => void; // Toggles person selection.
+    people: GroupMember[] | undefined; // Available people.
+    isLoading?: boolean; // Whether people are loading.
+    error?: string; // People loading error.
+    onRetry?: () => void; // Retries loading people.
+    onSearch?: (query: string) => void; // Handles people search.
+}
+
+// New Chat Props
+export interface NewChatProps {
+    isOpen: boolean; // Controls the creation sheet.
+    onClose: () => void; // Closes the sheet.
+    people: ChatPerson[] | undefined; // Available people.
+    mockPeople?: ChatPerson[]; // Optional mock people for testing.
+    error?: string; // Error loading available people.
+    isLoading: boolean; // Whether available people are loading.
+    onRetry: () => void; // Retries loading available people.
+    onStart: (data: NewChatData) => void | Promise<void>; // Starts the conversation.
+    onSearchPlatform?: (query: string) => void; // Searches the wider platform.
+}
+
 // Chat Room Props
 export interface ChatRoomProps {
     room: ChatSearchItem; // Current conversation.
@@ -230,19 +236,6 @@ export interface ChatRoomProps {
     onRoomAction: (action: ChatRoomAction, room: ChatSearchItem) => void; // Handles room actions.
 }
 
-// Group Tile Props
-export interface GroupTileProps {
-    id: string; // Group identifier.
-    roomId: string; // Associated chat room ID.
-    name: string; // Group name.
-    sender: string; // Last message sender.
-    unread: number; // Unread message count.
-    avatar: string; // Group avatar URL.
-    participants: string[]; // Participant avatar URLs.
-    lastMessage: string; // Latest message content.
-    onSelect?: () => void; // Opens the group.
-}
-
 // Chat Tile Props
 export interface ChatTileProps {
     id: string; // Conversation identifier.
@@ -255,4 +248,19 @@ export interface ChatTileProps {
     avatar: string; // Sender avatar URL.
     groupName?: string; // Group name, if applicable.
     onSelect?: () => void; // Opens the conversation.
+}
+
+// Chat Setup Props
+export interface ChatSetupProps {
+    message: string; // Opening message.
+    people: ChatPerson[] | undefined; // Available people.
+    searchQuery: string; // Current people search query.
+    isLoading: boolean; // Whether people are loading.
+    error?: string; // People loading error.
+    submitError?: string; // Submission error.
+    onRetry?: () => void; // Retries loading people.
+    person: ChatPerson | null; // Currently selected person.
+    onSearchChange: (value: string) => void; // Updates the search query.
+    onSelectPerson: (person: ChatPerson) => void; // Selects a person.
+    onMessageChange: (value: string) => void; // Updates the opening message.
 }

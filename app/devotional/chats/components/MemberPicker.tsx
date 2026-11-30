@@ -12,18 +12,15 @@ import { tileListVariants } from "../types/animations";
 import type { MemberPickerProps } from "../types/props";
 
 export default function MemberPicker({
-    title,
+    error,
     isOpen,
     people,
-    error,
     onRetry,
     onClose,
     onSearch,
     onToggle,
     selectedIds,
-    description,
     isLoading = false,
-    searchPlaceholder = "Search people",
 }: MemberPickerProps) {
     const [search, setSearch] = useState("");
 
@@ -53,19 +50,19 @@ export default function MemberPicker({
         <Drawer
             isOpen={isOpen}
             position="left"
-            ariaLabel={title}
             onClose={handleClose}
+            ariaLabel="Add members"
             className="w-full max-w-md border-r border-neutral-800 bg-black"
         >
             <header className="shrink-0 border-b border-neutral-900 bg-black px-4 pt-5 pb-4">
                 <div className="flex items-center justify-between py-4">
                     <div>
                         <h2 className="text-lg font-semibold text-white">
-                            {title}
+                            Add members
                         </h2>
 
                         <p className="text-xs text-neutral-500">
-                            {description}
+                            Select people to add to your group.
                         </p>
                     </div>
 
@@ -87,7 +84,7 @@ export default function MemberPicker({
                         name="search"
                         type="search"
                         value={search}
-                        placeholder={searchPlaceholder}
+                        placeholder="Search people"
                         onChange={(event) => handleSearch(event.target.value)}
                         className="w-full rounded-full border border-neutral-800 bg-neutral-950 py-3 pr-4 pl-10 text-xs text-white transition-colors placeholder:text-neutral-500 focus:border-[#800020] focus:outline-none [&::-webkit-search-cancel-button]:cursor-pointer [&::-webkit-search-cancel-button]:brightness-0 [&::-webkit-search-cancel-button]:invert"
                     />
