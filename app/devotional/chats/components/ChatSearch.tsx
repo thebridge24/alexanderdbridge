@@ -5,9 +5,9 @@ import { useMemo, useState } from "react";
 import { LuX, LuUsers, LuSearch, LuUserRound } from "react-icons/lu";
 
 import Avatar from "./Avatar";
+import Identity from "./Identity";
 import Drawer from "./Drawer";
 import StateView from "./StateView";
-import { VerifiedBadge } from "@/app/components/VerifiedBadge";
 
 import type { ChatSearchItem } from "../types/types";
 import type { ChatSearchProps } from "../types/props";
@@ -150,18 +150,12 @@ export default function ChatSearch({
                                         )}
 
                                         <div className="flex-1 min-w-0 space-y-1">
-                                            <div className="flex items-center gap-1">
-                                                <span className="text-xs font-bold text-white truncate">
-                                                    {item.groupName ?? item.sender}
-                                                </span>
-
-                                                {item.verificationTier && (
-                                                    <VerifiedBadge
-                                                        name={item.sender}
-                                                        tier={item.verificationTier}
-                                                    />
-                                                )}
-                                            </div>
+                                            <Identity
+                                                badgeName={item.sender}
+                                                name={item.groupName ?? item.sender}
+                                                verificationTier={item.verificationTier}
+                                                textClass="text-xs font-bold text-white"
+                                            />
 
                                             <p className="text-[10px] text-neutral-500 truncate">
                                                 {item.groupName && (

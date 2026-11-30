@@ -5,10 +5,10 @@ import type { SubmitEvent } from "react";
 import { BsSend, BsPeople, BsArrowLeftShort } from "react-icons/bs";
 
 import Avatar from "./Avatar";
+import Identity from "./Identity";
 import ChatAction from "./ChatAction";
 import Preloader from "@/app/components/ui/Preloader";
 import type { ChatLayoutProps } from "../types/props";
-import { VerifiedBadge } from "@/app/components/VerifiedBadge";
 import RoomInfo from "./RoomInfo";
 
 export default function ChatLayout({
@@ -64,20 +64,16 @@ export default function ChatLayout({
                     )}
 
                     <div className="min-w-0">
-                        <div className="flex items-center gap-1">
-                            <h2 className="text-[13px] font-bold text-white truncate">
-                                {roomName}
-                            </h2>
-
-                            {!isGroup && room.verificationTier && (
-                                <VerifiedBadge
-                                    size="xs"
-                                    className="p-0"
-                                    name={room.sender}
-                                    tier={room.verificationTier}
-                                />
-                            )}
-                        </div>
+                        <h2 className="min-w-0">
+                            <Identity
+                                badgeSize="xs"
+                                name={roomName}
+                                badgeClass="p-0"
+                                badgeName={room.sender}
+                                textClass="text-[13px] font-bold text-white"
+                                verificationTier={!isGroup ? room.verificationTier : undefined}
+                            />
+                        </h2>
 
                         <p className="text-[10px] text-neutral-500">
                             {room.meta}

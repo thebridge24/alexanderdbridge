@@ -5,6 +5,7 @@ export { default as Drawer } from "./Drawer";
 export { default as Header } from "./Header";
 export { default as NewChat } from "./NewChat";
 export { default as ChatFab } from "./ChatFab";
+export { default as Identity } from "./Identity";
 export { default as NewGroup } from "./NewGroup";
 export { default as RoomInfo } from "./RoomInfo";
 export { default as ChatRoom } from "./ChatRoom";

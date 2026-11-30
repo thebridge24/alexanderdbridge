@@ -4,8 +4,8 @@ import { motion } from "framer-motion";
 import { LuRefreshCw, LuUserRound } from "react-icons/lu";
 
 import Avatar from "./Avatar";
+import Identity from "./Identity";
 import type { ChatPerson } from "../types/types";
-import { VerifiedBadge } from "@/app/components/VerifiedBadge";
 
 interface PeopleSuggestionsProps {
     people: ChatPerson[];
@@ -60,8 +60,8 @@ export default function PeopleSuggestions({
                     {people.map((person) => (
                         <button
                             type="button"
-                            key={person.id}
                             role="option"
+                            key={person.id}
                             aria-selected={false}
                             onMouseDown={(event) => event.preventDefault()}
                             onClick={() => onSelect(person)}
@@ -69,10 +69,10 @@ export default function PeopleSuggestions({
                         >
                             {person.avatar ? (
                                 <Avatar
-                                    src={person.avatar}
-                                    name={person.name}
-                                    alt={`${person.name}'s avatar`}
                                     size={36}
+                                    name={person.name}
+                                    src={person.avatar}
+                                    alt={`${person.name}'s avatar`}
                                     className="border border-neutral-800"
                                 />
                             ) : (
@@ -82,18 +82,11 @@ export default function PeopleSuggestions({
                             )}
 
                             <span className="min-w-0 flex-1">
-                                <span className="flex items-center gap-1.5">
-                                    <span className="truncate text-xs font-bold text-white">
-                                        {person.name || "Believer"}
-                                    </span>
-                                    {person.verificationTier && (
-                                        <VerifiedBadge
-                                            tier={person.verificationTier}
-                                            name={person.name}
-                                            size="sm"
-                                        />
-                                    )}
-                                </span>
+                                <Identity
+                                    name={person.name || "Believer"}
+                                    textClass="text-xs font-bold text-white"
+                                    verificationTier={person.verificationTier}
+                                />
                                 <span className="block truncate text-[10px] text-neutral-500">
                                     {person.isMutual
                                         ? "Friend"

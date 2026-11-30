@@ -5,8 +5,8 @@ import { AnimatePresence } from "framer-motion";
 import { LuSearch, LuSparkles, LuMessageCircle } from "react-icons/lu";
 
 import PeopleSuggestions from "./PeopleSuggestions";
+import Identity from "./Identity";
 import type { ChatSetupProps } from "../types/props";
-import { VerifiedBadge } from "@/app/components/VerifiedBadge";
 
 export default function ChatSetup({
     person,
@@ -55,16 +55,13 @@ export default function ChatSetup({
                             className="w-full min-w-0 bg-transparent text-base text-neutral-100 placeholder:text-neutral-500 focus:outline-none [&::-webkit-search-cancel-button]:cursor-pointer [&::-webkit-search-cancel-button]:brightness-0 [&::-webkit-search-cancel-button]:invert"
                         />
                         {person && !searchQuery && person.verificationTier && (
-                            <div aria-hidden="true" className="pointer-event-none absolute inset-y-0 left-0 right-7 flex items-center gap-1 overflow-hidden">
-                                <span className="invisible truncate whitespace-pre text-base">
-                                    {person.name}
-                                </span>
-                                <VerifiedBadge
-                                    size="sm"
+                            <span aria-hidden="true" className="absolute">
+                                <Identity
                                     name={person.name}
-                                    tier={person.verificationTier}
+                                    verificationTier={person.verificationTier}
+                                    textClass="invisible whitespace-pre text-base"
                                 />
-                            </div>
+                            </span>
                         )}
                     </div>
                 </label>

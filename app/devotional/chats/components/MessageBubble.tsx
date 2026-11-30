@@ -5,7 +5,7 @@ import { formatTime } from "../utils";
 import { motion } from "framer-motion";
 import { BsCheck2All } from "react-icons/bs";
 import type { MessageBubbleProps } from "../types/props";
-import { VerifiedBadge } from "@/app/components/VerifiedBadge";
+import Identity from "./Identity";
 
 export default function MessageBubble({ message, isGroup }: MessageBubbleProps) {
     const showSender = isGroup && !message.isMine;
@@ -35,18 +35,13 @@ export default function MessageBubble({ message, isGroup }: MessageBubbleProps) 
                 <div className="flex min-w-0 items-center gap-1 pr-14 py-1.5">
                     <Avatar size={24} alt={message.sender} src={message.avatar} name={message.sender} />
 
-                    <span className="truncate text-[11px] font-bold text-neutral-400">
-                        {message.sender}
-                    </span>
-
-                    {message.verificationTier && (
-                        <VerifiedBadge
-                            size="xs"
-                            className="p-0"
-                            name={message.sender}
-                            tier={message.verificationTier}
-                        />
-                    )}
+                    <Identity
+                        badgeSize="xs"
+                        badgeClass="p-0"
+                        name={message.sender}
+                        verificationTier={message.verificationTier}
+                        textClass="text-[11px] font-bold text-neutral-400"
+                    />
                 </div>
             )}
 

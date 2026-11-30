@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { LuCheck } from "react-icons/lu";
 
 import Avatar from "./Avatar";
-import { VerifiedBadge } from "@/app/components/VerifiedBadge";
+import Identity from "./Identity";
 
 import { tileItemVariants } from "../types/animations";
 import type { PersonOptionProps } from "../types/props";
@@ -29,18 +29,11 @@ export default function PersonOption({
             />
 
             <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1">
-                    <span className="truncate text-sm font-medium text-white">
-                        {person.name}
-                    </span>
-
-                    {person.verificationTier && (
-                        <VerifiedBadge
-                            name={person.name}
-                            tier={person.verificationTier}
-                        />
-                    )}
-                </div>
+                <Identity
+                    name={person.name}
+                    verificationTier={person.verificationTier}
+                    textClass="text-sm font-medium text-white"
+                />
 
                 {"isMutual" in person &&
                     typeof person.isMutual === "boolean" && (

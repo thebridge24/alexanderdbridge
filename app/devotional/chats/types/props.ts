@@ -48,6 +48,16 @@ export interface AvatarProps {
     className?: string; // Additional styling.
 }
 
+export interface IdentityProps {
+    name: string;
+    badgeName?: string;
+    className?: string;
+    textClass?: string;
+    badgeClass?: string;
+    verificationTier?: string | null;
+    badgeSize?: "xs" | "sm" | "md" | "lg";
+}
+
 // Header Props
 export interface HeaderProps {
     back?: boolean; // Whether to show the back button.
