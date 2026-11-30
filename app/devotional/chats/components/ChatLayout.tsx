@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import type { SubmitEvent } from "react";
+import { useRef, useState, useEffect } from "react";
 import { BsSend, BsPeople, BsArrowLeftShort } from "react-icons/bs";
 
 import Avatar from "./Avatar";
@@ -23,6 +23,8 @@ export default function ChatLayout({
     const [message, setMessage] = useState("");
     const [isInfoOpen, setIsInfoOpen] = useState(false);
 
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+
     const isGroup = room.type === "group";
     const roomName = room.groupName ?? room.sender;
 
@@ -36,6 +38,14 @@ export default function ChatLayout({
         onSendMessage(trimmedMessage);
         setMessage("");
     };
+
+    useEffect(() => {
+        const textarea = textareaRef.current;
+        if (!textarea) return;
+
+        textarea.style.height = "auto";
+        textarea.style.height = `${Math.min(textarea.scrollHeight, 112)}px`;
+    }, [message]);
 
     return (
         <div className="relative z-10 flex min-h-0 flex-1 flex-col">
@@ -88,22 +98,25 @@ export default function ChatLayout({
             {children}
 
             <footer className="relative z-20 shrink-0 p-3">
-                <form onSubmit={handleSend} className="flex items-center gap-2" >
-                    <input
-                        type="text"
-                        name="message"
-                        value={message}
-                        autoComplete="off"
-                        placeholder="Write a message..."
-                        onChange={(event) => setMessage(event.target.value)}
-                        className="flex-1 min-w-0 bg-neutral-950 border border-neutral-800 rounded-full px-4 py-3 text-base sm:text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#800020] transition-colors"
-                    />
+                <form onSubmit={handleSend} className="flex items-end gap-2">
+                    <div className="min-w-0 flex-1 rounded-3xl border border-neutral-800 bg-neutral-950 p-2.5 transition-colors focus-within:border-[#800020]">
+                        <textarea
+                            rows={1}
+                            name="message"
+                            value={message}
+                            ref={textareaRef}
+                            disabled={isSending}
+                            placeholder="Write a message..."
+                            onChange={(event) => setMessage(event.target.value)}
+                            className="block max-h-28 w-full resize-none overflow-y-auto bg-transparent text-sm leading-relaxed text-white placeholder-neutral-500 outline-none disabled:opacity-60 no-scrollbar"
+                        />
+                    </div>
 
                     <button
                         type="submit"
                         aria-label="Send message"
                         disabled={!message.trim() || isSending}
-                        className="size-11 shrink-0 rounded-full bg-[#800020] hover:bg-red-900 grid place-items-center text-white transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        className="mb-0.5 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-[#800020] text-white transition-colors hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         {isSending ? (
                             <Preloader size="sm" />
