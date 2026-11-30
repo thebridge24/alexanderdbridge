@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import type { ChatTileProps } from "../types/props";
 import { tileItemVariants } from "../types/animations";
 import { BsCheck2, BsCheck2All } from "react-icons/bs";
+import Identity from "./Identity";
 
 export default function ChatTile(chat: ChatTileProps) {
     return (
@@ -22,9 +23,10 @@ export default function ChatTile(chat: ChatTileProps) {
 
                 <div className="flex-1 min-w-0 flex flex-col">
                     <div className="flex items-center justify-between gap-2 min-w-0">
-                        <h3 className="text-xs font-bold leading-snug truncate max-w-36">
-                            {chat.groupName ?? chat.sender}
-                        </h3>
+                        <Identity
+                            name={chat.groupName ?? chat.sender}
+                            textClass="text-xs font-bold leading-snug"
+                        />
 
                         <time className="shrink-0 text-xs text-neutral-500 whitespace-nowrap">
                             {formatTime(chat.timestamp)}

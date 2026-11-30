@@ -64,16 +64,14 @@ export default function ChatLayout({
                     )}
 
                     <div className="min-w-0">
-                        <h2 className="min-w-0">
-                            <Identity
-                                badgeSize="xs"
-                                name={roomName}
-                                badgeClass="p-0"
-                                badgeName={room.sender}
-                                textClass="text-[13px] font-bold text-white"
-                                verificationTier={!isGroup ? room.verificationTier : undefined}
-                            />
-                        </h2>
+                        <Identity
+                            badgeSize="xs"
+                            name={roomName}
+                            badgeClass="p-0"
+                            textClass="text-[13px]"
+                            badgeName={room.sender}
+                            verificationTier={!isGroup ? room.verificationTier : undefined}
+                        />
 
                         <p className="text-[10px] text-neutral-500">
                             {room.meta}

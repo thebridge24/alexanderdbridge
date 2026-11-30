@@ -31,8 +31,8 @@ export default function PersonOption({
             <div className="min-w-0 flex-1">
                 <Identity
                     name={person.name}
+                    textClass="text-sm font-medium"
                     verificationTier={person.verificationTier}
-                    textClass="text-sm font-medium text-white"
                 />
 
                 {"isMutual" in person &&

@@ -83,8 +83,8 @@ export default function PeopleSuggestions({
 
                             <span className="min-w-0 flex-1">
                                 <Identity
+                                    textClass="text-xs"
                                     name={person.name || "Believer"}
-                                    textClass="text-xs font-bold text-white"
                                     verificationTier={person.verificationTier}
                                 />
                                 <span className="block truncate text-[10px] text-neutral-500">

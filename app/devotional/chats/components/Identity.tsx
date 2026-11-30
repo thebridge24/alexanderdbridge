@@ -14,7 +14,10 @@ export default function Identity({
 }: IdentityProps) {
     return (
         <span className={`inline-flex items-center min-w-0 gap-1 ${className}`}>
-            <span className={`min-w-0 truncate ${textClass}`}>{name}</span>
+            <span className={`min-w-0 truncate font-bold text-white ${textClass}`}>
+                {name}
+            </span>
+
             {verificationTier && (
                 <VerifiedBadge
                     size={badgeSize}

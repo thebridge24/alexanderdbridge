@@ -151,10 +151,10 @@ export default function ChatSearch({
 
                                         <div className="flex-1 min-w-0 space-y-1">
                                             <Identity
+                                                textClass="text-xs"
                                                 badgeName={item.sender}
                                                 name={item.groupName ?? item.sender}
                                                 verificationTier={item.verificationTier}
-                                                textClass="text-xs font-bold text-white"
                                             />
 
                                             <p className="text-[10px] text-neutral-500 truncate">

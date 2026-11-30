@@ -39,8 +39,8 @@ export default function MessageBubble({ message, isGroup }: MessageBubbleProps) 
                         badgeSize="xs"
                         badgeClass="p-0"
                         name={message.sender}
+                        textClass="text-[11px] text-neutral-400"
                         verificationTier={message.verificationTier}
-                        textClass="text-[11px] font-bold text-neutral-400"
                     />
                 </div>
             )}
