@@ -52,7 +52,6 @@ export default function MemberPicker({
             position="left"
             onClose={handleClose}
             ariaLabel="Add members"
-            className="w-full max-w-md border-r border-neutral-800 bg-black"
         >
             <header className="shrink-0 border-b border-neutral-900 bg-black px-4 pt-5 pb-4">
                 <div className="flex items-center justify-between py-4">

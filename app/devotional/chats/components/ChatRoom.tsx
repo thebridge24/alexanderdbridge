@@ -55,9 +55,9 @@ export default function ChatRoom({
     return (
         <Drawer
             onClose={onClose}
+            className="max-w-2xl"
             isOpen={Boolean(room)}
             ariaLabel={`${roomName} conversation`}
-            className="w-full max-w-2xl bg-black border-l border-neutral-800"
         >
             <Image
                 fill

@@ -50,7 +50,6 @@ export default function ChatSearch({
             isOpen={isOpen}
             onClose={onClose}
             ariaLabel="Search chats and people"
-            className="w-full max-w-md bg-black border-l border-neutral-800"
         >
             <header className="shrink-0 px-4 pt-5 pb-4 border-b border-neutral-900 bg-black">
                 <div className="flex items-center gap-3">
