@@ -16,6 +16,7 @@ import { formatDate } from "@/lib/format-date";
 import AddIncomeModal from "../components/AddIncomeModal";
 import AddExpenseModal from "../components/AddExpenseModal";
 import FinanceChart from "../components/FinanceChart";
+import RecurringExpensesSection from "./components/RecurringExpensesSection";
 
 export interface FinanceRecord {
   id: string;
@@ -337,6 +338,9 @@ export default function FinancesAdminPage() {
           </div>
         </div>
       </div>
+
+      {/* Recurring Expenses Section (Above FinanceChart) */}
+      <RecurringExpensesSection onPaymentRecorded={fetchFinances} />
 
       {/* Reusable Chart Component */}
       <FinanceChart records={filteredRecords} />
