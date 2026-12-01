@@ -6,20 +6,17 @@ import { useRouter } from "next/navigation";
 import {
   FiPieChart,
   FiPlus,
-  FiTrendingUp,
-  FiTrendingDown,
-  FiDollarSign,
   FiCalendar,
   FiFilter,
   FiChevronDown,
 } from "react-icons/fi";
-import { Users } from "lucide-react";
 import { DataTable, Column } from "../components/DataTable";
 import { Dropdown } from "@/app/components/ui/Dropdown";
 import { formatDate } from "@/lib/format-date";
 import AddIncomeModal from "../components/AddIncomeModal";
 import AddExpenseModal from "../components/AddExpenseModal";
 import FinanceChart from "../components/FinanceChart";
+import RecurringExpensesSection from "../components/RecurringExpensesSection";
 
 export interface FinanceRecord {
   id: string;
@@ -117,11 +114,16 @@ export default function FinancesAdminPage() {
 
   const getTimeFilterLabel = () => {
     switch (timeFilter) {
-      case "week": return "This Week (Sun+)";
-      case "month": return "This Month";
-      case "year": return "This Year";
-      case "custom": return "Custom Range";
-      default: return "All Time";
+      case "week":
+        return "This Week (Sun+)";
+      case "month":
+        return "This Month";
+      case "year":
+        return "This Year";
+      case "custom":
+        return "Custom Range";
+      default:
+        return "All Time";
     }
   };
 
@@ -177,7 +179,8 @@ export default function FinancesAdminPage() {
       header: "Date",
       cell: (row) => (
         <span className="font-mono text-neutral-300 flex items-center gap-1">
-          <FiCalendar size={12} className="text-neutral-500" /> {formatDate(row.date)}
+          <FiCalendar size={12} className="text-neutral-500" />{" "}
+          {formatDate(row.date)}
         </span>
       ),
     },
@@ -192,7 +195,8 @@ export default function FinancesAdminPage() {
             <FiPieChart className="text-primary size-6" /> Income & Expenses
           </h1>
           <p className="text-xs text-neutral-400 mt-1">
-            Automated subscription revenue logging paired with manual expense & income tracking.
+            Automated subscription revenue logging paired with manual expense &
+            income tracking.
           </p>
         </div>
 
@@ -210,11 +214,36 @@ export default function FinancesAdminPage() {
             }
           >
             <div className="p-2 space-y-1 w-52">
-              <button onClick={() => setTimeFilter("all")} className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:bg-neutral-900">All Time</button>
-              <button onClick={() => setTimeFilter("week")} className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:bg-neutral-900">This Week</button>
-              <button onClick={() => setTimeFilter("month")} className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:bg-neutral-900">This Month</button>
-              <button onClick={() => setTimeFilter("year")} className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:bg-neutral-900">This Year</button>
-              <button onClick={() => setTimeFilter("custom")} className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:bg-neutral-900">Custom Range</button>
+              <button
+                onClick={() => setTimeFilter("all")}
+                className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:bg-neutral-900"
+              >
+                All Time
+              </button>
+              <button
+                onClick={() => setTimeFilter("week")}
+                className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:bg-neutral-900"
+              >
+                This Week
+              </button>
+              <button
+                onClick={() => setTimeFilter("month")}
+                className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:bg-neutral-900"
+              >
+                This Month
+              </button>
+              <button
+                onClick={() => setTimeFilter("year")}
+                className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:bg-neutral-900"
+              >
+                This Year
+              </button>
+              <button
+                onClick={() => setTimeFilter("custom")}
+                className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:bg-neutral-900"
+              >
+                Custom Range
+              </button>
             </div>
           </Dropdown>
 
@@ -270,27 +299,48 @@ export default function FinancesAdminPage() {
       {/* Metrics Overview Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <div className="p-6 rounded-3xl bg-neutral-950 border border-white/15 flex flex-col justify-between space-y-4">
-          <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Total Income</span>
-          <div className="text-3xl font-black text-white font-mono">₦{totalIncome.toLocaleString()}</div>
+          <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">
+            Total Income
+          </span>
+          <div className="text-3xl font-black text-white font-mono">
+            ₦{totalIncome.toLocaleString()}
+          </div>
         </div>
 
         <div className="p-6 rounded-3xl bg-neutral-950 border border-white/15 flex flex-col justify-between space-y-4">
-          <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Total Expenses</span>
-          <div className="text-3xl font-black text-red-400 font-mono">₦{totalExpenses.toLocaleString()}</div>
+          <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">
+            Total Expenses
+          </span>
+          <div className="text-3xl font-black text-red-400 font-mono">
+            ₦{totalExpenses.toLocaleString()}
+          </div>
         </div>
 
         <div className="p-6 rounded-3xl bg-neutral-950 border border-white/15 flex flex-col justify-between space-y-4">
-          <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Net Balance</span>
-          <div className={`text-3xl font-black font-mono ${netBalance >= 0 ? "text-white" : "text-red-400"}`}>
+          <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">
+            Net Balance
+          </span>
+          <div
+            className={`text-3xl font-black font-mono ${
+              netBalance >= 0 ? "text-white" : "text-red-400"
+            }`}
+          >
             ₦{netBalance.toLocaleString()}
           </div>
         </div>
 
         <div className="p-6 rounded-3xl bg-neutral-950 border border-white/15 flex flex-col justify-between space-y-4">
-          <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">Total Records</span>
-          <div className="text-3xl font-black text-white font-mono">{filteredRecords.length}</div>
+          <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">
+            Total Records
+          </span>
+          <div className="text-3xl font-black text-white font-mono">
+            {filteredRecords.length}
+          </div>
         </div>
       </div>
+
+      {/* Recurring Expenses Section (Above FinanceChart) */}
+      <RecurringExpensesSection onPaymentRecorded={fetchFinances} />
 
       {/* Reusable Chart Component */}
       <FinanceChart records={filteredRecords} />
@@ -307,8 +357,8 @@ export default function FinancesAdminPage() {
               {col.cell
                 ? col.cell(row, idx)
                 : col.accessorKey
-                ? String(row[col.accessorKey] ?? "")
-                : null}
+                  ? String(row[col.accessorKey] ?? "")
+                  : null}
             </div>
           ),
         }))}
