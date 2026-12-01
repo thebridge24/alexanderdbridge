@@ -2,12 +2,11 @@
 
 import type { SubmitEvent } from "react";
 import { useRef, useState, useEffect } from "react";
-import { BsSend, BsPeople, BsArrowLeftShort } from "react-icons/bs";
+import { BsSend, BsPeople, BsArrowLeftShort, BsThreeDotsVertical } from "react-icons/bs";
 
 import Avatar from "./Avatar";
 import Identity from "./Identity";
 import RoomInfo from "./RoomInfo";
-import ChatAction from "./ChatAction";
 import Preloader from "@/app/components/ui/Preloader";
 import type { ChatLayoutProps } from "../types/props";
 
@@ -15,7 +14,6 @@ export default function ChatLayout({
     room,
     onClose,
     children,
-    onRoomAction,
     participants,
     onSendMessage,
     isSending = false,
@@ -63,7 +61,7 @@ export default function ChatLayout({
                     type="button"
                     onClick={() => setIsInfoOpen(true)}
                     aria-label={`View ${roomName} information`}
-                    className="flex flex-1 min-w-0 items-center gap-2 text-left"
+                    className="flex flex-1 cursor-pointer min-w-0 items-center gap-2 text-left"
                 >
                     {isGroup && !room.avatar ? (
                         <div className="grid size-8.5 shrink-0 place-items-center rounded-full border border-neutral-800 bg-neutral-900">
@@ -89,10 +87,14 @@ export default function ChatLayout({
                     </div>
                 </button>
 
-                <ChatAction
-                    isGroup={isGroup}
-                    onAction={(action) => onRoomAction(action, room)}
-                />
+                <button
+                    type="button"
+                    onClick={() => setIsInfoOpen(true)}
+                    aria-label={`View ${roomName} information`}
+                    className="grid size-9 cursor-pointer place-items-center rounded-full text-neutral-300 hover:bg-neutral-900 hover:text-white transition-colors"
+                >
+                    <BsThreeDotsVertical size={19} />
+                </button>
             </header>
 
             {children}

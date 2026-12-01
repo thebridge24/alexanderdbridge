@@ -17,7 +17,6 @@ export default function ChatRoom({
     room,
     onClose,
     messages,
-    onRoomAction,
     participants,
     messageError,
     onSendMessage,
@@ -73,7 +72,6 @@ export default function ChatRoom({
                 onClose={onClose}
                 isSending={isSending}
                 participants={participants}
-                onRoomAction={onRoomAction}
                 onSendMessage={onSendMessage}
             >
                 <main className="relative z-10 flex-1 min-h-0 overflow-y-auto px-4 py-5 space-y-4 scrollbar-none">

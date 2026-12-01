@@ -1,10 +1,5 @@
 import type { ChatTileProps, GroupTileProps } from "../types/props";
-import type { Person, ChatPerson, ChatMessage, ChatSearchItem } from "../types/types";
-
-export const chatUser: Person = {
-  id: "user-current",
-  name: "You",
-};
+import type { ChatPerson, ChatMessage, ChatSearchItem } from "../types/types";
 
 export const chatPeople: ChatPerson[] = [
   {
@@ -24,7 +19,6 @@ export const chatPeople: ChatPerson[] = [
     isMutual: true,
   },
 ];
-
 
 export const chatTiles: ChatTileProps[] = [
   {

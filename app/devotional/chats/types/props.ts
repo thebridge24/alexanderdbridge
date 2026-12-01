@@ -8,16 +8,9 @@ import type {
     NewChatData,
     NewGroupData,
     ChatDataStatus,
-    ChatRoomAction,
     ChatSearchItem,
     GroupVisibility,
 } from "./types";
-
-// Chat Action Props
-export interface ChatActionProps {
-    isGroup: boolean; // Whether the chat is a group.
-    onAction: (action: ChatRoomAction) => void; // Handles the selected action.
-}
 
 // Message Bubble Props
 export interface MessageBubbleProps {
@@ -116,16 +109,6 @@ export interface BottomSheetProps {
     children: ReactNode; // Sheet content.
 }
 
-// Drawer Props
-export interface DrawerProps {
-    isOpen: boolean; // Controls drawer visibility.
-    className?: string; // Additional drawer styles.
-    ariaLabel?: string; // Accessible drawer description.
-    onClose: () => void; // Closes the drawer.
-    children: ReactNode; // Drawer content.
-    position?: "left" | "right"; // Drawer placement (default: right).
-}
-
 // Chat Layout Props
 export interface ChatLayoutProps {
     onClose: () => void; // Closes the conversation.
@@ -134,7 +117,16 @@ export interface ChatLayoutProps {
     children: ReactNode; // Main conversation content.
     participants?: string[]; // Group member avatar URLs.
     onSendMessage: (message: string) => void; // Sends a message.
-    onRoomAction: (action: ChatRoomAction, room: ChatSearchItem) => void; // Handles room actions.
+}
+
+// Drawer Props
+export interface DrawerProps {
+    isOpen: boolean; // Controls drawer visibility.
+    className?: string; // Additional drawer styles.
+    ariaLabel?: string; // Accessible drawer description.
+    onClose: () => void; // Closes the drawer.
+    children: ReactNode; // Drawer content.
+    position?: "left" | "right"; // Drawer placement (default: right).
 }
 
 // Identity Props
@@ -183,6 +175,19 @@ export interface ChatSearchProps {
     onSelect: (item: ChatSearchItem) => void; // Opens the selected result.
 }
 
+// Chat Room Props
+export interface ChatRoomProps {
+    room: ChatSearchItem; // Current conversation.
+    onClose: () => void; // Closes the chat room.
+    isSending?: boolean; // Whether a message is being sent.
+    messageError?: string; // Message loading error.
+    messages: ChatMessage[]; // Conversation messages.
+    participants?: string[]; // Group member avatar URLs.
+    onRetryMessages?: () => void; // Retries message loading.
+    messageStatus?: ChatDataStatus; // Message loading state.
+    onSendMessage: (message: string) => void; // Sends a message.
+}
+
 // Group Tile Props
 export interface GroupTileProps {
     id: string; // Group identifier.
@@ -220,20 +225,6 @@ export interface NewChatProps {
     onRetry: () => void; // Retries loading available people.
     onStart: (data: NewChatData) => void | Promise<void>; // Starts the conversation.
     onSearchPlatform?: (query: string) => void; // Searches the wider platform.
-}
-
-// Chat Room Props
-export interface ChatRoomProps {
-    room: ChatSearchItem; // Current conversation.
-    onClose: () => void; // Closes the chat room.
-    isSending?: boolean; // Whether a message is being sent.
-    messageError?: string; // Message loading error.
-    messages: ChatMessage[]; // Conversation messages.
-    participants?: string[]; // Group member avatar URLs.
-    onRetryMessages?: () => void; // Retries message loading.
-    messageStatus?: ChatDataStatus; // Message loading state.
-    onSendMessage: (message: string) => void; // Sends a message.
-    onRoomAction: (action: ChatRoomAction, room: ChatSearchItem) => void; // Handles room actions.
 }
 
 // Chat Tile Props

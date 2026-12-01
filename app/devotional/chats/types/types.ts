@@ -1,7 +1,6 @@
 export type GroupMember = Person;
 export type ChatType = "direct" | "group";
 export type GroupVisibility = "private" | "public";
-export type ChatRoomAction = "report" | "block" | "delete" | "leave";
 export type ChatDataStatus = "loading" | "refreshing" | "error" | "empty" | "ready";
 
 export interface ChatPerson extends Person {
