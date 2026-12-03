@@ -1,44 +1,74 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
- * Resolves the canonical base URL for server route handlers.
- * Inspects reverse proxy headers (x-forwarded-proto, x-forwarded-host) first,
- * then host header, then public env vars, and finally falls back to https://alexanderdbridge.com.
+ * Resolves the canonical base URL for server route handlers and utilities.
+ * Compatible with both Bun and Node (npm/pnpm/yarn) in local development,
+ * and handles reverse proxies (x-forwarded-*) in production.
  * Strictly prevents redirecting to localhost in production.
  */
 export function getServerBaseUrl(request?: Request | { headers: Headers }): string {
+  const isProduction = process.env.NODE_ENV === "production";
+
   if (request) {
     const headers = "headers" in request ? request.headers : undefined;
+
+    // 1. In Production, ALWAYS prioritize reverse proxy headers (Vercel, Cloudflare, AWS)
     if (headers) {
       const forwardedHost = headers.get("x-forwarded-host");
-      const host = forwardedHost || headers.get("host");
-      const proto =
-        headers.get("x-forwarded-proto") ||
-        (host && (host.includes("localhost") || host.includes("127.0.0.1")) ? "http" : "https");
+      const forwardedProto = headers.get("x-forwarded-proto") || "https";
 
+      if (forwardedHost) {
+        const isForwardedLocal =
+          forwardedHost.includes("localhost") || forwardedHost.includes("127.0.0.1");
+
+        // Reject localhost forwarded hosts in production
+        if (!isForwardedLocal || !isProduction) {
+          return `${forwardedProto}://${forwardedHost}`.replace(/\/$/, "");
+        }
+      }
+    }
+
+    // 2. Local Dev Support for BUN (reads native request.url)
+    if (!isProduction && "url" in request && typeof request.url === "string") {
+      try {
+        const parsed = new URL(request.url);
+        if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") {
+          return parsed.origin;
+        }
+      } catch {
+        // Fall through if URL parsing fails
+      }
+    }
+
+    // 3. Local Dev & Standard Support for NODE / NPM (reads standard host header)
+    if (headers) {
+      const host = headers.get("host");
       if (host) {
-        // Only allow localhost if we are explicitly not in production
         const isLocalHost = host.includes("localhost") || host.includes("127.0.0.1");
+        const proto = headers.get("x-forwarded-proto") || (isLocalHost ? "http" : "https");
+
         if (!isLocalHost) {
           return `${proto}://${host}`.replace(/\/$/, "");
         }
-        if (process.env.NODE_ENV !== "production") {
+        if (!isProduction) {
           return `${proto}://${host}`.replace(/\/$/, "");
         }
       }
     }
   }
 
+  // 4. Fallback to public environment variables
   const configured =
     process.env.NEXT_PUBLIC_URL ||
     process.env.NEXT_PUBLIC_SITE_URL ||
     process.env.NEXT_PUBLIC_APP_URL;
 
   let baseUrl = configured ? configured.replace(/\/$/, "") : "";
-  if ((baseUrl.includes("localhost") || baseUrl.includes("127.0.0.1")) && process.env.NODE_ENV === "production") {
+  if ((baseUrl.includes("localhost") || baseUrl.includes("127.0.0.1")) && isProduction) {
     baseUrl = "";
   }
 
+  // 5. Hardcoded canonical production fallback
   return baseUrl || "https://alexanderdbridge.com";
 }
 

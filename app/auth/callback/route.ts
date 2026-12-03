@@ -8,7 +8,9 @@ export async function GET(request: Request) {
   // Only allow same-site relative paths so this can't be used as an open redirect
   const next =
     getSafeRedirectPath(
-      searchParams.get("next") ?? searchParams.get("redirectto") ?? searchParams.get("redirectTo"),
+      searchParams.get("next") ??
+      searchParams.get("redirectto") ??
+      searchParams.get("redirectTo")
     ) ?? "/";
 
   const targetUrl = new URL(next, origin);
