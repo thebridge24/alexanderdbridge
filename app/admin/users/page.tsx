@@ -2,10 +2,9 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  FaUsers,
   FaUserCheck,
   FaCalendarAlt,
   FaSearch,
@@ -14,6 +13,8 @@ import {
   FaTimes,
   FaTrophy,
 } from "react-icons/fa";
+import { FaFire } from "react-icons/fa6";
+import { Users } from "lucide-react";
 
 import { DataTable, Column } from "../components/DataTable";
 import { VerifiedBadge } from "@/app/components/VerifiedBadge";
@@ -22,13 +23,9 @@ import SurveyBroadcasterModal from "@/app/components/SurveyBroadcasterModal";
 import Preloader from "@/app/components/ui/Preloader";
 import { ActivityPeakChart } from "./ActivityPeakChart";
 import { MILESTONE_MEDALS } from "@/lib/types/streak";
-import { FaFire } from "react-icons/fa6";
 import { AppleTypewriterText } from "@/app/components/ui/AppleTypewriterText";
-import React from "react";
-import { FiDollarSign } from "react-icons/fi";
-import { Users } from "lucide-react";
 
-type TimeframeFilter = "today" | "week" | "month" | "year";
+type TimeframeFilter = "all" | "today" | "week" | "month" | "year" | "custom";
 
 interface UserRecord {
   id: string;
@@ -37,9 +34,28 @@ interface UserRecord {
   avatar_url?: string;
   currentStreak: number;
   highestStreak: number;
+  createdAt?: string;
   joinedAt?: string;
   lastActiveDate?: string;
+  lastSignedIn?: string;
   metadata?: Record<string, any>;
+}
+
+function getUserJoinedDate(user: UserRecord): Date | null {
+  const raw = user.createdAt || user.joinedAt;
+  if (!raw) return null;
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+function parseLocalDateInput(dateStr: string, endOfDay = false): Date | null {
+  if (!dateStr) return null;
+  const parts = dateStr.split("-").map(Number);
+  if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+  const [year, month, day] = parts;
+  return endOfDay
+    ? new Date(year, month - 1, day, 23, 59, 59, 999)
+    : new Date(year, month - 1, day, 0, 0, 0, 0);
 }
 
 function renderStreakMedalIcon(streak: number) {
@@ -65,6 +81,8 @@ export default function UserAnalyticsPage() {
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [timeframe, setTimeframe] = useState<TimeframeFilter>("month");
+  const [customStartDate, setCustomStartDate] = useState("");
+  const [customEndDate, setCustomEndDate] = useState("");
   const [isTimeframeOpen, setIsTimeframeOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -92,17 +110,28 @@ export default function UserAnalyticsPage() {
 
   const timeframeFilteredUsers = useMemo(() => {
     const now = new Date();
+    const startCustom = parseLocalDateInput(customStartDate, false);
+    const endCustom = parseLocalDateInput(customEndDate, true);
+
     return users.filter((u) => {
-      if (!u.joinedAt) return true;
-      const joinedDate = new Date(u.joinedAt);
+      if (timeframe === "all") return true;
+
+      const joinedDate = getUserJoinedDate(u);
+      if (!joinedDate) return false;
 
       if (timeframe === "today") {
         return joinedDate.toDateString() === now.toDateString();
       }
       if (timeframe === "week") {
-        const weekAgo = new Date();
-        weekAgo.setDate(now.getDate() - 7);
-        return joinedDate >= weekAgo;
+        const startOfWeek = new Date(now);
+        startOfWeek.setDate(now.getDate() - now.getDay());
+        startOfWeek.setHours(0, 0, 0, 0);
+
+        const endOfWeek = new Date(startOfWeek);
+        endOfWeek.setDate(startOfWeek.getDate() + 6);
+        endOfWeek.setHours(23, 59, 59, 999);
+
+        return joinedDate >= startOfWeek && joinedDate <= endOfWeek;
       }
       if (timeframe === "month") {
         return (
@@ -113,30 +142,66 @@ export default function UserAnalyticsPage() {
       if (timeframe === "year") {
         return joinedDate.getFullYear() === now.getFullYear();
       }
+      if (timeframe === "custom") {
+        if (startCustom && joinedDate < startCustom) return false;
+        if (endCustom && joinedDate > endCustom) return false;
+        return true;
+      }
       return true;
     });
-  }, [users, timeframe]);
+  }, [users, timeframe, customStartDate, customEndDate]);
+
+  // Monthly breakdown for the currently filtered users
+  const monthlyBreakdown = useMemo(() => {
+    const map = new Map<
+      string,
+      { key: string; label: string; count: number; sortValue: number }
+    >();
+
+    timeframeFilteredUsers.forEach((u) => {
+      const d = getUserJoinedDate(u);
+      if (!d) return;
+      const year = d.getFullYear();
+      const month = d.getMonth();
+      const key = `${year}-${String(month + 1).padStart(2, "0")}`;
+      const label = d.toLocaleDateString("en-US", {
+        month: "short",
+        year: "numeric",
+      });
+      const existing = map.get(key);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(key, {
+          key,
+          label,
+          count: 1,
+          sortValue: year * 100 + month,
+        });
+      }
+    });
+
+    return Array.from(map.values()).sort((a, b) => b.sortValue - a.sortValue);
+  }, [timeframeFilteredUsers]);
 
   const totalUsersCount = timeframeFilteredUsers.length;
+
   const activeUsersCount = useMemo(() => {
     const twoDaysAgo = new Date();
     twoDaysAgo.setDate(twoDaysAgo.getDate() - 2);
     return timeframeFilteredUsers.filter((u) => {
-      if (!u.lastActiveDate) return false;
-      return new Date(u.lastActiveDate) >= twoDaysAgo;
+      const activityRaw = u.lastActiveDate || u.lastSignedIn;
+      if (!activityRaw) return false;
+      const activityDate = new Date(activityRaw);
+      return !Number.isNaN(activityDate.getTime()) && activityDate >= twoDaysAgo;
     }).length;
   }, [timeframeFilteredUsers]);
 
-  const newThisMonthCount = useMemo(() => {
-    const now = new Date();
-    return users.filter((u) => {
-      if (!u.joinedAt) return false;
-      const d = new Date(u.joinedAt);
-      return (
-        d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear()
-      );
-    }).length;
-  }, [users]);
+  // Filtered-period new signups count (reflects selected timeframe / custom range)
+  const periodSignupsCount = useMemo(() => {
+    return timeframeFilteredUsers.filter((u) => getUserJoinedDate(u) !== null)
+      .length;
+  }, [timeframeFilteredUsers]);
 
   const tableData = useMemo(() => {
     return timeframeFilteredUsers.filter(
@@ -214,11 +279,14 @@ export default function UserAnalyticsPage() {
     },
     {
       header: "Joined Date",
-      cell: (row) => (
-        <span className="font-mono text-neutral-400 text-[11px]">
-          {row.joinedAt ? new Date(row.joinedAt).toLocaleDateString() : "N/A"}
-        </span>
-      ),
+      cell: (row) => {
+        const joined = getUserJoinedDate(row);
+        return (
+          <span className="font-mono text-neutral-400 text-[11px]">
+            {joined ? joined.toLocaleDateString() : "N/A"}
+          </span>
+        );
+      },
     },
     {
       header: "Actions",
@@ -243,10 +311,12 @@ export default function UserAnalyticsPage() {
   ];
 
   const timeframeLabels: Record<TimeframeFilter, string> = {
+    all: "All Time",
     today: "Today",
     week: "This Week",
     month: "This Month",
     year: "This Year",
+    custom: "Custom Range",
   };
 
   return (
@@ -289,7 +359,7 @@ export default function UserAnalyticsPage() {
             maxLength={25}
           />
           <p className="text-xs sm:text-sm text-neutral-400 font-medium">
-            Here is what is happening across your devotional app today.
+            Track user signups, monthly growth, and member activity.
           </p>
         </div>
 
@@ -306,29 +376,65 @@ export default function UserAnalyticsPage() {
           </button>
 
           {isTimeframeOpen && (
-            <div className="absolute right-0 mt-2 w-44 rounded-2xl bg-neutral-900 border border-neutral-800 shadow-2xl z-40 overflow-hidden divide-y divide-neutral-800">
-              {(["today", "week", "month", "year"] as TimeframeFilter[]).map(
-                (t) => (
-                  <button
-                    key={t}
-                    onClick={() => {
-                      setTimeframe(t);
-                      setIsTimeframeOpen(false);
-                    }}
-                    className={`w-full text-left px-4 py-3 text-xs font-semibold transition-colors cursor-pointer ${
-                      timeframe === t
-                        ? "bg-red-950/40 text-white font-bold"
-                        : "text-neutral-400 hover:bg-neutral-800 hover:text-white"
-                    }`}
-                  >
-                    {timeframeLabels[t]}
-                  </button>
-                ),
-              )}
+            <div className="absolute right-0 mt-2 w-48 rounded-2xl bg-neutral-900 border border-neutral-800 shadow-2xl z-40 overflow-hidden divide-y divide-neutral-800">
+              {(
+                [
+                  "all",
+                  "today",
+                  "week",
+                  "month",
+                  "year",
+                  "custom",
+                ] as TimeframeFilter[]
+              ).map((t) => (
+                <button
+                  key={t}
+                  onClick={() => {
+                    setTimeframe(t);
+                    setIsTimeframeOpen(false);
+                  }}
+                  className={`w-full text-left px-4 py-3 text-xs font-semibold transition-colors cursor-pointer ${
+                    timeframe === t
+                      ? "bg-red-950/40 text-white font-bold"
+                      : "text-neutral-400 hover:bg-neutral-800 hover:text-white"
+                  }`}
+                >
+                  {timeframeLabels[t]}
+                </button>
+              ))}
             </div>
           )}
         </div>
       </div>
+
+      {/* Custom Date Range Drawer */}
+      {timeframe === "custom" && (
+        <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 flex flex-wrap items-center gap-4">
+          <span className="text-xs font-bold uppercase text-neutral-400 font-mono">
+            Custom Range:
+          </span>
+          <div className="flex items-center gap-2">
+            <label className="text-[10px] text-neutral-500 font-mono">
+              From:
+            </label>
+            <input
+              type="date"
+              value={customStartDate}
+              onChange={(e) => setCustomStartDate(e.target.value)}
+              className="bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-primary font-mono"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <label className="text-[10px] text-neutral-500 font-mono">To:</label>
+            <input
+              type="date"
+              value={customEndDate}
+              onChange={(e) => setCustomEndDate(e.target.value)}
+              className="bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-primary font-mono"
+            />
+          </div>
+        </div>
+      )}
 
       {/* KPI Stats Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -346,8 +452,7 @@ export default function UserAnalyticsPage() {
               {totalUsersCount}
             </div>
             <p className="text-[11px] text-neutral-500 mt-1">
-              Total registered in{" "}
-              {timeframeLabels[timeframe].toLowerCase()}{" "}
+              Registered in {timeframeLabels[timeframe].toLowerCase()}
             </p>
           </div>
         </div>
@@ -366,7 +471,7 @@ export default function UserAnalyticsPage() {
               {activeUsersCount}
             </div>
             <p className="text-[11px] text-neutral-500 mt-1">
-              Active within the last 48 hours
+              Active in last 48h ({timeframeLabels[timeframe].toLowerCase()})
             </p>
           </div>
         </div>
@@ -374,7 +479,7 @@ export default function UserAnalyticsPage() {
         <div className="p-6 rounded-3xl bg-neutral-950 border border-white/15 flex flex-col justify-between space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">
-              New This Month
+              Users Received
             </span>
             <div className="p-2.5 rounded-2xl bg-emerald-950/30 text-emerald-400 border border-emerald-800/40">
               <FaTrophy size={18} />
@@ -382,14 +487,48 @@ export default function UserAnalyticsPage() {
           </div>
           <div>
             <div className="text-3xl font-black text-white font-mono">
-              {newThisMonthCount}
+              {periodSignupsCount}
             </div>
             <p className="text-[11px] text-neutral-500 mt-1">
-              Joined during current calendar month{" "}
+              Joined during {timeframeLabels[timeframe].toLowerCase()}
             </p>
           </div>
         </div>
-      
+      </div>
+
+      {/* Monthly Signups Breakdown for Active Filter */}
+      <div className="p-5 rounded-3xl bg-neutral-950 border border-neutral-900 space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-300 font-mono">
+            Users Received Per Month ({timeframeLabels[timeframe]})
+          </h2>
+          <span className="text-[11px] font-mono text-neutral-500">
+            {monthlyBreakdown.length}{" "}
+            {monthlyBreakdown.length === 1 ? "month" : "months"}
+          </span>
+        </div>
+
+        {monthlyBreakdown.length === 0 ? (
+          <p className="text-xs font-mono text-neutral-500 py-2">
+            No monthly signup data for this selection.
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+            {monthlyBreakdown.map((item) => (
+              <div
+                key={item.key}
+                className="p-3.5 rounded-2xl bg-neutral-900/70 border border-neutral-800 flex flex-col justify-between"
+              >
+                <span className="text-[11px] font-mono text-neutral-400">
+                  {item.label}
+                </span>
+                <span className="text-xl font-black text-white font-mono mt-1">
+                  {item.count}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Real Visitors Peak Activity Flow Chart */}
@@ -498,9 +637,8 @@ export default function UserAnalyticsPage() {
                 <div className="flex justify-between p-3 rounded-xl bg-neutral-900/60 border border-neutral-800 text-xs">
                   <span className="text-neutral-400">Account Created</span>
                   <span className="font-bold text-neutral-300 font-mono">
-                    {selectedUser.joinedAt
-                      ? new Date(selectedUser.joinedAt).toLocaleDateString()
-                      : "N/A"}
+                    {getUserJoinedDate(selectedUser)?.toLocaleDateString() ||
+                      "N/A"}
                   </span>
                 </div>
               </div>
