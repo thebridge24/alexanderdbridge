@@ -27,8 +27,10 @@ export default function GroupTile(group: GroupTileProps) {
                 </div>
 
                 <p className="text-[11px] leading-snug truncate w-full min-w-0 max-w-full text-neutral-500 my-3 overflow-hidden text-ellipsis whitespace-nowrap">
-                    <span className="font-bold">{group.sender.split(" ")[0]}:{" "}</span>
-                    {group.lastMessage}
+                    {group.sender && (
+                        <span className="font-bold">{group.sender.split(" ")[0]}: </span>
+                    )}
+                    {group.lastMessage || "No messages yet"}
                 </p>
 
                 <div className="flex -space-x-2 overflow-hidden">

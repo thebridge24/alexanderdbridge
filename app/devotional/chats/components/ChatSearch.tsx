@@ -24,6 +24,7 @@ export default function ChatSearch({
     onSelect,
     isLoading = false,
     isRefreshing = false,
+    placeholder = "Search chats or groups...",
 }: ChatSearchProps) {
     const [query, setQuery] = useState("");
 
@@ -49,7 +50,7 @@ export default function ChatSearch({
         <Drawer
             isOpen={isOpen}
             onClose={onClose}
-            ariaLabel="Search chats and people"
+            ariaLabel="Search conversations"
         >
             <header className="shrink-0 px-4 pt-5 pb-4 border-b border-neutral-900 bg-black">
                 <div className="flex items-center gap-3">
@@ -70,7 +71,7 @@ export default function ChatSearch({
                             name="search"
                             type="search"
                             value={query}
-                            placeholder="Search chats or groups..."
+                            placeholder={placeholder}
                             onChange={(event) => setQuery(event.target.value)}
                             className="w-full bg-neutral-950 border border-neutral-800 rounded-full py-3 pl-10 pr-4 text-xs text-white [&::-webkit-search-cancel-button]:cursor-pointer [&::-webkit-search-cancel-button]:brightness-0 [&::-webkit-search-cancel-button]:invert placeholder-neutral-500 focus:outline-none focus:border-[#800020] transition-colors"
                         />
@@ -105,7 +106,7 @@ export default function ChatSearch({
                     <p className="text-[10px] text-neutral-600">
                         {query
                             ? "Try another name or search term."
-                            : "There are no available conversations or people right now."}
+                            : "There are no available conversations right now."}
                     </p>
                 </div>
             ) : (
@@ -156,7 +157,7 @@ export default function ChatSearch({
                                         />
 
                                         <p className="text-[10px] text-neutral-500 truncate">
-                                            {item.groupName && (
+                                            {item.groupName && item.sender && (
                                                 <span className="font-bold">{item.sender.split(" ")[0]}: </span>
                                             )}
                                             {item.message}

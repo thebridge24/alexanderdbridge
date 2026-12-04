@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { chatMessages } from "../data/data";
 import { useChatPage, useChatPeople } from "../hooks";
-import { groupTiles, chatMessages, chatSearchItems } from "../data/data";
 
 import {
     Header,
@@ -14,34 +14,11 @@ import {
     ChatSearch,
 } from "../components";
 
-const roomIds = groupTiles.map((group) => group.roomId);
-
 export default function Groups() {
     const [isNewOpen, setIsNewOpen] = useState(false);
 
+    const page = useChatPage();
     const availablePeople = useChatPeople(isNewOpen);
-
-    const page = useChatPage({
-        roomIds,
-        searchItems: chatSearchItems,
-        errorMessage: "Missing mock group room data for",
-    });
-
-    const visibleGroups = groupTiles.filter(
-        (group) => !page.hiddenRoomIds.has(group.roomId)
-    );
-
-    const groupChats = visibleGroups.map((group) => ({
-        id: group.id,
-        roomId: group.roomId,
-        sender: group.sender,
-        unread: group.unread,
-        avatar: group.avatar,
-        groupName: group.name,
-        message: group.lastMessage,
-        isRead: group.unread === 0,
-        timestamp: new Date("2026-11-21T11:50:00"),
-    }));
 
     return (
         <div>
@@ -70,7 +47,7 @@ export default function Groups() {
             ) : (
                 <ChatList
                     className="mt-4"
-                    items={groupChats}
+                    items={page.groupChats}
                     isLoading={page.isLoading}
                     emptyTitle="No groups yet"
                     onSelect={page.selectRoomById}
@@ -103,22 +80,21 @@ export default function Groups() {
                 isOpen={page.isSearchOpen}
                 isLoading={page.isLoading}
                 onSelect={page.selectChat}
-                items={page.visibleSearchItems}
+                placeholder="Search groups..."
                 onClose={() => page.setIsSearchOpen(false)}
                 isRefreshing={page.dataStatus === "refreshing"}
+                items={page.searchItems.filter((item) => item.type === "group")}
             />
 
             {page.selectedRoom && (
                 <ChatRoom
                     room={page.selectedRoom}
                     onClose={() => page.setSelectedRoom(null)}
+                    participants={page.selectedRoom.participants}
                     onSendMessage={(message) => console.log("Sending:", message)}
                     messages={chatMessages.filter(
                         (message) => message.roomId === page.selectedRoom!.id
                     )}
-                    participants={groupTiles.find(
-                        (group) => group.roomId === page.selectedRoom?.id
-                    )?.participants}
                 />
             )}
         </div>

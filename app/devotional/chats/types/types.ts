@@ -45,5 +45,6 @@ export interface ChatSearchItem {
     avatar?: string;
     message: string;
     groupName?: string;
+    participants?: string[];
     verificationTier?: string | null;
 }

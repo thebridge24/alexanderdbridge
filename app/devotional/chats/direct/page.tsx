@@ -1,14 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { chatMessages } from "../data/data";
 import { useChatPage, useChatPeople } from "../hooks";
-
-import {
-    chatTiles,
-    groupTiles,
-    chatMessages,
-    chatSearchItems
-} from "../data/data";
 
 import {
     Header,
@@ -21,29 +15,11 @@ import {
     ChatSearch,
 } from "../components";
 
-const roomIds = [
-    ...chatTiles.map((chat) => chat.roomId),
-    ...groupTiles.map((group) => group.roomId),
-];
-
 export default function Direct() {
     const [isNewOpen, setIsNewOpen] = useState(false);
 
+    const page = useChatPage();
     const availablePeople = useChatPeople(isNewOpen);
-
-    const page = useChatPage({
-        roomIds,
-        searchItems: chatSearchItems,
-        errorMessage: "Missing mock chat room data for",
-    });
-
-    const visibleChats = chatTiles.filter(
-        (chat) => !page.hiddenRoomIds.has(chat.roomId)
-    );
-
-    const visibleGroups = groupTiles.filter(
-        (group) => !page.hiddenRoomIds.has(group.roomId)
-    );
 
     return (
         <div>
@@ -71,13 +47,13 @@ export default function Direct() {
             ) : (
                 <>
                     <GroupRow
-                        groups={visibleGroups}
+                        groups={page.groupTiles}
                         isLoading={page.isLoading}
                         onSelect={page.selectRoomById}
                     />
 
                     <ChatList
-                        items={visibleChats}
+                        items={page.directChats}
                         emptyTitle="No chats yet"
                         isLoading={page.isLoading}
                         onSelect={page.selectRoomById}
@@ -107,10 +83,11 @@ export default function Direct() {
             <ChatSearch
                 onRetry={page.retry}
                 error={page.dataError}
+                items={page.searchItems}
                 isOpen={page.isSearchOpen}
-                isLoading={page.isLoading}
                 onSelect={page.selectChat}
-                items={page.visibleSearchItems}
+                isLoading={page.isLoading}
+                placeholder="Search chats or groups..."
                 onClose={() => page.setIsSearchOpen(false)}
                 isRefreshing={page.dataStatus === "refreshing"}
             />
@@ -119,13 +96,11 @@ export default function Direct() {
                 <ChatRoom
                     room={page.selectedRoom}
                     onClose={() => page.setSelectedRoom(null)}
+                    participants={page.selectedRoom.participants}
                     onSendMessage={(message) => console.log("Sending:", message)}
                     messages={chatMessages.filter(
                         (message) => message.roomId === page.selectedRoom!.id
                     )}
-                    participants={groupTiles.find(
-                        (group) => group.roomId === page.selectedRoom?.id
-                    )?.participants}
                 />
             )}
         </div>

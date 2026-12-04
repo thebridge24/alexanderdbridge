@@ -15,12 +15,12 @@ import MessageBubble from "./MessageBubble";
 
 export default function ChatRoom({
     room,
+    error,
+    status,
     onClose,
     messages,
     participants,
-    messageError,
     onSendMessage,
-    messageStatus,
     onRetryMessages,
     isSending = false,
 }: ChatRoomProps) {
@@ -28,10 +28,10 @@ export default function ChatRoom({
     const [chatTheme, setChatTheme] = useState("/chat.png");
 
     const isGroup = room.type === "group";
-
     const roomName = room.groupName ?? room.sender;
 
-    const resolvedMessageStatus: ChatDataStatus = messageStatus ?? (messages.length > 0 ? "ready" : "empty");
+    const resolvedStatus: ChatDataStatus =
+        status ?? (messages.length > 0 ? "ready" : "empty");
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({
@@ -76,21 +76,21 @@ export default function ChatRoom({
             >
                 <main className="relative z-10 flex-1 min-h-0 overflow-y-auto px-4 py-5 space-y-4 scrollbar-none">
                     {messages.length === 0 &&
-                        resolvedMessageStatus === "loading" ? (
+                        resolvedStatus === "loading" ? (
                         <StateView
                             status="loading"
                             title="Loading messages..."
                         />
                     ) : messages.length === 0 &&
-                        resolvedMessageStatus === "error" ? (
+                        resolvedStatus === "error" ? (
                         <StateView
                             status="error"
+                            description={error}
                             onRetry={onRetryMessages}
-                            description={messageError}
                         />
                     ) : messages.length === 0 ? (
                         <div className="relative z-10 flex h-full flex-col items-center justify-center text-center">
-                            {resolvedMessageStatus === "refreshing" && (
+                            {resolvedStatus === "refreshing" && (
                                 <StateView
                                     compact
                                     status="refreshing"
@@ -115,13 +115,13 @@ export default function ChatRoom({
                         </div>
                     ) : (
                         <>
-                            {(resolvedMessageStatus === "refreshing" ||
-                                resolvedMessageStatus === "error") && (
+                            {(resolvedStatus === "refreshing" ||
+                                resolvedStatus === "error") && (
                                     <StateView
                                         compact
+                                        description={error}
+                                        status={resolvedStatus}
                                         onRetry={onRetryMessages}
-                                        description={messageError}
-                                        status={resolvedMessageStatus}
                                     />
                                 )}
 

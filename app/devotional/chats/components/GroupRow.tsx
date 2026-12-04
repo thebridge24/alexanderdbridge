@@ -8,17 +8,14 @@ import GroupTile from "./GroupTile";
 import StateView from "./StateView";
 import { GroupTileSkeleton } from "./Skeleton";
 
-import { groupTiles } from "../data/data";
-import type { GroupRowProps } from "../types/props";
+import type { GroupRowProps, GroupTileProps } from "../types/props";
 import { tileListVariants } from "../types/animations";
-
-type GroupItem = (typeof groupTiles)[number];
 
 export default function GroupRow({
     groups,
     onSelect,
     isLoading,
-}: GroupRowProps<GroupItem>) {
+}: GroupRowProps<GroupTileProps>) {
     return (
         <section className="my-4 space-y-3 px-3">
             <div className="flex items-center justify-between">

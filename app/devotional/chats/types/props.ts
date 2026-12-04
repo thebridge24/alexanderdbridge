@@ -169,6 +169,7 @@ export interface ChatListProps<TItem extends { id: string; roomId: string }> {
 export interface ChatSearchProps {
     isOpen: boolean; // Controls search drawer visibility.
     error?: string; // Search error message.
+    placeholder?: string; // Search hint appropriate to the current page.
     items: ChatSearchItem[]; // Search results.
     onClose: () => void; // Closes the search drawer.
     isLoading?: boolean; // Whether results are loading.
@@ -179,14 +180,14 @@ export interface ChatSearchProps {
 
 // Chat Room Props
 export interface ChatRoomProps {
+    error?: string; // Message loading error.
     room: ChatSearchItem; // Current conversation.
     onClose: () => void; // Closes the chat room.
-    isSending?: boolean; // Whether a message is being sent.
-    messageError?: string; // Message loading error.
+    status?: ChatDataStatus; // Message loading state.
     messages: ChatMessage[]; // Conversation messages.
     participants?: string[]; // Group member avatar URLs.
+    isSending?: boolean; // Whether a message is being sent.
     onRetryMessages?: () => void; // Retries message loading.
-    messageStatus?: ChatDataStatus; // Message loading state.
     onSendMessage: (message: string) => void; // Sends a message.
 }
 

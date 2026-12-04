@@ -35,7 +35,7 @@ export default function ChatTile(chat: ChatTileProps) {
 
                     <div className="flex items-center justify-between gap-2 min-w-0">
                         <p className="flex-1 text-neutral-500 min-w-0 overflow-hidden truncate text-[11px] font-mono">
-                            {chat.groupName && (
+                            {chat.groupName && chat.sender && (
                                 <span className="font-bold">{chat.sender.split(" ")[0]}: </span>
                             )}
                             {chat.message}
