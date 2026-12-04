@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect } from "react";
 
-import type { ChatSearchItem, ChatRoomAction, ChatDataStatus } from "../types/types";
+import type { ChatSearchItem, ChatDataStatus } from "../types/types";
 
 interface UseChatPageOptions {
     roomIds: string[];
@@ -80,17 +80,6 @@ export default function useChatPage({
         selectChat(room);
     };
 
-    // Handle conversation actions.
-    const handleRoomAction = (
-        action: ChatRoomAction,
-        room: ChatSearchItem
-    ) => {
-        if (action === "report") return;
-
-        setHiddenRoomIds((current) => new Set(current).add(room.id));
-        setSelectedRoom(null);
-    };
-
     return {
         dataError,
         setDataError,
@@ -106,7 +95,6 @@ export default function useChatPage({
         visibleSearchItems,
         selectChat,
         selectRoomById,
-        handleRoomAction,
         refresh,
         retry,
     };

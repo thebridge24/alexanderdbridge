@@ -125,7 +125,6 @@ export default function Direct() {
             {page.selectedRoom && (
                 <ChatRoom
                     room={page.selectedRoom}
-                    onRoomAction={page.handleRoomAction}
                     onClose={() => page.setSelectedRoom(null)}
                     onSendMessage={(message) => console.log("Sending:", message)}
                     messages={chatMessages.filter(
