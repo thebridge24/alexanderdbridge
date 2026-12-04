@@ -90,50 +90,48 @@ export default function MemberPicker({
                 </div>
             </header>
 
-            <main className="min-h-0 flex-1 divide-y divide-neutral-900/80 overflow-y-auto px-3">
-                {error ? (
-                    <StateView
-                        status="error"
-                        onRetry={onRetry}
-                        description={error}
-                        title="Couldn't load people"
-                    />
-                ) : isLoading ? (
-                    <StateView
-                        status="loading"
-                        title="Loading people..."
-                    />
-                ) : people === undefined ? (
-                    <StateView
-                        status="error"
-                        onRetry={onRetry}
-                        title="People are unavailable"
-                        description="The people list has not been loaded."
-                    />
-                ) : filteredPeople.length > 0 ? (
-                    <motion.div
-                        initial="hidden"
-                        animate="visible"
-                        variants={tileListVariants}
-                        className="divide-y divide-neutral-900/80"
-                    >
-                        {filteredPeople.map((person) => (
-                            <PersonOption
-                                key={person.id}
-                                person={person}
-                                onClick={() => onToggle(person.id)}
-                                selected={selectedIds.includes(person.id)}
-                            />
-                        ))}
-                    </motion.div>
-                ) : (
-                    <StateView
-                        status="empty"
-                        title="No people found"
-                        description="Try searching with another name."
-                    />
-                )}
-            </main>
+            {error ? (
+                <StateView
+                    status="error"
+                    onRetry={onRetry}
+                    description={error}
+                    title="Couldn't load people"
+                />
+            ) : isLoading ? (
+                <StateView
+                    status="loading"
+                    title="Loading people..."
+                />
+            ) : people === undefined ? (
+                <StateView
+                    status="error"
+                    onRetry={onRetry}
+                    title="People are unavailable"
+                    description="The people list has not been loaded."
+                />
+            ) : filteredPeople.length > 0 ? (
+                <motion.main
+                    initial="hidden"
+                    animate="visible"
+                    variants={tileListVariants}
+                    className="min-h-0 no-scrollbar flex-1 divide-y divide-neutral-900/80 overflow-y-auto"
+                >
+                    {filteredPeople.map((person) => (
+                        <PersonOption
+                            key={person.id}
+                            person={person}
+                            onClick={() => onToggle(person.id)}
+                            selected={selectedIds.includes(person.id)}
+                        />
+                    ))}
+                </motion.main>
+            ) : (
+                <StateView
+                    status="empty"
+                    title="No people found"
+                    description="Try searching with another name."
+                />
+            )}
 
             <footer className="shrink-0 px-5 py-4">
                 <button

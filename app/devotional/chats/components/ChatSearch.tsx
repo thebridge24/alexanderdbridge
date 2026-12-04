@@ -5,8 +5,8 @@ import { useMemo, useState } from "react";
 import { LuX, LuUsers, LuSearch, LuUserRound } from "react-icons/lu";
 
 import Avatar from "./Avatar";
-import Identity from "./Identity";
 import Drawer from "./Drawer";
+import Identity from "./Identity";
 import StateView from "./StateView";
 
 import type { ChatSearchItem } from "../types/types";
@@ -84,101 +84,99 @@ export default function ChatSearch({
                 </p>
             </header>
 
-            <main className="flex-1 overflow-y-auto px-3 divide-y divide-neutral-900/80">
-                {isLoading ? (
-                    <StateView status="loading" title="Finding conversations..." />
-                ) : error ? (
-                    <StateView
-                        status="error"
-                        onRetry={onRetry}
-                        description={error}
-                    />
-                ) : filteredItems.length === 0 ? (
-                    <div className="py-20 text-center space-y-3">
-                        <div className="size-12 rounded-full bg-neutral-900 flex items-center justify-center mx-auto">
-                            <LuSearch className="text-neutral-600" />
-                        </div>
-
-                        <p className="text-xs font-bold text-neutral-300">
-                            {query ? "No results found" : "Nothing to display"}
-                        </p>
-
-                        <p className="text-[10px] text-neutral-600">
-                            {query
-                                ? "Try another name or search term."
-                                : "There are no available conversations or people right now."}
-                        </p>
+            {isLoading ? (
+                <StateView status="loading" title="Finding conversations..." />
+            ) : error ? (
+                <StateView
+                    status="error"
+                    onRetry={onRetry}
+                    description={error}
+                />
+            ) : filteredItems.length === 0 ? (
+                <div className="py-20 text-center space-y-3">
+                    <div className="size-12 rounded-full bg-neutral-900 flex items-center justify-center mx-auto">
+                        <LuSearch className="text-neutral-600" />
                     </div>
-                ) : (
-                    <>
-                        {isRefreshing && (
-                            <StateView
-                                compact
-                                status="refreshing"
-                                title="Updating conversations..."
-                            />
-                        )}
-                        <motion.div
-                            initial="hidden"
-                            animate="visible"
-                            variants={tileListVariants}
-                            className="divide-y divide-neutral-900/80"
-                        >
-                            {filteredItems.map((item) => {
-                                const Icon = icons[item.type];
 
-                                return (
-                                    <motion.button
-                                        type="button"
-                                        variants={tileItemVariants}
-                                        key={`${item.type}-${item.id}`}
-                                        onClick={() => handleSelect(item)}
-                                        className="w-full cursor-pointer flex items-center gap-2 py-3 px-2 text-left hover:bg-neutral-900/50 transition-colors"
-                                    >
-                                        {item.type === "group" && !item.avatar ? (
-                                            <div className="size-11 shrink-0 rounded-full bg-neutral-900 grid place-items-center">
-                                                <LuUsers />
-                                            </div>
-                                        ) : (
-                                            <Avatar
-                                                size={44}
-                                                src={item.avatar}
-                                                alt={item.groupName ?? item.sender}
-                                                name={item.groupName ?? item.sender}
-                                            />
-                                        )}
+                    <p className="text-xs font-bold text-neutral-300">
+                        {query ? "No results found" : "Nothing to display"}
+                    </p>
 
-                                        <div className="flex-1 min-w-0 space-y-1">
-                                            <Identity
-                                                textClass="text-xs"
-                                                badgeName={item.sender}
-                                                name={item.groupName ?? item.sender}
-                                                verificationTier={item.verificationTier}
-                                            />
+                    <p className="text-[10px] text-neutral-600">
+                        {query
+                            ? "Try another name or search term."
+                            : "There are no available conversations or people right now."}
+                    </p>
+                </div>
+            ) : (
+                <>
+                    {isRefreshing && (
+                        <StateView
+                            compact
+                            status="refreshing"
+                            title="Updating conversations..."
+                        />
+                    )}
+                    <motion.main
+                        initial="hidden"
+                        animate="visible"
+                        variants={tileListVariants}
+                        className="flex-1 overflow-y-auto no-scrollbar divide-y divide-neutral-900/80"
+                    >
+                        {filteredItems.map((item) => {
+                            const Icon = icons[item.type];
 
-                                            <p className="text-[10px] text-neutral-500 truncate">
-                                                {item.groupName && (
-                                                    <span className="font-bold">{item.sender.split(" ")[0]}: </span>
-                                                )}
-                                                {item.message}
-                                            </p>
-
-                                            <p className="text-[10px] text-neutral-600 truncate">
-                                                {item.meta}
-                                            </p>
+                            return (
+                                <motion.button
+                                    type="button"
+                                    variants={tileItemVariants}
+                                    key={`${item.type}-${item.id}`}
+                                    onClick={() => handleSelect(item)}
+                                    className="w-full cursor-pointer flex items-center gap-2 py-3 px-5 text-left hover:bg-neutral-900/50 transition-colors"
+                                >
+                                    {item.type === "group" && !item.avatar ? (
+                                        <div className="size-11 shrink-0 rounded-full bg-neutral-900 grid place-items-center">
+                                            <LuUsers />
                                         </div>
+                                    ) : (
+                                        <Avatar
+                                            size={44}
+                                            src={item.avatar}
+                                            alt={item.groupName ?? item.sender}
+                                            name={item.groupName ?? item.sender}
+                                        />
+                                    )}
 
-                                        <span className="shrink-0 flex items-center gap-1 text-[9px] text-neutral-500 capitalize">
-                                            <Icon size={12} />
-                                            {item.type === "direct" ? "Direct" : item.type}
-                                        </span>
-                                    </motion.button>
-                                );
-                            })}
-                        </motion.div>
-                    </>
-                )}
-            </main>
+                                    <div className="flex-1 min-w-0 space-y-1">
+                                        <Identity
+                                            textClass="text-xs"
+                                            badgeName={item.sender}
+                                            name={item.groupName ?? item.sender}
+                                            verificationTier={item.verificationTier}
+                                        />
+
+                                        <p className="text-[10px] text-neutral-500 truncate">
+                                            {item.groupName && (
+                                                <span className="font-bold">{item.sender.split(" ")[0]}: </span>
+                                            )}
+                                            {item.message}
+                                        </p>
+
+                                        <p className="text-[10px] text-neutral-600 truncate">
+                                            {item.meta}
+                                        </p>
+                                    </div>
+
+                                    <span className="shrink-0 flex items-center gap-1 text-[9px] text-neutral-500 capitalize">
+                                        <Icon size={12} />
+                                        {item.type === "direct" ? "Direct" : item.type}
+                                    </span>
+                                </motion.button>
+                            );
+                        })}
+                    </motion.main>
+                </>
+            )}
         </Drawer>
     );
 }

@@ -19,7 +19,7 @@ export default function PersonOption({
             type="button"
             onClick={onClick}
             variants={tileItemVariants}
-            className="flex w-full cursor-pointer items-center gap-3 px-2 py-3 text-left transition-colors hover:bg-neutral-900/50"
+            className="flex w-full cursor-pointer items-center gap-3 px-5 py-3 text-left transition-colors hover:bg-neutral-900/50"
         >
             <Avatar
                 size={44}

@@ -11,45 +11,55 @@ export async function GET(request: NextRequest) {
     const supabase = createSupabaseAdmin();
 
     const authorization = request.headers.get("authorization");
-
-    let viewerId: string | null = null;
-
-    if (authorization?.startsWith("Bearer ")) {
-      const { data } = await supabase.auth.getUser(
-        authorization.slice("Bearer ".length),
-      );
-      viewerId = data?.user?.id ?? null;
+    if (!authorization?.startsWith("Bearer ")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // 1. Fetch all user profiles
-    const { data: profiles, error: profileError } = await supabase
-      .from("user_profiles")
-      .select("user_id, display_name, full_name, avatar_url");
+    const { data: authData, error: authError } = await supabase.auth.getUser(
+      authorization.slice("Bearer ".length),
+    );
+    if (authError || !authData.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+    const viewerId = authData.user.id;
 
-    if (profileError) throw profileError;
+    // Chat and community identity is stored on the user's streak record.
+    const { data: users, error: usersError } = await supabase
+      .from("user_streaks")
+      .select("user_id, display_name, avatar_url");
 
-    const users = profiles ?? [];
+    if (usersError) throw usersError;
+    if (!users) throw new Error("Suggested users could not be loaded.");
 
     if (users.length === 0) {
       return NextResponse.json({ users: [] });
     }
 
-    const userIds = users.map((u) => u.user_id);
+    const suggestedUsers = users.filter((user) => user.user_id !== viewerId);
+    const userIds = suggestedUsers.map((user) => user.user_id);
 
-    // 2. Fetch follower relationships and my following list
-    const [followsRes, followingRes, subsRes] = await Promise.all([
+    if (userIds.length === 0) {
+      return NextResponse.json({ users: [] });
+    }
+
+    // Fetch follower counts, both relationship directions, and active tiers.
+    const [followsRes, followingRes, followersRes, subsRes] = await Promise.all([
       supabase
         .from("user_follows")
         .select("following_id")
         .in("following_id", userIds),
 
-      viewerId
-        ? supabase
-            .from("user_follows")
-            .select("following_id")
-            .eq("follower_id", viewerId)
-            .in("following_id", userIds)
-        : Promise.resolve({ data: [], error: null }),
+      supabase
+        .from("user_follows")
+        .select("following_id")
+        .eq("follower_id", viewerId)
+        .in("following_id", userIds),
+
+      supabase
+        .from("user_follows")
+        .select("follower_id")
+        .eq("following_id", viewerId)
+        .in("follower_id", userIds),
 
       supabase
         .from("user_subscriptions")
@@ -60,6 +70,7 @@ export async function GET(request: NextRequest) {
 
     if (followsRes.error) throw followsRes.error;
     if (followingRes.error) throw followingRes.error;
+    if (followersRes.error) throw followersRes.error;
     if (subsRes.error) throw subsRes.error;
 
     // 3. Calculate follower counts
@@ -76,6 +87,9 @@ export async function GET(request: NextRequest) {
     const followingSet = new Set(
       (followingRes.data ?? []).map((row) => row.following_id),
     );
+    const followerSet = new Set(
+      (followersRes.data ?? []).map((row) => row.follower_id),
+    );
 
     // 5. Verification tiers
     const tierMap = new Map<string, string>();
@@ -87,32 +101,35 @@ export async function GET(request: NextRequest) {
     });
 
     // 6. Return formatted users
-    const formattedUsers = users
-      .filter((user) => user.user_id !== viewerId)
-      .map((user) => {
-        const name =
-          user.full_name || user.display_name || "Bridge Believer";
+    const formattedUsers = suggestedUsers.map((user) => {
+      const name = user.display_name?.trim() || "Bridge Believer";
+      const isFollowing = followingSet.has(user.user_id);
+      const isFollower = followerSet.has(user.user_id);
 
-        return {
-          id: user.user_id,
-          name,
-          handle: `@${name.toLowerCase().replace(/\s+/g, "")}`,
-          avatarUrl: user.avatar_url || "",
-          followersCount: followerCounts.get(user.user_id) ?? 0,
-          isFollowing: followingSet.has(user.user_id),
-          verificationTier: tierMap.get(user.user_id) ?? null,
-        };
-      });
+      return {
+        id: user.user_id,
+        name,
+        handle: `@${name.toLowerCase().replace(/\s+/g, "")}`,
+        avatarUrl: user.avatar_url?.trim() || "",
+        followersCount: followerCounts.get(user.user_id) ?? 0,
+        isFollowing,
+        isFollower,
+        isMutual: isFollowing && isFollower,
+        verificationTier: tierMap.get(user.user_id) ?? null,
+      };
+    });
 
     return NextResponse.json(
       { users: formattedUsers },
       { headers: { "Cache-Control": "private, no-store" } },
     );
-  } catch (err: any) {
+  } catch (err: unknown) {
     console.error("Failed to fetch suggested users:", err);
 
     return NextResponse.json(
-      { error: err.message || "Internal server error" },
+      {
+        error: err instanceof Error ? err.message : "Internal server error",
+      },
       { status: 500 },
     );
   }

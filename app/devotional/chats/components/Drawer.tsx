@@ -55,8 +55,8 @@ export default function Drawer({
                         transition={{ damping: 32, type: "spring", stiffness: 320 }}
                         className={`
                             ${position === "left" ? "left-0 border-r" : "right-0 border-l"}
+                            z-99999 flex flex-col justify-between shadow-2xl outline-none 
                             fixed top-0 h-dvh max-h-dvh min-h-0 overflow-hidden 
-                            z-99999 flex flex-col shadow-2xl outline-none 
                             w-full max-w-md bg-black border-neutral-800
                             ${className}
                         `}
