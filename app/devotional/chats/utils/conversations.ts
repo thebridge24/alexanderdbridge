@@ -11,7 +11,7 @@ import type {
 
 function getTimestamp(summary: ChatConversationSummary) {
     return new Date(
-        summary.lastMessage?.timestamp ?? summary.updatedAt,
+        summary.lastMessage?.createdAt ?? summary.updatedAt,
     );
 }
 

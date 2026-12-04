@@ -15,9 +15,10 @@ export interface ChatUserPreview {
 }
 
 export interface ChatLastMessage {
+    id: string;
     body: string;
     senderId: string;
-    timestamp: string;
+    createdAt: string;
 }
 
 interface ConversationSummaryBase {

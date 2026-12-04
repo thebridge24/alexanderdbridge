@@ -24,10 +24,11 @@ function isLastMessage(value: unknown): value is ChatLastMessage | null {
     return (
         value === null ||
         (isRecord(value) &&
+            typeof value.id === "string" &&
             typeof value.body === "string" &&
             typeof value.senderId === "string" &&
-            typeof value.timestamp === "string" &&
-            Number.isFinite(Date.parse(value.timestamp)))
+            typeof value.createdAt === "string" &&
+            Number.isFinite(Date.parse(value.createdAt)))
     );
 }
 
