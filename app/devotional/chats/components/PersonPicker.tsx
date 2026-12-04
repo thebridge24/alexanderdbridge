@@ -23,15 +23,15 @@ export default function PersonPicker({
             exit={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             initial={{ opacity: 0, y: 15 }}
-            className="absolute inset-x-0 bottom-0 z-30 max-h-48 overflow-y-auto no-scrollbar rounded-2xl border border-neutral-800 bg-neutral-950 p-2 shadow-2xl"
+            className="absolute inset-x-0 bottom-0 z-30 max-h-48 overflow-y-auto no-scrollbar rounded-2xl border border-neutral-800 bg-neutral-950 py-2 shadow-2xl"
         >
-            <div className="px-3 py-1.5 text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+            <div className="px-5 py-2 text-[10px] font-mono uppercase tracking-wider text-neutral-500">
                 Select a person
             </div>
             {showState ? (
                 <p
                     role={error ? "alert" : "status"}
-                    className="px-3 py-2 text-xs text-neutral-400"
+                    className="px-5 py-2 text-xs text-neutral-400"
                 >
                     {isLoading ? "Loading people..." : error || "No people found."}
 
@@ -56,17 +56,16 @@ export default function PersonPicker({
                             aria-selected={false}
                             onClick={() => onSelect(person)}
                             onMouseDown={(event) => event.preventDefault()}
-                            className="flex w-full cursor-pointer items-center gap-3 p-2 text-left transition-colors hover:bg-neutral-900/80"
+                            className="flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-neutral-900/80"
                         >
                             <Avatar
                                 size={36}
                                 name={person.name}
                                 src={person.avatar}
                                 alt={`${person.name}'s avatar`}
-                                className="border border-neutral-800"
                             />
 
-                            <span className="min-w-0 flex-1">
+                            <div className="min-w-0 flex-1">
                                 <Identity
                                     textClass="text-xs"
                                     name={person.name || "Believer"}
@@ -75,7 +74,7 @@ export default function PersonPicker({
                                 <span className="block truncate text-[10px] text-neutral-500">
                                     {person.isMutual ? "Friend" : "Request"}
                                 </span>
-                            </span>
+                            </div>
                         </button>
                     ))}
                 </div>

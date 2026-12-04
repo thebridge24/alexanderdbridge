@@ -111,15 +111,10 @@ export default function ChatSetup({
 
             {isRequest && person && (
                 <p className="px-2 text-xs leading-relaxed text-neutral-400">
-                    You and{" "}
-                    <span className="font-medium text-neutral-200">
-                        {person.name}
-                    </span>{" "}
-                    are not mutual followers yet. This will arrive as a{" "}
+                    Not mutual followers &mdash; this sends a{" "}
                     <span className="font-medium text-rose-400">
                         message request
-                    </span>
-                    .
+                    </span>{"."}
                 </p>
             )}
 
