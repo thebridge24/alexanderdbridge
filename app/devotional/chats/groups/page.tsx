@@ -17,9 +17,9 @@ import {
 const roomIds = groupTiles.map((group) => group.roomId);
 
 export default function Groups() {
-    const [isNewGroupOpen, setIsNewGroupOpen] = useState(false);
+    const [isNewOpen, setIsNewOpen] = useState(false);
 
-    const availablePeople = useChatPeople(isNewGroupOpen);
+    const availablePeople = useChatPeople(isNewOpen);
 
     const page = useChatPage({
         roomIds,
@@ -80,15 +80,16 @@ export default function Groups() {
                 />
             )}
 
-            <ChatFab type="group" onAction={() => setIsNewGroupOpen(true)} />
+            <ChatFab type="group" onAction={() => setIsNewOpen(true)} />
 
             <NewGroup
-                isOpen={isNewGroupOpen}
+                isOpen={isNewOpen}
                 error={availablePeople.error}
                 onRetry={availablePeople.retry}
                 members={availablePeople.members}
+                onClose={() => setIsNewOpen(false)}
                 isLoading={availablePeople.isLoading}
-                onClose={() => setIsNewGroupOpen(false)}
+                currentUser={availablePeople.currentUser}
                 onCreate={() => {
                     throw new Error(
                         "Group creation is not connected to a group-creation flow yet.",

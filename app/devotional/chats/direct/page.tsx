@@ -6,7 +6,6 @@ import { useChatPage, useChatPeople } from "../hooks";
 import {
     chatTiles,
     groupTiles,
-    chatPeople,
     chatMessages,
     chatSearchItems
 } from "../data/data";
@@ -28,20 +27,15 @@ const roomIds = [
 ];
 
 export default function Direct() {
-    const [isNewChatOpen, setIsNewChatOpen] = useState(false);
+    const [isNewOpen, setIsNewOpen] = useState(false);
 
-    const availablePeople = useChatPeople(isNewChatOpen);
+    const availablePeople = useChatPeople(isNewOpen);
 
     const page = useChatPage({
         roomIds,
         searchItems: chatSearchItems,
         errorMessage: "Missing mock chat room data for",
     });
-    const mockPeople =
-        process.env.NODE_ENV !== "production" &&
-            !availablePeople.people?.length
-            ? chatPeople
-            : undefined;
 
     const visibleChats = chatTiles.filter(
         (chat) => !page.hiddenRoomIds.has(chat.roomId)
@@ -94,16 +88,15 @@ export default function Direct() {
                 </>
             )}
 
-            <ChatFab type="direct" onAction={() => setIsNewChatOpen(true)} />
+            <ChatFab type="direct" onAction={() => setIsNewOpen(true)} />
 
             <NewChat
-                isOpen={isNewChatOpen}
-                mockPeople={mockPeople}
+                isOpen={isNewOpen}
                 error={availablePeople.error}
                 people={availablePeople.people}
                 onRetry={availablePeople.retry}
                 isLoading={availablePeople.isLoading}
-                onClose={() => setIsNewChatOpen(false)}
+                onClose={() => setIsNewOpen(false)}
                 onStart={() => {
                     throw new Error(
                         "New chats are temporarily unavailable. Please try again later.",

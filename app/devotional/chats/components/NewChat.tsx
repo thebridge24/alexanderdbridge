@@ -10,24 +10,22 @@ import type { ChatPerson } from "../types/types";
 import type { NewChatProps } from "../types/props";
 
 export default function NewChat({
-    people,
-    mockPeople,
-    isLoading,
     error,
     isOpen,
+    people,
     onClose,
     onRetry,
     onStart,
+    isLoading,
     onSearchPlatform,
 }: NewChatProps) {
     const [selectedPerson, setSelectedPerson] = useState<ChatPerson | null>(null);
     const [message, setMessage] = useState("");
     const [searchQuery, setSearchQuery] = useState("");
-    const [submitError, setSubmitError] = useState<string>();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState<string>();
 
     const isRequest = selectedPerson?.isMutual === false;
-    const availablePeople = mockPeople ?? people;
 
     const handleSelectPerson = (person: ChatPerson) => {
         setSelectedPerson(person);
@@ -93,17 +91,17 @@ export default function NewChat({
             >
                 <main className="min-h-0 flex-1 space-y-6 overflow-y-auto px-4 pb-6 no-scrollbar">
                     <ChatSetup
+                        error={error}
+                        people={people}
                         message={message}
+                        onRetry={onRetry}
+                        isLoading={isLoading}
                         person={selectedPerson}
-                        people={availablePeople}
                         searchQuery={searchQuery}
                         submitError={submitError}
                         onMessageChange={setMessage}
                         onSearchChange={handleSearchChange}
                         onSelectPerson={handleSelectPerson}
-                        error={mockPeople ? undefined : error}
-                        onRetry={mockPeople ? undefined : onRetry}
-                        isLoading={mockPeople ? false : isLoading}
                     />
                 </main>
 

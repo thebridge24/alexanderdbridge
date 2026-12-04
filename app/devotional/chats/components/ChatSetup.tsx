@@ -9,14 +9,14 @@ import Identity from "./Identity";
 import type { ChatSetupProps } from "../types/props";
 
 export default function ChatSetup({
-    person,
-    message,
-    people,
-    searchQuery,
-    isLoading,
     error,
-    submitError,
+    person,
+    people,
+    message,
     onRetry,
+    isLoading,
+    searchQuery,
+    submitError,
     onSearchChange,
     onSelectPerson,
     onMessageChange,
@@ -98,11 +98,11 @@ export default function ChatSetup({
                 <AnimatePresence>
                     {showSuggestions && (
                         <PersonPicker
-                            key="people-suggestions"
-                            people={filteredPeople}
-                            isLoading={isLoading}
                             error={error}
                             onRetry={onRetry}
+                            isLoading={isLoading}
+                            people={filteredPeople}
+                            key="people-suggestions"
                             onSelect={onSelectPerson}
                         />
                     )}

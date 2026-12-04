@@ -20,6 +20,7 @@ export default function NewGroup({
     onRetry,
     onCreate,
     isLoading,
+    currentUser,
 }: NewGroupProps) {
     const imageInput = useRef<HTMLInputElement>(null);
 
@@ -167,6 +168,7 @@ export default function NewGroup({
                     <GroupMembers
                         members={members}
                         onToggle={toggleMember}
+                        currentUser={currentUser}
                         selectedIds={selectedIds}
                         onAdd={() => setShowMemberPicker(true)}
                     />

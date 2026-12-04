@@ -1,13 +1,15 @@
 "use client";
 
 import Avatar from "./Avatar";
-import { LuPlus, LuUserRound } from "react-icons/lu";
+import Identity from "./Identity";
+import { LuPlus } from "react-icons/lu";
 import type { GroupMembersProps } from "../types/props";
 
 export default function GroupMembers({
     onAdd,
     members,
     onToggle,
+    currentUser,
     selectedIds,
 }: GroupMembersProps) {
     const selectedMembers = members?.filter((member) =>
@@ -19,7 +21,7 @@ export default function GroupMembers({
         : 0;
 
     return (
-        <section className="flex items-start gap-5 overflow-x-auto pb-1 no-scrollbar">
+        <section className="flex items-start gap-4 overflow-x-auto pb-1 no-scrollbar">
             <button
                 type="button"
                 onClick={onAdd}
@@ -39,12 +41,12 @@ export default function GroupMembers({
             </button>
 
             <div className="flex shrink-0 flex-col items-center text-center">
-                <span
-                    aria-hidden="true"
-                    className="grid size-12 place-items-center rounded-full bg-neutral-800 text-sm font-bold text-neutral-300"
-                >
-                    <LuUserRound size={20} />
-                </span>
+                <Avatar
+                    src={currentUser?.avatar}
+                    alt="Your profile picture"
+                    name={currentUser?.name ?? "You"}
+                    className="ring-2 ring-[#800020] ring-offset-2 ring-offset-neutral-950"
+                />
 
                 <span className="mt-2 text-xs font-semibold">You</span>
 
@@ -65,9 +67,11 @@ export default function GroupMembers({
                         className="ring-2 ring-[#800020] ring-offset-2 ring-offset-neutral-950"
                     />
 
-                    <span className="mt-2 max-w-16 truncate text-xs font-semibold">
-                        {member.name}
-                    </span>
+                    <Identity
+                        name={member.name}
+                        verificationTier={member.verificationTier}
+                        textClass="mt-2 text-xs max-w-14 font-semibold"
+                    />
 
                     <span className="text-[11px] text-neutral-400">
                         Member

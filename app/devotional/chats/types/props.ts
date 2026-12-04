@@ -45,6 +45,7 @@ export interface GroupMembersProps {
     selectedIds: string[]; // IDs of selected members.
     members: GroupMember[] | undefined; // Available members.
     onToggle: (id: string) => void; // Toggles member selection.
+    currentUser: Person | undefined; // Signed-in user displayed as the group admin.
 }
 
 // Group Settings Props
@@ -148,6 +149,7 @@ export interface NewGroupProps {
     onRetry: () => void; // Retries loading available members.
     onClose: () => void; // Closes the sheet.
     members: GroupMember[] | undefined; // Available people; undefined until loaded.
+    currentUser: Person | undefined; // Signed-in user displayed as the group admin.
     onCreate: (data: NewGroupData) => void | Promise<void>; // Creates the group.
 }
 
@@ -219,7 +221,6 @@ export interface NewChatProps {
     isOpen: boolean; // Controls the creation sheet.
     onClose: () => void; // Closes the sheet.
     people: ChatPerson[] | undefined; // Available people.
-    mockPeople?: ChatPerson[]; // Optional mock people for testing.
     error?: string; // Error loading available people.
     isLoading: boolean; // Whether available people are loading.
     onRetry: () => void; // Retries loading available people.

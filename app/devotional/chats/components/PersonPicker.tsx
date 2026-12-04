@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { LuRefreshCw, LuUserRound } from "react-icons/lu";
+import { LuRefreshCw } from "react-icons/lu";
 
 import Avatar from "./Avatar";
 import Identity from "./Identity";
@@ -58,19 +58,13 @@ export default function PersonPicker({
                             onMouseDown={(event) => event.preventDefault()}
                             className="flex w-full cursor-pointer items-center gap-3 p-2 text-left transition-colors hover:bg-neutral-900/80"
                         >
-                            {person.avatar ? (
-                                <Avatar
-                                    size={36}
-                                    name={person.name}
-                                    src={person.avatar}
-                                    alt={`${person.name}'s avatar`}
-                                    className="border border-neutral-800"
-                                />
-                            ) : (
-                                <span className="grid size-9 shrink-0 place-items-center rounded-full border border-neutral-800 bg-neutral-900 text-neutral-400">
-                                    <LuUserRound size={15} />
-                                </span>
-                            )}
+                            <Avatar
+                                size={36}
+                                name={person.name}
+                                src={person.avatar}
+                                alt={`${person.name}'s avatar`}
+                                className="border border-neutral-800"
+                            />
 
                             <span className="min-w-0 flex-1">
                                 <Identity
