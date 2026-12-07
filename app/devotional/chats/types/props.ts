@@ -180,14 +180,10 @@ export interface ChatSearchProps {
 
 // Chat Room Props
 export interface ChatRoomProps {
-    error?: string; // Message loading error.
     room: ChatSearchItem; // Current conversation.
     onClose: () => void; // Closes the chat room.
-    status?: ChatDataStatus; // Message loading state.
-    messages: ChatMessage[]; // Conversation messages.
     participants?: string[]; // Group member avatar URLs.
     isSending?: boolean; // Whether a message is being sent.
-    onRetryMessages?: () => void; // Retries message loading.
     onSendMessage: (message: string) => void; // Sends a message.
 }
 

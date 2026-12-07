@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { chatMessages } from "../data/data";
 import { useChatPage, useChatPeople } from "../hooks";
 
 import {
@@ -89,12 +88,10 @@ export default function Groups() {
             {page.selectedRoom && (
                 <ChatRoom
                     room={page.selectedRoom}
+                    key={page.selectedRoom.id}
                     onClose={() => page.setSelectedRoom(null)}
                     participants={page.selectedRoom.participants}
                     onSendMessage={(message) => console.log("Sending:", message)}
-                    messages={chatMessages.filter(
-                        (message) => message.roomId === page.selectedRoom!.id
-                    )}
                 />
             )}
         </div>

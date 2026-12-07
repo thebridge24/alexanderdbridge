@@ -1,10 +1,10 @@
 import Avatar from "./Avatar";
+import Identity from "./Identity";
 import { formatTime } from "../utils";
 import { motion } from "framer-motion";
 import type { ChatTileProps } from "../types/props";
 import { tileItemVariants } from "../types/animations";
 import { BsCheck2, BsCheck2All } from "react-icons/bs";
-import Identity from "./Identity";
 
 export default function ChatTile(chat: ChatTileProps) {
     return (

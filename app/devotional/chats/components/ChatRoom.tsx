@@ -5,8 +5,8 @@ import { BsSend } from "react-icons/bs";
 import { useRef, useState, useEffect } from "react";
 
 import { getChatTheme } from "../utils";
+import { useChatMessages } from "../hooks";
 import type { ChatRoomProps } from "../types/props";
-import type { ChatDataStatus } from "../types/types";
 
 import Drawer from "./Drawer";
 import StateView from "./StateView";
@@ -15,23 +15,17 @@ import MessageBubble from "./MessageBubble";
 
 export default function ChatRoom({
     room,
-    error,
-    status,
     onClose,
-    messages,
     participants,
     onSendMessage,
-    onRetryMessages,
     isSending = false,
 }: ChatRoomProps) {
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const [chatTheme, setChatTheme] = useState("/chat.png");
+    const { error, messages, retry, status } = useChatMessages(room.id);
 
     const isGroup = room.type === "group";
     const roomName = room.groupName ?? room.sender;
-
-    const resolvedStatus: ChatDataStatus =
-        status ?? (messages.length > 0 ? "ready" : "empty");
 
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({
@@ -76,28 +70,20 @@ export default function ChatRoom({
             >
                 <main className="relative z-10 flex-1 min-h-0 overflow-y-auto px-4 py-5 space-y-4 scrollbar-none">
                     {messages.length === 0 &&
-                        resolvedStatus === "loading" ? (
+                        status === "loading" ? (
                         <StateView
                             status="loading"
                             title="Loading messages..."
                         />
                     ) : messages.length === 0 &&
-                        resolvedStatus === "error" ? (
+                        status === "error" ? (
                         <StateView
                             status="error"
+                            onRetry={retry}
                             description={error}
-                            onRetry={onRetryMessages}
                         />
                     ) : messages.length === 0 ? (
                         <div className="relative z-10 flex h-full flex-col items-center justify-center text-center">
-                            {resolvedStatus === "refreshing" && (
-                                <StateView
-                                    compact
-                                    status="refreshing"
-                                    title="Refreshing messages..."
-                                />
-                            )}
-
                             <div className="size-14 rounded-full bg-neutral-900 grid place-items-center mb-3">
                                 <BsSend
                                     size={22}
@@ -115,16 +101,6 @@ export default function ChatRoom({
                         </div>
                     ) : (
                         <>
-                            {(resolvedStatus === "refreshing" ||
-                                resolvedStatus === "error") && (
-                                    <StateView
-                                        compact
-                                        description={error}
-                                        status={resolvedStatus}
-                                        onRetry={onRetryMessages}
-                                    />
-                                )}
-
                             {messages.map((item) => (
                                 <MessageBubble
                                     key={item.id}

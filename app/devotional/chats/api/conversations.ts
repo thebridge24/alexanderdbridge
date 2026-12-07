@@ -6,19 +6,7 @@ import type {
     GroupConversationSummary,
     DirectConversationSummary,
 } from "../types/api";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null;
-}
-
-function isUserPreview(value: unknown): value is ChatUserPreview {
-    return (
-        isRecord(value) &&
-        typeof value.id === "string" &&
-        typeof value.displayName === "string" &&
-        (typeof value.avatarUrl === "string" || value.avatarUrl === null)
-    );
-}
+import { isChatUserPreview, isRecord } from "./validation";
 
 function isLastMessage(value: unknown): value is ChatLastMessage | null {
     return (
@@ -66,7 +54,7 @@ function isGroupSummary(
     return (
         value.visibility === "private" &&
         Array.isArray(value.participants) &&
-        value.participants.every(isUserPreview)
+        value.participants.every(isChatUserPreview)
     );
 }
 
@@ -76,7 +64,7 @@ function isDirectSummary(
     return (
         value.type === "direct" &&
         hasSummaryBase(value) &&
-        isUserPreview(value.otherParticipant)
+        isChatUserPreview(value.otherParticipant)
     );
 }
 

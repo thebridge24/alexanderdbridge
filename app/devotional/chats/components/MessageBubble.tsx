@@ -1,11 +1,11 @@
 "use client";
 
 import Avatar from "./Avatar";
+import Identity from "./Identity";
 import { formatTime } from "../utils";
 import { motion } from "framer-motion";
 import { BsCheck2All } from "react-icons/bs";
 import type { MessageBubbleProps } from "../types/props";
-import Identity from "./Identity";
 
 export default function MessageBubble({ message, isGroup }: MessageBubbleProps) {
     const showSender = isGroup && !message.isMine;

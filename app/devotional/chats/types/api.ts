@@ -58,3 +58,19 @@ export type GroupConversationSummary =
 export type ChatConversationSummary =
     | DirectConversationSummary
     | GroupConversationSummary;
+
+export interface ChatApiMessage {
+    id: string;
+    conversationId: string;
+    senderId: string;
+    body: string;
+    createdAt: string;
+    editedAt: string | null;
+    isDeleted: boolean;
+    sender: ChatUserPreview;
+}
+
+export interface ChatMessagePage {
+    items: ChatApiMessage[];
+    nextCursor: string | null;
+}
