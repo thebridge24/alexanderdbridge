@@ -28,6 +28,7 @@ export default function Avatar({
                 <Image
                     fill
                     src={src!}
+                    loading="eager"
                     sizes={`${size}px`}
                     alt={alt || name || "Avatar"}
                     style={{ objectFit: "cover" }}

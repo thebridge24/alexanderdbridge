@@ -107,21 +107,15 @@ export default function ChatSearch({
                     description={error}
                 />
             ) : filteredItems.length === 0 ? (
-                <div className="py-20 text-center space-y-3">
-                    <div className="size-12 rounded-full bg-neutral-900 flex items-center justify-center mx-auto">
-                        <LuSearch className="text-neutral-600" />
-                    </div>
-
-                    <p className="text-xs font-bold text-neutral-300">
-                        {query ? "No results found" : "Nothing to display"}
-                    </p>
-
-                    <p className="text-[10px] text-neutral-600">
-                        {query
+                <StateView
+                    status="empty"
+                    title={query ? "No results found" : "Nothing to display"}
+                    description={
+                        query
                             ? "Try another name or search term."
-                            : "There are no available conversations right now."}
-                    </p>
-                </div>
+                            : "There are no available conversations right now."
+                    }
+                />
             ) : (
                 <>
                     {isRefreshing && (

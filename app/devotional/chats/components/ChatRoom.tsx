@@ -86,10 +86,9 @@ export default function ChatRoom({
             <Image
                 fill
                 alt=""
-                preload
-                sizes="100vw"
                 src={chatTheme}
                 className="object-cover opacity-45"
+                sizes="(max-width: 672px) 100vw, 672px"
             />
 
             <ChatLayout

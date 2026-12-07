@@ -1,5 +1,5 @@
 import type { StateViewProps } from "../types/props";
-import { LuCircleAlert, LuMessageCircle, LuRefreshCw } from "react-icons/lu";
+import { LuBan, LuRefreshCw, LuCircleAlert } from "react-icons/lu";
 
 export default function StateView({
     title,
@@ -14,7 +14,7 @@ export default function StateView({
         return (
             <div
                 role="status"
-                className={`flex items-center justify-center gap-2 text-[11px] text-neutral-500 ${compact ? "py-2" : "py-4"}`}
+                className={`h-full flex items-center justify-center gap-2 text-[11px] text-neutral-500 ${compact ? "py-2" : "py-4"}`}
             >
                 <LuRefreshCw size={13} className="animate-spin" />
                 <span>{title ?? "Refreshing chats..."}</span>
@@ -26,7 +26,7 @@ export default function StateView({
         return (
             <div
                 role="status"
-                className={`flex items-center justify-center gap-2 text-[11px] text-neutral-500 ${compact ? "py-3" : "py-12"}`}
+                className={`h-full flex items-center justify-center gap-2 text-[11px] text-neutral-500 ${compact ? "py-3" : "py-12"}`}
             >
                 <LuRefreshCw size={15} className="animate-spin" />
                 <span>{title ?? "Loading conversations..."}</span>
@@ -35,12 +35,12 @@ export default function StateView({
     }
 
     const isError = status === "error";
-    const Icon = isError ? LuCircleAlert : LuMessageCircle;
+    const Icon = isError ? LuCircleAlert : LuBan;
 
     return (
         <div
             role={isError ? "alert" : "status"}
-            className={`flex flex-col items-center justify-center px-6 text-center ${compact ? "py-8" : "py-16"}`}
+            className={`h-full flex flex-col items-center justify-center px-6 text-center ${compact ? "py-8" : "py-16"}`}
         >
             <div className="mb-3 grid size-12 place-items-center rounded-full bg-neutral-900">
                 <Icon size={20} className={isError ? "text-red-400" : "text-neutral-500"} />
