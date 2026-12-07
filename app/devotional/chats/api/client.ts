@@ -1,8 +1,5 @@
+import { isRecord } from "./validation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null;
-}
 
 export async function getChatSession() {
     const supabase = createSupabaseBrowserClient();

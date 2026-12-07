@@ -1,22 +1,9 @@
 import { requestChatApi } from "./client";
+import { isChatUserPreview, isRecord } from "./validation";
 import type {
     ChatApiMessage,
     ChatMessagePage,
-    ChatUserPreview,
 } from "../types/api";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null;
-}
-
-function isUserPreview(value: unknown): value is ChatUserPreview {
-    return (
-        isRecord(value) &&
-        typeof value.id === "string" &&
-        typeof value.displayName === "string" &&
-        (typeof value.avatarUrl === "string" || value.avatarUrl === null)
-    );
-}
 
 function isChatApiMessage(value: unknown): value is ChatApiMessage {
     return (
@@ -29,7 +16,7 @@ function isChatApiMessage(value: unknown): value is ChatApiMessage {
         Number.isFinite(Date.parse(value.createdAt)) &&
         (typeof value.editedAt === "string" || value.editedAt === null) &&
         typeof value.isDeleted === "boolean" &&
-        isUserPreview(value.sender)
+        isChatUserPreview(value.sender)
     );
 }
 
@@ -46,9 +33,13 @@ export async function fetchConversationMessages(
     conversationId: string,
     accessToken: string,
     signal: AbortSignal,
+    cursor?: string,
 ): Promise<ChatMessagePage> {
+    const query = cursor
+        ? `?cursor=${encodeURIComponent(cursor)}`
+        : "";
     const data = await requestChatApi(
-        `/conversations/${encodeURIComponent(conversationId)}/messages`,
+        `/conversations/${encodeURIComponent(conversationId)}/messages${query}`,
         accessToken,
         signal,
     );

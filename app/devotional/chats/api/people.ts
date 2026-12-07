@@ -1,13 +1,10 @@
+import { isRecord } from "./validation";
 import type { SuggestedUser } from "../types/api";
 import type { ChatPerson, GroupMember } from "../types/types";
 
 interface SuggestedUsersResult {
     people: ChatPerson[];
     members: GroupMember[];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === "object" && value !== null;
 }
 
 function isSuggestedUser(value: unknown): value is SuggestedUser {

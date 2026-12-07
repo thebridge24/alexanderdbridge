@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { BsSend } from "react-icons/bs";
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useLayoutEffect } from "react";
 
 import { getChatTheme } from "../utils";
 import { useChatMessages } from "../hooks";
@@ -21,17 +21,61 @@ export default function ChatRoom({
     isSending = false,
 }: ChatRoomProps) {
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const messagesContainerRef = useRef<HTMLElement>(null);
+    const previousScrollRef = useRef<{ height: number; top: number } | null>(null);
+    const skipAutoScrollRef = useRef(false);
     const [chatTheme, setChatTheme] = useState("/chat.png");
-    const { error, messages, retry, status } = useChatMessages(room.id);
+    const {
+        error,
+        isLoadingOlder,
+        loadOlder,
+        messages,
+        nextCursor,
+        olderError,
+        retry,
+        status,
+    } = useChatMessages(room.id);
 
     const isGroup = room.type === "group";
     const roomName = room.groupName ?? room.sender;
 
     useEffect(() => {
+        if (skipAutoScrollRef.current) {
+            skipAutoScrollRef.current = false;
+            return;
+        }
+
         messagesEndRef.current?.scrollIntoView({
             behavior: "smooth",
         });
     }, [messages]);
+
+    useLayoutEffect(() => {
+        const previousScroll = previousScrollRef.current;
+        const container = messagesContainerRef.current;
+        if (!previousScroll || !container) return;
+
+        container.scrollTop =
+            previousScroll.top + container.scrollHeight - previousScroll.height;
+        previousScrollRef.current = null;
+    }, [messages]);
+
+    const handleLoadOlder = async () => {
+        const container = messagesContainerRef.current;
+        if (container) {
+            previousScrollRef.current = {
+                height: container.scrollHeight,
+                top: container.scrollTop,
+            };
+        }
+        skipAutoScrollRef.current = true;
+
+        const loadedCount = await loadOlder();
+        if (loadedCount === 0) {
+            previousScrollRef.current = null;
+            skipAutoScrollRef.current = false;
+        }
+    };
 
     useEffect(() => {
         let isMounted = true;
@@ -68,7 +112,10 @@ export default function ChatRoom({
                 participants={participants}
                 onSendMessage={onSendMessage}
             >
-                <main className="relative z-10 flex-1 min-h-0 overflow-y-auto px-4 py-5 space-y-4 scrollbar-none">
+                <main
+                    ref={messagesContainerRef}
+                    className="relative z-10 flex-1 min-h-0 overflow-y-auto px-4 py-5 space-y-4 scrollbar-none"
+                >
                     {messages.length === 0 &&
                         status === "loading" ? (
                         <StateView
@@ -101,6 +148,37 @@ export default function ChatRoom({
                         </div>
                     ) : (
                         <>
+                            {status === "error" && (
+                                <StateView
+                                    compact
+                                    status="error"
+                                    description={error}
+                                    onRetry={retry}
+                                />
+                            )}
+
+                            {olderError && (
+                                <StateView
+                                    compact
+                                    status="error"
+                                    description={olderError}
+                                    onRetry={() => void handleLoadOlder()}
+                                />
+                            )}
+
+                            {nextCursor && (
+                                <button
+                                    type="button"
+                                    disabled={isLoadingOlder}
+                                    onClick={() => void handleLoadOlder()}
+                                    className="mx-auto block rounded-full border border-neutral-800 px-4 py-2 text-[11px] text-neutral-300 transition-colors hover:bg-neutral-900 disabled:cursor-wait disabled:opacity-60"
+                                >
+                                    {isLoadingOlder
+                                        ? "Loading older messages..."
+                                        : "Load older messages"}
+                                </button>
+                            )}
+
                             {messages.map((item) => (
                                 <MessageBubble
                                     key={item.id}
