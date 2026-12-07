@@ -2,11 +2,10 @@
 
 import Image from "next/image";
 import { BsSend } from "react-icons/bs";
-import { useRef, useState, useEffect, useLayoutEffect } from "react";
+import { useRef, useEffect, useLayoutEffect } from "react";
 
-import { getChatTheme } from "../utils";
-import { useChatMessages } from "../hooks";
 import type { ChatRoomProps } from "../types/props";
+import { useChatMessages, useChatTheme } from "../hooks";
 
 import Drawer from "./Drawer";
 import StateView from "./StateView";
@@ -20,11 +19,11 @@ export default function ChatRoom({
     onSendMessage,
     isSending = false,
 }: ChatRoomProps) {
+    const chatTheme = useChatTheme();
+    const skipAutoScrollRef = useRef(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const messagesContainerRef = useRef<HTMLElement>(null);
     const previousScrollRef = useRef<{ height: number; top: number } | null>(null);
-    const skipAutoScrollRef = useRef(false);
-    const [chatTheme, setChatTheme] = useState("/chat.png");
     const {
         error,
         isLoadingOlder,
@@ -76,18 +75,6 @@ export default function ChatRoom({
             skipAutoScrollRef.current = false;
         }
     };
-
-    useEffect(() => {
-        let isMounted = true;
-
-        void getChatTheme().then((image) => {
-            if (isMounted && image) setChatTheme(image);
-        });
-
-        return () => {
-            isMounted = false;
-        };
-    }, []);
 
     return (
         <Drawer

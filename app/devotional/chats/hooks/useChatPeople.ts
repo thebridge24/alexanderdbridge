@@ -2,8 +2,9 @@
 
 import { useState, useEffect, useCallback } from "react";
 
+import { getChatSession } from "../api/client";
 import { fetchChatPeople } from "../api/people";
-import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getChatErrorMessage } from "../utils/errors";
 import type { Person, ChatPerson, GroupMember } from "../types/types";
 
 export default function useChatPeople(enabled: boolean) {
@@ -33,46 +34,11 @@ export default function useChatPeople(enabled: boolean) {
             setError(undefined);
 
             try {
-                const supabase = createSupabaseBrowserClient();
-                if (!supabase) {
-                    throw new Error("People search is not configured.");
-                }
-
-                const { data, error: sessionError } =
-                    await supabase.auth.getSession();
-                if (sessionError) throw sessionError;
-                const user = data.session?.user;
-                const token = data.session?.access_token;
-                if (!user || !token) {
-                    setCurrentUser(undefined);
-                    throw new Error("Sign in to find people for chats and groups.");
-                }
-
-                const metadata = user.user_metadata;
-                const metadataName =
-                    typeof metadata.full_name === "string"
-                        ? metadata.full_name.trim()
-                        : "";
-                const alternateName =
-                    typeof metadata.name === "string" ? metadata.name.trim() : "";
-                const metadataAvatar =
-                    typeof metadata.avatar_url === "string"
-                        ? metadata.avatar_url.trim()
-                        : "";
-                const alternateAvatar =
-                    typeof metadata.picture === "string"
-                        ? metadata.picture.trim()
-                        : "";
-                const name =
-                    metadataName ||
-                    alternateName ||
-                    user.email?.split("@")[0] ||
-                    "You";
-                const avatar = metadataAvatar || alternateAvatar || undefined;
-                setCurrentUser({ id: user.id, name, avatar });
+                const { accessToken, currentUser } = await getChatSession();
+                setCurrentUser(currentUser);
 
                 const { people: suggestedPeople, members: suggestedMembers } =
-                    await fetchChatPeople(token, controller.signal);
+                    await fetchChatPeople(accessToken, controller.signal);
                 if (!isCurrent) return;
 
                 setPeople(suggestedPeople);
@@ -83,9 +49,7 @@ export default function useChatPeople(enabled: boolean) {
                 setPeople(undefined);
                 setMembers(undefined);
                 setError(
-                    loadError instanceof Error
-                        ? loadError.message
-                        : "People could not be loaded.",
+                    getChatErrorMessage(loadError, "People could not be loaded."),
                 );
             } finally {
                 if (isCurrent) setIsLoading(false);

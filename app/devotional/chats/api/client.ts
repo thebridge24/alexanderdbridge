@@ -1,4 +1,5 @@
 import { isRecord } from "./validation";
+import type { Person } from "../types/types";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export async function getChatSession() {
@@ -15,9 +16,21 @@ export async function getChatSession() {
         throw new Error("Sign in to access your chats.");
     }
 
+    const metadata = session.user.user_metadata;
+    const name =
+        (typeof metadata.full_name === "string" && metadata.full_name.trim()) ||
+        (typeof metadata.name === "string" && metadata.name.trim()) ||
+        session.user.email?.split("@")[0] ||
+        "You";
+    const avatar =
+        (typeof metadata.avatar_url === "string" && metadata.avatar_url.trim()) ||
+        (typeof metadata.picture === "string" && metadata.picture.trim()) ||
+        undefined;
+
     return {
         accessToken: session.access_token,
         userId: session.user.id,
+        currentUser: { id: session.user.id, name, avatar } satisfies Person,
     };
 }
 
