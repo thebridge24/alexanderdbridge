@@ -7,6 +7,7 @@ import { LuX, LuSearch } from "react-icons/lu";
 import Drawer from "./Drawer";
 import StateView from "./StateView";
 import PersonOption from "./PersonOption";
+import { SearchTileSkeleton } from "./Skeleton";
 
 import { tileListVariants } from "../types/animations";
 import type { MemberPickerProps } from "../types/props";
@@ -98,10 +99,19 @@ export default function MemberPicker({
                     title="Couldn't load people"
                 />
             ) : isLoading ? (
-                <StateView
-                    status="loading"
-                    title="Loading people..."
-                />
+                <motion.main
+                    role="status"
+                    aria-busy="true"
+                    initial="hidden"
+                    animate="visible"
+                    variants={tileListVariants}
+                    aria-label="Loading people"
+                    className="min-h-0 no-scrollbar flex-1 divide-y divide-neutral-900/80 overflow-y-auto"
+                >
+                    {Array.from({ length: 6 }, (_, index) => (
+                        <SearchTileSkeleton key={`search-skeleton-${index}`} />
+                    ))}
+                </motion.main>
             ) : people === undefined ? (
                 <StateView
                     status="error"

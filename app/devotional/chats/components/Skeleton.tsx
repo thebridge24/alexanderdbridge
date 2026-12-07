@@ -49,3 +49,24 @@ export function GroupTileSkeleton() {
         </motion.div>
     );
 }
+
+export function SearchTileSkeleton() {
+    return (
+        <motion.div
+            aria-hidden="true"
+            variants={tileItemVariants}
+            className="flex items-center gap-3 px-4 py-3"
+        >
+            <div className="size-10 shrink-0 rounded-full border border-neutral-700 bg-neutral-800 animate-pulse" />
+
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+                <div className="h-3 w-32 max-w-[60%] rounded-full bg-neutral-800 animate-pulse" />
+                <div className="h-2.5 w-44 max-w-[80%] rounded-full bg-neutral-900 animate-pulse" />
+            </div>
+
+            <div
+                className="h-2.5 w-12 shrink-0 rounded-full bg-neutral-800 animate-pulse"
+            />
+        </motion.div>
+    );
+}

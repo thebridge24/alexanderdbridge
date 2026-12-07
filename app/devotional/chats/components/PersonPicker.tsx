@@ -5,7 +5,9 @@ import { LuRefreshCw } from "react-icons/lu";
 
 import Avatar from "./Avatar";
 import Identity from "./Identity";
-import { PersonPickerProps } from "../types/props";
+import { SearchTileSkeleton } from "./Skeleton";
+import { tileListVariants } from "../types/animations";
+import type { PersonPickerProps } from "../types/props";
 
 export default function PersonPicker({
     error,
@@ -14,8 +16,6 @@ export default function PersonPicker({
     onSelect,
     isLoading,
 }: PersonPickerProps) {
-    const showState = isLoading || Boolean(error) || people.length === 0;
-
     return (
         <motion.div
             role="listbox"
@@ -28,12 +28,26 @@ export default function PersonPicker({
             <div className="px-5 py-2 text-[10px] font-mono uppercase tracking-wider text-neutral-500">
                 Select a person
             </div>
-            {showState ? (
+            {isLoading ? (
+                <motion.div
+                    role="status"
+                    aria-busy="true"
+                    initial="hidden"
+                    animate="visible"
+                    variants={tileListVariants}
+                    aria-label="Loading people"
+                    className="divide-y divide-neutral-900"
+                >
+                    {Array.from({ length: 3 }, (_, index) => (
+                        <SearchTileSkeleton key={`search-skeleton-${index}`} />
+                    ))}
+                </motion.div>
+            ) : error || people.length === 0 ? (
                 <p
                     role={error ? "alert" : "status"}
                     className="px-5 py-2 text-xs text-neutral-400"
                 >
-                    {isLoading ? "Loading people..." : error || "No people found."}
+                    {error || "No people found."}
 
                     {error && onRetry && (
                         <button

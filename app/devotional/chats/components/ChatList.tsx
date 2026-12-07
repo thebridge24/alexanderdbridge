@@ -19,13 +19,8 @@ export default function ChatList({
     className = "",
     isRefreshing = false,
     emptyTitle = "No chats yet",
-    loadingTitle = "Loading conversations...",
     emptyDescription = "Your conversations will appear here.",
 }: ChatListProps<ChatItem>) {
-    if (isLoading && items.length === 0) {
-        return <StateView status="loading" title={loadingTitle} />;
-    }
-
     if (isLoading) {
         return (
             <motion.ul
@@ -36,8 +31,8 @@ export default function ChatList({
                 variants={tileListVariants}
                 className={`overflow-hidden divide-y divide-neutral-900 ${className}`}
             >
-                {items.map((item) => (
-                    <ChatTileSkeleton key={item.id} />
+                {Array.from({ length: 5 }, (_, index) => (
+                    <ChatTileSkeleton key={`chat-skeleton-${index}`} />
                 ))}
             </motion.ul>
         );

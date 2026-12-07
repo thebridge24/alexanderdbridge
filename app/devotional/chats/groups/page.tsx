@@ -50,7 +50,6 @@ export default function Groups() {
                     isLoading={page.isLoading}
                     emptyTitle="No groups yet"
                     onSelect={page.selectRoomById}
-                    loadingTitle="Loading groups..."
                     isRefreshing={page.dataStatus === "refreshing"}
                     emptyDescription="Groups you join will appear here."
                 />

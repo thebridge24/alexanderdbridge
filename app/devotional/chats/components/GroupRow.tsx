@@ -8,8 +8,8 @@ import GroupTile from "./GroupTile";
 import StateView from "./StateView";
 import { GroupTileSkeleton } from "./Skeleton";
 
-import type { GroupRowProps, GroupTileProps } from "../types/props";
 import { tileListVariants } from "../types/animations";
+import type { GroupRowProps, GroupTileProps } from "../types/props";
 
 export default function GroupRow({
     groups,
@@ -35,17 +35,9 @@ export default function GroupRow({
                 className="flex snap-x snap-mandatory scrollbar-none gap-4 overflow-x-auto"
             >
                 {isLoading ? (
-                    groups.length > 0 ? (
-                        groups.map((group) => (
-                            <GroupTileSkeleton key={group.id} />
-                        ))
-                    ) : (
-                        <StateView
-                            compact
-                            status="loading"
-                            title="Loading groups..."
-                        />
-                    )
+                    Array.from({ length: 3 }, (_, index) => (
+                        <GroupTileSkeleton key={`group-skeleton-${index}`} />
+                    ))
                 ) : groups.length === 0 ? (
                     <StateView
                         compact

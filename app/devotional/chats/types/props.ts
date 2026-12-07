@@ -38,7 +38,6 @@ export interface ChatListProps<TItem extends { id: string; roomId: string }> {
     isLoading: boolean;
     className?: string;
     emptyTitle?: string;
-    loadingTitle?: string;
     isRefreshing?: boolean;
     emptyDescription?: string;
     onSelect: (roomId: string) => void;

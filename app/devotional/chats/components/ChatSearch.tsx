@@ -8,6 +8,7 @@ import Avatar from "./Avatar";
 import Drawer from "./Drawer";
 import Identity from "./Identity";
 import StateView from "./StateView";
+import { SearchTileSkeleton } from "./Skeleton";
 
 import type { ChatSearchItem } from "../types/types";
 import type { ChatSearchProps } from "../types/props";
@@ -86,7 +87,19 @@ export default function ChatSearch({
             </header>
 
             {isLoading ? (
-                <StateView status="loading" title="Finding conversations..." />
+                <motion.main
+                    role="status"
+                    aria-busy="true"
+                    initial="hidden"
+                    animate="visible"
+                    variants={tileListVariants}
+                    aria-label="Loading conversations"
+                    className="flex-1 overflow-y-auto no-scrollbar divide-y divide-neutral-900/80"
+                >
+                    {Array.from({ length: 5 }, (_, index) => (
+                        <SearchTileSkeleton key={`search-skeleton-${index}`} />
+                    ))}
+                </motion.main>
             ) : error ? (
                 <StateView
                     status="error"
