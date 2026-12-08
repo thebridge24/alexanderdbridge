@@ -1,3 +1,5 @@
+import { ChatType } from "./types";
+
 export interface SuggestedUser {
     id: string;
     name: string;
@@ -23,10 +25,10 @@ export interface ChatLastMessage {
 
 interface ConversationSummaryBase {
     id: string;
+    type: ChatType;
     createdAt: string;
     updatedAt: string;
     unreadCount: number;
-    type: "direct" | "group";
     lastMessage: ChatLastMessage | null;
 }
 
@@ -36,8 +38,8 @@ export interface DirectConversationSummary extends ConversationSummaryBase {
 }
 
 interface GroupConversationSummaryBase extends ConversationSummaryBase {
-    type: "group";
     name: string;
+    type: "group";
     avatarUrl: string | null;
     participantCount: number;
 }
@@ -73,4 +75,19 @@ export interface ChatApiMessage {
 export interface ChatMessagePage {
     items: ChatApiMessage[];
     nextCursor: string | null;
+}
+
+export type MessageRequestStatus = "pending" | "accepted" | "rejected";
+export type MessageRequestResponse = "accepted" | "rejected";
+
+export interface ChatMessageRequest {
+    id: string;
+    requesterId: string;
+    targetId: string;
+    status: MessageRequestStatus;
+    createdAt: string;
+    updatedAt: string;
+    openingLine: string | null;
+    requester: ChatUserPreview;
+    target: ChatUserPreview;
 }

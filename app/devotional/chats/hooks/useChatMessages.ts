@@ -2,18 +2,25 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import useChatSending from "./useChatSending";
 import { getChatSession } from "../api/client";
 import useMessagePaging from "./useMessagePaging";
 import { getChatErrorMessage } from "../utils/errors";
 import type { ChatDataStatus, ChatMessage } from "../types/types";
 import {
-    getCachedChatMessages,
     fetchLatestChatMessages,
-    isChatMessageCacheFresh,
     type ChatMessageSession,
 } from "../api/history";
+import {
+    cacheSentChatMessage,
+    getCachedChatMessages,
+    isChatMessageCacheFresh,
+} from "../api/cache";
 
-export default function useChatMessages(conversationId: string) {
+export default function useChatMessages(
+    conversationId: string,
+    enabled = true,
+) {
     const [attempt, setAttempt] = useState(0);
     const [error, setError] = useState<string>();
     const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -22,6 +29,14 @@ export default function useChatMessages(conversationId: string) {
     const [session, setSession] = useState<ChatMessageSession | null>(null);
 
     useEffect(() => {
+        if (!enabled) {
+            setError(undefined);
+            setMessages([]);
+            setNextCursor(null);
+            setStatus("ready");
+            return;
+        }
+
         const controller = new AbortController();
         let isCurrent = true;
 
@@ -77,7 +92,27 @@ export default function useChatMessages(conversationId: string) {
             isCurrent = false;
             controller.abort();
         };
-    }, [attempt, conversationId]);
+    }, [attempt, conversationId, enabled]);
+
+    const handleSent = useCallback(
+        (message: ChatMessage, currentSession: ChatMessageSession) => {
+            const cached = cacheSentChatMessage(
+                currentSession.userId,
+                conversationId,
+                message,
+            );
+            setMessages(cached.messages);
+            setNextCursor(cached.nextCursor);
+            setError(undefined);
+            setStatus("ready");
+        },
+        [conversationId],
+    );
+    const sending = useChatSending({
+        conversationId,
+        enabled,
+        onSent: handleSent,
+    });
 
     const retry = useCallback(() => {
         setError(undefined);
@@ -96,6 +131,9 @@ export default function useChatMessages(conversationId: string) {
 
     return {
         error,
+        sendError: sending.error,
+        isSending: sending.isSending,
+        sendMessage: sending.sendMessage,
         isLoadingOlder: paging.isLoading,
         loadOlder: paging.loadOlder,
         messages,

@@ -1,3 +1,5 @@
+import type { ChatMessageRequest } from "./api";
+
 export type GroupMember = Person;
 export type ChatType = "direct" | "group";
 export type GroupVisibility = "private" | "public";
@@ -47,4 +49,8 @@ export interface ChatSearchItem {
     groupName?: string;
     participants?: string[];
     verificationTier?: string | null;
+    messageRequest?: Pick<
+        ChatMessageRequest,
+        "id" | "createdAt" | "openingLine"
+    >;
 }

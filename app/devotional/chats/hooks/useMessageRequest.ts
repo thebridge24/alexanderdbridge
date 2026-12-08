@@ -1,0 +1,77 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { getChatSession } from "../api/client";
+import { getChatErrorMessage } from "../utils/errors";
+import { respondToMessageRequest } from "../api/requests";
+import type {
+    MessageRequestResponse,
+    ChatConversationSummary,
+} from "../types/api";
+
+interface UseMessageRequestOptions {
+    requestId?: string;
+    onResolved?: (conversation: ChatConversationSummary | null) => void;
+}
+
+export default function useMessageRequest({
+    requestId,
+    onResolved,
+}: UseMessageRequestOptions) {
+    const isRespondingRef = useRef(false);
+    const [error, setError] = useState<string>();
+    const [isResponding, setIsResponding] = useState(false);
+    const controllerRef = useRef<AbortController | null>(null);
+
+    useEffect(
+        () => () => {
+            controllerRef.current?.abort();
+        },
+        [],
+    );
+
+    const respond = useCallback(
+        async (status: MessageRequestResponse): Promise<boolean> => {
+            if (!requestId || isRespondingRef.current) return false;
+
+            isRespondingRef.current = true;
+            setIsResponding(true);
+            setError(undefined);
+            const controller = new AbortController();
+            controllerRef.current = controller;
+
+            try {
+                const session = await getChatSession();
+                const conversation = await respondToMessageRequest(
+                    requestId,
+                    status,
+                    session.accessToken,
+                    controller.signal,
+                );
+                if (controller.signal.aborted) return false;
+
+                onResolved?.(conversation);
+                return true;
+            } catch (responseFailure) {
+                if (controller.signal.aborted) return false;
+                setError(
+                    getChatErrorMessage(
+                        responseFailure,
+                        "The message request could not be updated.",
+                    ),
+                );
+                return false;
+            } finally {
+                isRespondingRef.current = false;
+                if (!controller.signal.aborted) setIsResponding(false);
+                if (controllerRef.current === controller) {
+                    controllerRef.current = null;
+                }
+            }
+        },
+        [onResolved, requestId],
+    );
+
+    return { error, isResponding, respond };
+}

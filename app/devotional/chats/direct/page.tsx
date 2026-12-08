@@ -95,9 +95,10 @@ export default function Direct() {
                 <ChatRoom
                     room={page.selectedRoom}
                     key={page.selectedRoom.id}
+                    onMessageSent={page.refresh}
                     onClose={() => page.setSelectedRoom(null)}
                     participants={page.selectedRoom.participants}
-                    onSendMessage={(message) => console.log("Sending:", message)}
+                    onMessageRequestResolved={page.onMessageRequestResolved}
                 />
             )}
         </div>

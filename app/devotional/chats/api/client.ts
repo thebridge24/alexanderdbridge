@@ -38,9 +38,24 @@ export async function requestChatApi(
     path: string,
     accessToken: string,
     signal: AbortSignal,
+    options: {
+        method?: "POST" | "PATCH" | "DELETE";
+        body?: unknown;
+        allowMissingData?: boolean;
+    } = {},
 ): Promise<unknown> {
     const response = await fetch(`/api/chat${path}`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
+        method: options.method,
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+            ...(options.body === undefined
+                ? {}
+                : { "Content-Type": "application/json" }),
+        },
+        body:
+            options.body === undefined
+                ? undefined
+                : JSON.stringify(options.body),
         signal,
         cache: "no-store",
     });
@@ -63,7 +78,7 @@ export async function requestChatApi(
     if (
         !isRecord(payload) ||
         payload.success !== true ||
-        !("data" in payload)
+        (!("data" in payload) && !options.allowMissingData)
     ) {
         throw new Error(
             isRecord(payload) && typeof payload.message === "string"
@@ -72,5 +87,5 @@ export async function requestChatApi(
         );
     }
 
-    return payload.data;
+    return "data" in payload ? payload.data : undefined;
 }

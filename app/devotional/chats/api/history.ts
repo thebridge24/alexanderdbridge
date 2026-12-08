@@ -5,48 +5,15 @@ import {
     sortChatMessages,
     mergeChatMessages,
 } from "../utils/messages";
-
-const CACHE_TTL = 30_000;
-const MAX_CACHED_CONVERSATIONS = 20;
-const cache = new Map<string, CachedChatMessages>();
-
-export interface CachedChatMessages {
-    messages: ChatMessage[];
-    nextCursor: string | null;
-    cachedAt: number;
-}
+import {
+    saveChatMessageCache,
+    getCachedChatMessages,
+    type CachedChatMessages,
+} from "./cache";
 
 export interface ChatMessageSession {
     accessToken: string;
     userId: string;
-}
-
-function getCacheKey(userId: string, conversationId: string) {
-    return `${userId}:${conversationId}`;
-}
-
-function saveCache(key: string, value: CachedChatMessages) {
-    cache.delete(key);
-    cache.set(key, value);
-
-    if (cache.size > MAX_CACHED_CONVERSATIONS) {
-        const oldestKey = cache.keys().next().value;
-        if (oldestKey) cache.delete(oldestKey);
-    }
-}
-
-export function getCachedChatMessages(
-    userId: string,
-    conversationId: string,
-) {
-    const key = getCacheKey(userId, conversationId);
-    const cached = cache.get(key);
-    if (cached) saveCache(key, cached);
-    return cached;
-}
-
-export function isChatMessageCacheFresh(cached: CachedChatMessages) {
-    return Date.now() - cached.cachedAt < CACHE_TTL;
 }
 
 export async function fetchLatestChatMessages(
@@ -63,23 +30,28 @@ export async function fetchLatestChatMessages(
     const latestMessages = sortChatMessages(
         page.items.map((message) => toChatMessage(message, session.userId)),
     );
+    const mostRecentCache =
+        getCachedChatMessages(session.userId, conversationId) ?? cached;
+    const cachedMessages = mostRecentCache?.messages ?? [];
     const firstLatestMessage = latestMessages[0];
-    const olderCachedMessages =
-        cached && firstLatestMessage
-            ? cached.messages.filter(
-                (message) =>
-                    message.timestamp.getTime() <
-                    firstLatestMessage.timestamp.getTime(),
-            )
-            : [];
-    const messages = mergeChatMessages(olderCachedMessages, latestMessages);
-    const result = {
+    const lastLatestMessage = latestMessages[latestMessages.length - 1];
+    const preservedCachedMessages = firstLatestMessage && lastLatestMessage
+        ? cachedMessages.filter((message) => {
+            const timestamp = message.timestamp.getTime();
+            return (
+                timestamp < firstLatestMessage.timestamp.getTime() ||
+                timestamp > lastLatestMessage.timestamp.getTime()
+            );
+        })
+        : cachedMessages;
+    const messages = mergeChatMessages(preservedCachedMessages, latestMessages);
+    const result: CachedChatMessages = {
         messages,
         nextCursor: page.nextCursor,
         cachedAt: Date.now(),
     };
 
-    saveCache(getCacheKey(session.userId, conversationId), result);
+    saveChatMessageCache(session.userId, conversationId, result);
     return result;
 }
 
@@ -99,12 +71,19 @@ export async function fetchOlderChatMessages(
     const olderMessages = page.items.map((message) =>
         toChatMessage(message, session.userId),
     );
-    const result = {
-        messages: mergeChatMessages(currentMessages, olderMessages),
+    const latestCache = getCachedChatMessages(
+        session.userId,
+        conversationId,
+    );
+    const result: CachedChatMessages = {
+        messages: mergeChatMessages(
+            latestCache?.messages ?? currentMessages,
+            olderMessages,
+        ),
         nextCursor: page.nextCursor,
         cachedAt: Date.now(),
     };
 
-    saveCache(getCacheKey(session.userId, conversationId), result);
+    saveChatMessageCache(session.userId, conversationId, result);
     return result;
 }

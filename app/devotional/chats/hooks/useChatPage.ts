@@ -10,6 +10,10 @@ import {
     toSearchItem,
     toGroupChatTile,
 } from "../utils/conversations";
+import {
+    toMessageRequestTile,
+    toMessageRequestSearchItem,
+} from "../utils/requests";
 import type {
     ChatConversationSummary,
     GroupConversationSummary,
@@ -21,6 +25,7 @@ export default function useChatPage() {
     const [selectedRoom, setSelectedRoom] = useState<ChatSearchItem | null>(null);
     const {
         conversations,
+        messageRequests,
         error: dataError,
         isLoading,
         refresh,
@@ -35,14 +40,21 @@ export default function useChatPage() {
         const groups = conversations.filter(
             (item): item is GroupConversationSummary => item.type === "group",
         );
+        const requestTiles = messageRequests.map(toMessageRequestTile);
 
         return {
-            directChats: direct.map(toChatTile),
+            directChats: [...direct.map(toChatTile), ...requestTiles].sort(
+                (first, second) =>
+                    second.timestamp.getTime() - first.timestamp.getTime(),
+            ),
             groupChats: groups.map(toGroupChatTile),
             groupTiles: groups.map(toGroupTile),
-            searchItems: conversations.map(toSearchItem),
+            searchItems: [
+                ...conversations.map(toSearchItem),
+                ...messageRequests.map(toMessageRequestSearchItem),
+            ],
         };
-    }, [conversations]);
+    }, [conversations, messageRequests]);
 
     const selectChat = useCallback((item: ChatSearchItem) => {
         setSelectedRoom(item);
@@ -51,15 +63,22 @@ export default function useChatPage() {
 
     const selectRoomById = useCallback(
         (roomId: string) => {
-            const conversation: ChatConversationSummary | undefined =
-                conversations.find((item) => item.id === roomId);
-            if (!conversation) {
-                console.error(`Conversation "${roomId}" was not found in the loaded results.`);
+            const room = items.searchItems.find((item) => item.id === roomId);
+            if (!room) {
+                console.error(`Chat room "${roomId}" was not found in the loaded results.`);
                 return;
             }
-            selectChat(toSearchItem(conversation));
+            selectChat(room);
         },
-        [conversations, selectChat],
+        [items.searchItems, selectChat],
+    );
+
+    const onMessageRequestResolved = useCallback(
+        (conversation: ChatConversationSummary | null) => {
+            setSelectedRoom(conversation ? toSearchItem(conversation) : null);
+            refresh();
+        },
+        [refresh],
     );
 
     return {
@@ -73,6 +92,7 @@ export default function useChatPage() {
         ...items,
         selectChat,
         selectRoomById,
+        onMessageRequestResolved,
         refresh,
         retry,
     };

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { ChatConversationSummary, MessageRequestResponse } from "./api";
 import type {
     Person,
     ChatType,
@@ -29,8 +30,10 @@ export interface ChatLayoutProps {
     isSending?: boolean;
     room: ChatSearchItem;
     children: ReactNode;
+    isResponding?: boolean;
     participants?: string[];
-    onSendMessage: (message: string) => void;
+    onSendMessage: (message: string) => Promise<boolean>;
+    onRespondToRequest: (status: MessageRequestResponse) => Promise<boolean>;
 }
 
 export interface ChatListProps<TItem extends { id: string; roomId: string }> {
@@ -59,8 +62,10 @@ export interface ChatRoomProps {
     room: ChatSearchItem;
     onClose: () => void;
     participants?: string[];
-    isSending?: boolean;
-    onSendMessage: (message: string) => void;
+    onMessageSent?: () => void;
+    onMessageRequestResolved?: (
+        conversation: ChatConversationSummary | null,
+    ) => void;
 }
 
 export interface RoomInfoProps {

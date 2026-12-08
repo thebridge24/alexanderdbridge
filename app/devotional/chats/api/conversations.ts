@@ -1,7 +1,6 @@
 import { requestChatApi } from "./client";
 import type {
     ChatLastMessage,
-    ChatUserPreview,
     ChatConversationSummary,
     GroupConversationSummary,
     DirectConversationSummary,
@@ -68,7 +67,9 @@ function isDirectSummary(
     );
 }
 
-function isConversationSummary(value: unknown): value is ChatConversationSummary {
+export function isChatConversationSummary(
+    value: unknown,
+): value is ChatConversationSummary {
     return (
         isRecord(value) &&
         (isDirectSummary(value) || isGroupSummary(value))
@@ -78,7 +79,7 @@ function isConversationSummary(value: unknown): value is ChatConversationSummary
 function isConversationList(
     value: unknown,
 ): value is ChatConversationSummary[] {
-    return Array.isArray(value) && value.every(isConversationSummary);
+    return Array.isArray(value) && value.every(isChatConversationSummary);
 }
 
 export async function fetchConversations(

@@ -17,6 +17,8 @@ export default function ChatLayout({
     participants,
     onSendMessage,
     isSending = false,
+    onRespondToRequest,
+    isResponding = false,
 }: ChatLayoutProps) {
     const [message, setMessage] = useState("");
     const [isInfoOpen, setIsInfoOpen] = useState(false);
@@ -26,15 +28,16 @@ export default function ChatLayout({
     const isGroup = room.type === "group";
     const roomName = room.groupName ?? room.sender;
 
-    const handleSend = (event: SubmitEvent<HTMLFormElement>) => {
+    const handleSend = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
 
         const trimmedMessage = message.trim();
 
         if (!trimmedMessage || isSending) return;
 
-        onSendMessage(trimmedMessage);
-        setMessage("");
+        if (await onSendMessage(trimmedMessage)) {
+            setMessage("");
+        }
     };
 
     useEffect(() => {
@@ -100,33 +103,57 @@ export default function ChatLayout({
             {children}
 
             <footer className="relative z-20 shrink-0 p-3">
-                <form onSubmit={handleSend} className="flex items-end gap-2">
-                    <div className="min-w-0 flex-1 rounded-3xl border border-neutral-800 bg-neutral-950 p-2.5 transition-colors focus-within:border-[#800020]">
-                        <textarea
-                            rows={1}
-                            name="message"
-                            value={message}
-                            ref={textareaRef}
-                            disabled={isSending}
-                            placeholder="Write a message..."
-                            onChange={(event) => setMessage(event.target.value)}
-                            className="block max-h-28 w-full resize-none overflow-y-auto bg-transparent text-sm leading-relaxed text-white placeholder-neutral-500 outline-none disabled:opacity-60 no-scrollbar"
-                        />
+                {room.messageRequest ? (
+                    <div className="flex items-center gap-3">
+                        <button
+                            type="button"
+                            disabled={isResponding}
+                            aria-label="Reject message request"
+                            onClick={() => void onRespondToRequest("rejected")}
+                            className="flex h-11 flex-1 cursor-pointer items-center justify-center rounded-full border border-neutral-700 bg-neutral-950 text-sm font-semibold text-neutral-200 transition-colors hover:bg-neutral-900 disabled:cursor-wait disabled:opacity-60"
+                        >
+                            {isResponding ? <Preloader size="sm" /> : "Reject"}
+                        </button>
+                        <button
+                            type="button"
+                            disabled={isResponding}
+                            aria-label="Accept message request"
+                            onClick={() => void onRespondToRequest("accepted")}
+                            className="flex h-11 flex-1 cursor-pointer items-center justify-center rounded-full bg-[#800020] text-sm font-semibold text-white transition-colors hover:bg-red-900 disabled:cursor-wait disabled:opacity-60"
+                        >
+                            {isResponding ? <Preloader size="sm" /> : "Accept"}
+                        </button>
                     </div>
+                ) : (
+                    <form onSubmit={handleSend} className="flex items-end gap-2">
+                        <div className="min-w-0 flex-1 rounded-3xl border border-neutral-800 bg-neutral-950 p-2.5 transition-colors focus-within:border-[#800020]">
+                            <textarea
+                                rows={1}
+                                name="message"
+                                value={message}
+                                maxLength={4000}
+                                ref={textareaRef}
+                                disabled={isSending}
+                                placeholder="Write a message..."
+                                onChange={(event) => setMessage(event.target.value)}
+                                className="block max-h-28 w-full resize-none overflow-y-auto bg-transparent text-sm leading-relaxed text-white placeholder-neutral-500 outline-none disabled:opacity-60 no-scrollbar"
+                            />
+                        </div>
 
-                    <button
-                        type="submit"
-                        aria-label="Send message"
-                        disabled={!message.trim() || isSending}
-                        className="mb-0.5 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-[#800020] text-white transition-colors hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                        {isSending ? (
-                            <Preloader size="sm" />
-                        ) : (
-                            <BsSend size={18} />
-                        )}
-                    </button>
-                </form>
+                        <button
+                            type="submit"
+                            aria-label="Send message"
+                            disabled={!message.trim() || isSending}
+                            className="mb-0.5 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-[#800020] text-white transition-colors hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            {isSending ? (
+                                <Preloader size="sm" />
+                            ) : (
+                                <BsSend size={18} />
+                            )}
+                        </button>
+                    </form>
+                )}
             </footer>
 
             <RoomInfo

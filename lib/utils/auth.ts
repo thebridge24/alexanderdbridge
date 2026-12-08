@@ -2,9 +2,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 /**
  * Resolves the canonical base URL for server route handlers and utilities.
- * Compatible with both Bun and Node (npm/pnpm/yarn) in local development,
- * and handles reverse proxies (x-forwarded-*) in production.
- * Strictly prevents redirecting to localhost in production.
+ * Supports:
+ * - Production deployments (Vercel, AWS, Cloudflare)
+ * - Dev tunnels (VS Code Dev Tunnels, ngrok, localtunnel)
+ * - Local dev on Bun and Node (localhost:3000)
  */
 export function getServerBaseUrl(request?: Request | { headers: Headers }): string {
   const isProduction = process.env.NODE_ENV === "production";
@@ -12,7 +13,8 @@ export function getServerBaseUrl(request?: Request | { headers: Headers }): stri
   if (request) {
     const headers = "headers" in request ? request.headers : undefined;
 
-    // 1. In Production, ALWAYS prioritize reverse proxy headers (Vercel, Cloudflare, AWS)
+    // 1. Tunnels & Proxies: ALWAYS prioritize x-forwarded-host first!
+    // This catches Dev Tunnels (*.devtunnels.ms), ngrok, Vercel, and Cloudflare
     if (headers) {
       const forwardedHost = headers.get("x-forwarded-host");
       const forwardedProto = headers.get("x-forwarded-proto") || "https";
@@ -21,31 +23,37 @@ export function getServerBaseUrl(request?: Request | { headers: Headers }): stri
         const isForwardedLocal =
           forwardedHost.includes("localhost") || forwardedHost.includes("127.0.0.1");
 
-        // Reject localhost forwarded hosts in production
+        // Allow tunnel domains (e.g. devtunnels.ms), production domains,
+        // and allow localhost only when NOT in production
         if (!isForwardedLocal || !isProduction) {
           return `${forwardedProto}://${forwardedHost}`.replace(/\/$/, "");
         }
       }
     }
 
-    // 2. Local Dev Support for BUN (reads native request.url)
-    if (!isProduction && "url" in request && typeof request.url === "string") {
+    // 2. Direct browser navigation with Bun or native Request
+    if ("url" in request && typeof request.url === "string") {
       try {
         const parsed = new URL(request.url);
-        if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") {
+        // If accessed directly via tunnel or local IP
+        if (parsed.hostname.includes("devtunnels.ms") || parsed.hostname.includes("ngrok")) {
+          return parsed.origin;
+        }
+        if (!isProduction && (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1")) {
           return parsed.origin;
         }
       } catch {
-        // Fall through if URL parsing fails
+        // Fall through
       }
     }
 
-    // 3. Local Dev & Standard Support for NODE / NPM (reads standard host header)
+    // 3. Fallback to standard Host header (Node/npm local dev or direct host)
     if (headers) {
       const host = headers.get("host");
       if (host) {
         const isLocalHost = host.includes("localhost") || host.includes("127.0.0.1");
-        const proto = headers.get("x-forwarded-proto") || (isLocalHost ? "http" : "https");
+        const proto =
+          headers.get("x-forwarded-proto") || (isLocalHost ? "http" : "https");
 
         if (!isLocalHost) {
           return `${proto}://${host}`.replace(/\/$/, "");
@@ -57,14 +65,17 @@ export function getServerBaseUrl(request?: Request | { headers: Headers }): stri
     }
   }
 
-  // 4. Fallback to public environment variables
+  // 4. Fallback to configured environment variables
   const configured =
     process.env.NEXT_PUBLIC_URL ||
     process.env.NEXT_PUBLIC_SITE_URL ||
     process.env.NEXT_PUBLIC_APP_URL;
 
   let baseUrl = configured ? configured.replace(/\/$/, "") : "";
-  if ((baseUrl.includes("localhost") || baseUrl.includes("127.0.0.1")) && isProduction) {
+  if (
+    (baseUrl.includes("localhost") || baseUrl.includes("127.0.0.1")) &&
+    isProduction
+  ) {
     baseUrl = "";
   }
 

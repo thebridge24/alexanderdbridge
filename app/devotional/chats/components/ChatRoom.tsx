@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { BsSend } from "react-icons/bs";
-import { useRef, useEffect, useLayoutEffect } from "react";
+import { useCallback, useMemo, useRef, useEffect, useLayoutEffect } from "react";
 
 import type { ChatRoomProps } from "../types/props";
-import { useChatMessages, useChatTheme } from "../hooks";
+import { toMessageRequestChatMessage } from "../utils/messages";
+import { useChatMessages, useChatTheme, useMessageRequest } from "../hooks";
 
 import Drawer from "./Drawer";
 import StateView from "./StateView";
@@ -16,24 +17,40 @@ export default function ChatRoom({
     room,
     onClose,
     participants,
-    onSendMessage,
-    isSending = false,
+    onMessageSent,
+    onMessageRequestResolved,
 }: ChatRoomProps) {
     const chatTheme = useChatTheme();
     const skipAutoScrollRef = useRef(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const messagesContainerRef = useRef<HTMLElement>(null);
     const previousScrollRef = useRef<{ height: number; top: number } | null>(null);
-    const {
-        error,
-        isLoadingOlder,
-        loadOlder,
-        messages,
-        nextCursor,
-        olderError,
-        retry,
-        status,
-    } = useChatMessages(room.id);
+    const chat = useChatMessages(room.id, !room.messageRequest);
+    const requestAction = useMessageRequest({
+        requestId: room.messageRequest?.id,
+        onResolved: onMessageRequestResolved,
+    });
+    const requestMessage = useMemo(
+        () => toMessageRequestChatMessage(room),
+        [room],
+    );
+    const visibleMessages = useMemo(
+        () =>
+            requestMessage
+                ? [requestMessage]
+                : room.messageRequest
+                    ? []
+                    : chat.messages,
+        [chat.messages, requestMessage, room.messageRequest],
+    );
+    const handleSendMessage = useCallback(
+        async (message: string) => {
+            const sent = await chat.sendMessage(message);
+            if (sent) onMessageSent?.();
+            return sent;
+        },
+        [chat, onMessageSent],
+    );
 
     const isGroup = room.type === "group";
     const roomName = room.groupName ?? room.sender;
@@ -47,7 +64,7 @@ export default function ChatRoom({
         messagesEndRef.current?.scrollIntoView({
             behavior: "smooth",
         });
-    }, [messages]);
+    }, [visibleMessages]);
 
     useLayoutEffect(() => {
         const previousScroll = previousScrollRef.current;
@@ -57,7 +74,7 @@ export default function ChatRoom({
         container.scrollTop =
             previousScroll.top + container.scrollHeight - previousScroll.height;
         previousScrollRef.current = null;
-    }, [messages]);
+    }, [visibleMessages]);
 
     const handleLoadOlder = async () => {
         const container = messagesContainerRef.current;
@@ -69,7 +86,7 @@ export default function ChatRoom({
         }
         skipAutoScrollRef.current = true;
 
-        const loadedCount = await loadOlder();
+        const loadedCount = await chat.loadOlder();
         if (loadedCount === 0) {
             previousScrollRef.current = null;
             skipAutoScrollRef.current = false;
@@ -94,28 +111,63 @@ export default function ChatRoom({
             <ChatLayout
                 room={room}
                 onClose={onClose}
-                isSending={isSending}
+                isSending={chat.isSending}
                 participants={participants}
-                onSendMessage={onSendMessage}
+                onSendMessage={handleSendMessage}
+                isResponding={requestAction.isResponding}
+                onRespondToRequest={requestAction.respond}
             >
                 <main
                     ref={messagesContainerRef}
                     className="relative z-10 flex-1 min-h-0 overflow-y-auto px-4 py-5 space-y-4 scrollbar-none"
                 >
-                    {messages.length === 0 &&
-                        status === "loading" ? (
+                    {chat.sendError && (
+                        <StateView
+                            compact
+                            status="error"
+                            title="Message not sent"
+                            description={chat.sendError}
+                        />
+                    )}
+                    {requestAction.error && (
+                        <StateView
+                            compact
+                            status="error"
+                            title="Request not updated"
+                            description={requestAction.error}
+                        />
+                    )}
+                    {room.messageRequest && visibleMessages.length === 0 ? (
+                        <div className="relative z-10 flex h-full flex-col items-center justify-center text-center">
+                            <div className="size-14 rounded-full bg-neutral-900 grid place-items-center mb-3">
+                                <BsSend
+                                    size={22}
+                                    className="text-neutral-600"
+                                />
+                            </div>
+
+                            <h3 className="text-sm font-bold text-neutral-300">
+                                Message request
+                            </h3>
+
+                            <p className="text-[11px] text-neutral-500 mt-1">
+                                {room.sender} would like to start a conversation.
+                            </p>
+                        </div>
+                    ) : visibleMessages.length === 0 &&
+                        chat.status === "loading" ? (
                         <StateView
                             status="loading"
                             title="Loading messages..."
                         />
-                    ) : messages.length === 0 &&
-                        status === "error" ? (
+                    ) : visibleMessages.length === 0 &&
+                        chat.status === "error" ? (
                         <StateView
                             status="error"
-                            onRetry={retry}
-                            description={error}
+                            onRetry={chat.retry}
+                            description={chat.error}
                         />
-                    ) : messages.length === 0 ? (
+                    ) : visibleMessages.length === 0 ? (
                         <div className="relative z-10 flex h-full flex-col items-center justify-center text-center">
                             <div className="size-14 rounded-full bg-neutral-900 grid place-items-center mb-3">
                                 <BsSend
@@ -134,38 +186,38 @@ export default function ChatRoom({
                         </div>
                     ) : (
                         <>
-                            {status === "error" && (
+                            {chat.status === "error" && (
                                 <StateView
                                     compact
                                     status="error"
-                                    description={error}
-                                    onRetry={retry}
+                                    onRetry={chat.retry}
+                                    description={chat.error}
                                 />
                             )}
 
-                            {olderError && (
+                            {chat.olderError && (
                                 <StateView
                                     compact
                                     status="error"
-                                    description={olderError}
+                                    description={chat.olderError}
                                     onRetry={() => void handleLoadOlder()}
                                 />
                             )}
 
-                            {nextCursor && (
+                            {chat.nextCursor && (
                                 <button
                                     type="button"
-                                    disabled={isLoadingOlder}
+                                    disabled={chat.isLoadingOlder}
                                     onClick={() => void handleLoadOlder()}
                                     className="mx-auto block rounded-full border border-neutral-800 px-4 py-2 text-[11px] text-neutral-300 transition-colors hover:bg-neutral-900 disabled:cursor-wait disabled:opacity-60"
                                 >
-                                    {isLoadingOlder
+                                    {chat.isLoadingOlder
                                         ? "Loading older messages..."
                                         : "Load older messages"}
                                 </button>
                             )}
 
-                            {messages.map((item) => (
+                            {visibleMessages.map((item) => (
                                 <MessageBubble
                                     key={item.id}
                                     message={item}

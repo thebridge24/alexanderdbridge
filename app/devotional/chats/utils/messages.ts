@@ -1,5 +1,5 @@
-import type { ChatMessage } from "../types/types";
 import type { ChatApiMessage } from "../types/api";
+import type { ChatMessage, ChatSearchItem } from "../types/types";
 
 export function toChatMessage(
     message: ChatApiMessage,
@@ -13,6 +13,24 @@ export function toChatMessage(
         avatar: message.sender.avatarUrl ?? undefined,
         isMine: message.senderId === currentUserId,
         timestamp: new Date(message.createdAt),
+    };
+}
+
+export function toMessageRequestChatMessage(
+    room: ChatSearchItem,
+): ChatMessage | null {
+    const request = room.messageRequest;
+    const openingLine = request?.openingLine?.trim();
+    if (!request || !openingLine) return null;
+
+    return {
+        id: request.id,
+        roomId: room.id,
+        sender: room.sender,
+        content: openingLine,
+        avatar: room.avatar,
+        isMine: false,
+        timestamp: new Date(request.createdAt),
     };
 }
 

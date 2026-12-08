@@ -177,7 +177,11 @@ export default function ChatSearch({
 
                                     <span className="shrink-0 flex items-center gap-1 text-[9px] text-neutral-500 capitalize">
                                         <Icon size={12} />
-                                        {item.type === "direct" ? "Direct" : item.type}
+                                        {item.messageRequest
+                                            ? "Request"
+                                            : item.type === "direct"
+                                                ? "Direct"
+                                                : item.type}
                                     </span>
                                 </motion.button>
                             );

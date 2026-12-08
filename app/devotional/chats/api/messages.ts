@@ -50,3 +50,23 @@ export async function fetchConversationMessages(
 
     return data;
 }
+
+export async function sendConversationMessage(
+    conversationId: string,
+    body: string,
+    accessToken: string,
+    signal: AbortSignal,
+): Promise<ChatApiMessage> {
+    const data = await requestChatApi(
+        `/conversations/${encodeURIComponent(conversationId)}/messages`,
+        accessToken,
+        signal,
+        { method: "POST", body: { body } },
+    );
+
+    if (!isChatApiMessage(data)) {
+        throw new Error("The chat service returned an invalid sent message.");
+    }
+
+    return data;
+}
