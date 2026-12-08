@@ -4,7 +4,8 @@ import Avatar from "./Avatar";
 import Identity from "./Identity";
 import { formatTime } from "../utils";
 import { motion } from "framer-motion";
-import { BsCheck2All } from "react-icons/bs";
+import Preloader from "@/app/components/ui/Preloader";
+import { BsCheck2, BsCheck2All } from "react-icons/bs";
 import type { MessageBubbleProps } from "../types/props";
 
 export default function MessageBubble({ message, isGroup }: MessageBubbleProps) {
@@ -53,7 +54,13 @@ export default function MessageBubble({ message, isGroup }: MessageBubbleProps) 
             >
                 <time>{formatTime(message.timestamp)}</time>
 
-                {message.isMine && <BsCheck2All size={13} />}
+                {message.isMine && (message.deliveryStatus === "sending" ? (
+                    <Preloader size="sm" />
+                ) : message.deliveryStatus === "read" ? (
+                    <BsCheck2All size={13} />
+                ) : (
+                    <BsCheck2 size={13} />
+                ))}
             </div>
         </motion.div>
     );

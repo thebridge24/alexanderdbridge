@@ -91,6 +91,9 @@ export default function Groups() {
                     onMessageSent={page.refresh}
                     onClose={() => page.setSelectedRoom(null)}
                     participants={page.selectedRoom.participants}
+                    onConversationRead={() =>
+                        page.onConversationRead(page.selectedRoom!.id)
+                    }
                 />
             )}
         </div>

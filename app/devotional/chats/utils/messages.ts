@@ -13,6 +13,7 @@ export function toChatMessage(
         avatar: message.sender.avatarUrl ?? undefined,
         isMine: message.senderId === currentUserId,
         timestamp: new Date(message.createdAt),
+        deliveryStatus: "sent",
     };
 }
 

@@ -32,6 +32,7 @@ export interface ChatLayoutProps {
     children: ReactNode;
     isResponding?: boolean;
     participants?: string[];
+    respondingTo?: MessageRequestResponse | null;
     onSendMessage: (message: string) => Promise<boolean>;
     onRespondToRequest: (status: MessageRequestResponse) => Promise<boolean>;
 }
@@ -63,6 +64,7 @@ export interface ChatRoomProps {
     onClose: () => void;
     participants?: string[];
     onMessageSent?: () => void;
+    onConversationRead?: () => void;
     onMessageRequestResolved?: (
         conversation: ChatConversationSummary | null,
     ) => void;

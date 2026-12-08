@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useChatPage, useChatPeople } from "../hooks";
+import {
+    useChatPage,
+    useChatPeople,
+    useStartConversation,
+} from "../hooks";
 
 import {
     Header,
@@ -19,6 +23,7 @@ export default function Direct() {
 
     const page = useChatPage();
     const availablePeople = useChatPeople(isNewOpen);
+    const startConversation = useStartConversation(page.onConversationStarted);
 
     return (
         <div>
@@ -72,11 +77,7 @@ export default function Direct() {
                 onRetry={availablePeople.retry}
                 isLoading={availablePeople.isLoading}
                 onClose={() => setIsNewOpen(false)}
-                onStart={() => {
-                    throw new Error(
-                        "New chats are temporarily unavailable. Please try again later.",
-                    );
-                }}
+                onStart={startConversation}
             />
 
             <ChatSearch
@@ -99,6 +100,9 @@ export default function Direct() {
                     onClose={() => page.setSelectedRoom(null)}
                     participants={page.selectedRoom.participants}
                     onMessageRequestResolved={page.onMessageRequestResolved}
+                    onConversationRead={() =>
+                        page.onConversationRead(page.selectedRoom!.id)
+                    }
                 />
             )}
         </div>

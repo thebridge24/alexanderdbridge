@@ -37,6 +37,7 @@ export interface ChatMessage {
     isMine: boolean;
     timestamp: Date;
     verificationTier?: string | null;
+    deliveryStatus?: "sending" | "sent" | "read";
 }
 
 export interface ChatSearchItem {

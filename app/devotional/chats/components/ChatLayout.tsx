@@ -14,6 +14,7 @@ export default function ChatLayout({
     room,
     onClose,
     children,
+    respondingTo,
     participants,
     onSendMessage,
     isSending = false,
@@ -35,9 +36,8 @@ export default function ChatLayout({
 
         if (!trimmedMessage || isSending) return;
 
-        if (await onSendMessage(trimmedMessage)) {
-            setMessage("");
-        }
+        setMessage("");
+        if (!(await onSendMessage(trimmedMessage))) setMessage(trimmedMessage);
     };
 
     useEffect(() => {
@@ -112,7 +112,11 @@ export default function ChatLayout({
                             onClick={() => void onRespondToRequest("rejected")}
                             className="flex h-11 flex-1 cursor-pointer items-center justify-center rounded-full border border-neutral-700 bg-neutral-950 text-sm font-semibold text-neutral-200 transition-colors hover:bg-neutral-900 disabled:cursor-wait disabled:opacity-60"
                         >
-                            {isResponding ? <Preloader size="sm" /> : "Reject"}
+                            {respondingTo === "rejected" ? (
+                                <Preloader size="sm" />
+                            ) : (
+                                "Reject"
+                            )}
                         </button>
                         <button
                             type="button"
@@ -121,7 +125,11 @@ export default function ChatLayout({
                             onClick={() => void onRespondToRequest("accepted")}
                             className="flex h-11 flex-1 cursor-pointer items-center justify-center rounded-full bg-[#800020] text-sm font-semibold text-white transition-colors hover:bg-red-900 disabled:cursor-wait disabled:opacity-60"
                         >
-                            {isResponding ? <Preloader size="sm" /> : "Accept"}
+                            {respondingTo === "accepted" ? (
+                                <Preloader size="sm" />
+                            ) : (
+                                "Accept"
+                            )}
                         </button>
                     </div>
                 ) : (
@@ -146,11 +154,7 @@ export default function ChatLayout({
                             disabled={!message.trim() || isSending}
                             className="mb-0.5 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-[#800020] text-white transition-colors hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-40"
                         >
-                            {isSending ? (
-                                <Preloader size="sm" />
-                            ) : (
-                                <BsSend size={18} />
-                            )}
+                            <BsSend size={18} />
                         </button>
                     </form>
                 )}

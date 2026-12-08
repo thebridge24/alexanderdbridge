@@ -26,6 +26,7 @@ export default function useChatPage() {
     const {
         conversations,
         messageRequests,
+        markConversationReadLocally,
         error: dataError,
         isLoading,
         refresh,
@@ -81,6 +82,23 @@ export default function useChatPage() {
         [refresh],
     );
 
+    const onConversationRead = useCallback(
+        (conversationId: string) => {
+            markConversationReadLocally(conversationId);
+        },
+        [markConversationReadLocally],
+    );
+
+    const onConversationStarted = useCallback(
+        (result: ChatConversationSummary | { requestSent: true }) => {
+            refresh();
+            if (!("requestSent" in result)) {
+                setSelectedRoom(toSearchItem(result));
+            }
+        },
+        [refresh],
+    );
+
     return {
         dataError,
         dataStatus,
@@ -93,6 +111,8 @@ export default function useChatPage() {
         selectChat,
         selectRoomById,
         onMessageRequestResolved,
+        onConversationRead,
+        onConversationStarted,
         refresh,
         retry,
     };

@@ -6,7 +6,12 @@ import { useCallback, useMemo, useRef, useEffect, useLayoutEffect } from "react"
 
 import type { ChatRoomProps } from "../types/props";
 import { toMessageRequestChatMessage } from "../utils/messages";
-import { useChatMessages, useChatTheme, useMessageRequest } from "../hooks";
+import {
+    useChatMessages,
+    useChatTheme,
+    useConversationRead,
+    useMessageRequest,
+} from "../hooks";
 
 import Drawer from "./Drawer";
 import StateView from "./StateView";
@@ -19,6 +24,7 @@ export default function ChatRoom({
     participants,
     onMessageSent,
     onMessageRequestResolved,
+    onConversationRead,
 }: ChatRoomProps) {
     const chatTheme = useChatTheme();
     const skipAutoScrollRef = useRef(false);
@@ -29,6 +35,12 @@ export default function ChatRoom({
     const requestAction = useMessageRequest({
         requestId: room.messageRequest?.id,
         onResolved: onMessageRequestResolved,
+    });
+    const readState = useConversationRead({
+        conversationId: room.id,
+        enabled: !room.messageRequest,
+        status: chat.status,
+        onRead: onConversationRead,
     });
     const requestMessage = useMemo(
         () => toMessageRequestChatMessage(room),
@@ -43,13 +55,14 @@ export default function ChatRoom({
                     : chat.messages,
         [chat.messages, requestMessage, room.messageRequest],
     );
+    const sendMessage = chat.sendMessage;
     const handleSendMessage = useCallback(
         async (message: string) => {
-            const sent = await chat.sendMessage(message);
+            const sent = await sendMessage(message);
             if (sent) onMessageSent?.();
             return sent;
         },
-        [chat, onMessageSent],
+        [onMessageSent, sendMessage],
     );
 
     const isGroup = room.type === "group";
@@ -115,6 +128,7 @@ export default function ChatRoom({
                 participants={participants}
                 onSendMessage={handleSendMessage}
                 isResponding={requestAction.isResponding}
+                respondingTo={requestAction.respondingTo}
                 onRespondToRequest={requestAction.respond}
             >
                 <main
@@ -135,6 +149,15 @@ export default function ChatRoom({
                             status="error"
                             title="Request not updated"
                             description={requestAction.error}
+                        />
+                    )}
+                    {readState.error && (
+                        <StateView
+                            compact
+                            status="error"
+                            title="Conversation not marked as read"
+                            description={readState.error}
+                            onRetry={readState.retry}
                         />
                     )}
                     {room.messageRequest && visibleMessages.length === 0 ? (

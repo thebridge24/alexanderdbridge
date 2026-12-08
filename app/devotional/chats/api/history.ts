@@ -1,3 +1,4 @@
+import type { Person } from "../types/types";
 import type { ChatMessage } from "../types/types";
 import { fetchConversationMessages } from "./messages";
 import {
@@ -14,6 +15,7 @@ import {
 export interface ChatMessageSession {
     accessToken: string;
     userId: string;
+    currentUser: Person;
 }
 
 export async function fetchLatestChatMessages(

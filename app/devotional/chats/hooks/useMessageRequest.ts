@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getChatSession } from "../api/client";
 import { getChatErrorMessage } from "../utils/errors";
+import { invalidateChatDirectory } from "../api/cache";
 import { respondToMessageRequest } from "../api/requests";
 import type {
     MessageRequestResponse,
@@ -23,6 +24,7 @@ export default function useMessageRequest({
     const [error, setError] = useState<string>();
     const [isResponding, setIsResponding] = useState(false);
     const controllerRef = useRef<AbortController | null>(null);
+    const [respondingTo, setRespondingTo] = useState<MessageRequestResponse | null>(null);
 
     useEffect(
         () => () => {
@@ -37,6 +39,7 @@ export default function useMessageRequest({
 
             isRespondingRef.current = true;
             setIsResponding(true);
+            setRespondingTo(status);
             setError(undefined);
             const controller = new AbortController();
             controllerRef.current = controller;
@@ -51,6 +54,7 @@ export default function useMessageRequest({
                 );
                 if (controller.signal.aborted) return false;
 
+                invalidateChatDirectory(session.userId);
                 onResolved?.(conversation);
                 return true;
             } catch (responseFailure) {
@@ -65,6 +69,7 @@ export default function useMessageRequest({
             } finally {
                 isRespondingRef.current = false;
                 if (!controller.signal.aborted) setIsResponding(false);
+                if (!controller.signal.aborted) setRespondingTo(null);
                 if (controllerRef.current === controller) {
                     controllerRef.current = null;
                 }
@@ -73,5 +78,5 @@ export default function useMessageRequest({
         [onResolved, requestId],
     );
 
-    return { error, isResponding, respond };
+    return { error, isResponding, respondingTo, respond };
 }

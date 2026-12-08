@@ -6,6 +6,7 @@ import useChatSending from "./useChatSending";
 import { getChatSession } from "../api/client";
 import useMessagePaging from "./useMessagePaging";
 import { getChatErrorMessage } from "../utils/errors";
+import { mergeChatMessages } from "../utils/messages";
 import type { ChatDataStatus, ChatMessage } from "../types/types";
 import {
     fetchLatestChatMessages,
@@ -29,20 +30,12 @@ export default function useChatMessages(
     const [session, setSession] = useState<ChatMessageSession | null>(null);
 
     useEffect(() => {
-        if (!enabled) {
-            setError(undefined);
-            setMessages([]);
-            setNextCursor(null);
-            setStatus("ready");
-            return;
-        }
+        if (!enabled) return;
 
         const controller = new AbortController();
         let isCurrent = true;
 
         const loadMessages = async () => {
-            setError(undefined);
-
             try {
                 const currentSession = await getChatSession();
                 if (!isCurrent) return;
@@ -94,14 +87,31 @@ export default function useChatMessages(
         };
     }, [attempt, conversationId, enabled]);
 
+    const handlePending = useCallback((message: ChatMessage) => {
+        setMessages((current) => mergeChatMessages(current, [message]));
+    }, []);
+    const handleFailed = useCallback((pendingId: string) => {
+        setMessages((current) =>
+            current.filter((message) => message.id !== pendingId),
+        );
+    }, []);
     const handleSent = useCallback(
-        (message: ChatMessage, currentSession: ChatMessageSession) => {
+        (
+            message: ChatMessage,
+            currentSession: ChatMessageSession,
+            pendingId: string,
+        ) => {
             const cached = cacheSentChatMessage(
                 currentSession.userId,
                 conversationId,
                 message,
             );
-            setMessages(cached.messages);
+            setMessages((current) =>
+                mergeChatMessages(
+                    current.filter((item) => item.id !== pendingId),
+                    [message],
+                ),
+            );
             setNextCursor(cached.nextCursor);
             setError(undefined);
             setStatus("ready");
@@ -111,7 +121,9 @@ export default function useChatMessages(
     const sending = useChatSending({
         conversationId,
         enabled,
+        onPending: handlePending,
         onSent: handleSent,
+        onFailed: handleFailed,
     });
 
     const retry = useCallback(() => {
@@ -130,16 +142,16 @@ export default function useChatMessages(
     });
 
     return {
-        error,
+        error: enabled ? error : undefined,
         sendError: sending.error,
         isSending: sending.isSending,
         sendMessage: sending.sendMessage,
         isLoadingOlder: paging.isLoading,
         loadOlder: paging.loadOlder,
-        messages,
-        nextCursor,
+        messages: enabled ? messages : [],
+        nextCursor: enabled ? nextCursor : null,
         olderError: paging.error,
         retry,
-        status,
+        status: enabled ? status : "ready",
     };
 }

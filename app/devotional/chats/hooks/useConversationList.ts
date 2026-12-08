@@ -1,16 +1,28 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 
 import { getChatSession } from "../api/client";
 import type { ChatDataStatus } from "../types/types";
 import { getChatErrorMessage } from "../utils/errors";
-import { fetchConversations } from "../api/conversations";
 import { fetchMessageRequests } from "../api/requests";
+import { fetchConversations } from "../api/conversations";
 import type {
     ChatMessageRequest,
     ChatConversationSummary,
 } from "../types/api";
+import {
+    getCachedChatData,
+    setCachedChatData,
+    invalidateChatDirectory,
+} from "../api/cache";
+
+const DIRECTORY_CACHE_TTL = 30_000;
+
+interface ChatDirectoryCache {
+    conversations: ChatConversationSummary[];
+    messageRequests: ChatMessageRequest[];
+}
 
 export default function useConversationList() {
     const [attempt, setAttempt] = useState(0);
@@ -18,16 +30,34 @@ export default function useConversationList() {
     const [status, setStatus] = useState<ChatDataStatus>("loading");
     const [messageRequests, setMessageRequests] = useState<ChatMessageRequest[]>([]);
     const [conversations, setConversations] = useState<ChatConversationSummary[]>([]);
+    const userIdRef = useRef<string | null>(null);
 
     useEffect(() => {
-        const controller = new AbortController();
         let isCurrent = true;
+        const controller = new AbortController();
 
         const loadConversations = async () => {
-            setError(undefined);
-
             try {
                 const { accessToken, userId } = await getChatSession();
+                userIdRef.current = userId;
+                const cached = attempt === 0
+                    ? getCachedChatData<ChatDirectoryCache>(
+                        userId,
+                        "directory",
+                        DIRECTORY_CACHE_TTL,
+                    )
+                    : undefined;
+                if (cached) {
+                    setConversations(cached.conversations);
+                    setMessageRequests(cached.messageRequests);
+                    setStatus(
+                        cached.conversations.length || cached.messageRequests.length
+                            ? "ready"
+                            : "empty",
+                    );
+                    return;
+                }
+
                 const [result, requests] = await Promise.all([
                     fetchConversations(accessToken, controller.signal),
                     fetchMessageRequests(accessToken, controller.signal),
@@ -39,6 +69,16 @@ export default function useConversationList() {
                     (request) =>
                         request.status === "pending" &&
                         request.targetId.toLowerCase() === userId.toLowerCase(),
+                );
+                const directory = {
+                    conversations: result,
+                    messageRequests: incomingRequests,
+                };
+                setCachedChatData(
+                    userId,
+                    "directory",
+                    directory,
+                    DIRECTORY_CACHE_TTL,
                 );
                 setMessageRequests(incomingRequests);
                 setStatus(
@@ -64,6 +104,17 @@ export default function useConversationList() {
         };
     }, [attempt]);
 
+    const markConversationReadLocally = useCallback((conversationId: string) => {
+        invalidateChatDirectory(userIdRef.current ?? "");
+        setConversations((current) =>
+            current.map((conversation) =>
+                conversation.id === conversationId
+                    ? { ...conversation, unreadCount: 0 }
+                    : conversation,
+            ),
+        );
+    }, []);
+
     const refresh = useCallback(() => {
         setError(undefined);
         setStatus(
@@ -83,6 +134,7 @@ export default function useConversationList() {
     return {
         conversations,
         messageRequests,
+        markConversationReadLocally,
         error,
         isLoading: status === "loading",
         refresh,

@@ -12,13 +12,21 @@ import { sendConversationMessage } from "../api/messages";
 interface UseChatSendingOptions {
     conversationId: string;
     enabled: boolean;
-    onSent: (message: ChatMessage, session: ChatMessageSession) => void;
+    onPending: (message: ChatMessage) => void;
+    onSent: (
+        message: ChatMessage,
+        session: ChatMessageSession,
+        pendingId: string,
+    ) => void;
+    onFailed: (pendingId: string) => void;
 }
 
 export default function useChatSending({
     conversationId,
     enabled,
+    onPending,
     onSent,
+    onFailed,
 }: UseChatSendingOptions) {
     const [error, setError] = useState<string>();
     const [isSending, setIsSending] = useState(false);
@@ -42,9 +50,23 @@ export default function useChatSending({
             setError(undefined);
             const controller = new AbortController();
             controllerRef.current = controller;
+            let pendingId: string | undefined;
 
             try {
                 const session = await getChatSession();
+                if (controller.signal.aborted) return false;
+                pendingId = `pending:${crypto.randomUUID()}`;
+                onPending({
+                    id: pendingId,
+                    roomId: conversationId,
+                    sender: session.currentUser.name,
+                    content: trimmedBody,
+                    avatar: session.currentUser.avatar,
+                    isMine: true,
+                    timestamp: new Date(),
+                    deliveryStatus: "sending",
+                });
+
                 const sentMessage = await sendConversationMessage(
                     conversationId,
                     trimmedBody,
@@ -53,10 +75,16 @@ export default function useChatSending({
                 );
                 if (controller.signal.aborted) return false;
 
-                onSent(toChatMessage(sentMessage, session.userId), session);
+                onSent(
+                    toChatMessage(sentMessage, session.userId),
+                    session,
+                    pendingId,
+                );
+                pendingId = undefined;
                 return true;
             } catch (sendFailure) {
                 if (controller.signal.aborted) return false;
+                if (pendingId) onFailed(pendingId);
                 setError(
                     getChatErrorMessage(
                         sendFailure,
@@ -72,7 +100,7 @@ export default function useChatSending({
                 }
             }
         },
-        [conversationId, enabled, onSent],
+        [conversationId, enabled, onFailed, onPending, onSent],
     );
 
     return { error, isSending, sendMessage };

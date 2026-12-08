@@ -4,6 +4,7 @@ import type {
     ChatConversationSummary,
     GroupConversationSummary,
     DirectConversationSummary,
+    StartConversationResult,
 } from "../types/api";
 import { isChatUserPreview, isRecord } from "./validation";
 
@@ -97,4 +98,55 @@ export async function fetchConversations(
     }
 
     return data;
+}
+
+export async function startConversation(
+    targetUserId: string,
+    openingLine: string | undefined,
+    accessToken: string,
+    signal: AbortSignal,
+): Promise<StartConversationResult> {
+    const data = await requestChatApi(
+        "/conversations/start",
+        accessToken,
+        signal,
+        {
+            method: "POST",
+            body: {
+                targetUserId,
+                ...(openingLine ? { openingLine } : {}),
+            },
+        },
+    );
+
+    if (
+        isRecord(data) &&
+        data.requestSent === true &&
+        Object.keys(data).length === 1
+    ) {
+        return { requestSent: true };
+    }
+
+    if (!isChatConversationSummary(data)) {
+        throw new Error("The chat service returned an invalid start-conversation response.");
+    }
+
+    return data;
+}
+
+export async function markConversationRead(
+    conversationId: string,
+    accessToken: string,
+    signal: AbortSignal,
+): Promise<void> {
+    const data = await requestChatApi(
+        `/conversations/${encodeURIComponent(conversationId)}/read`,
+        accessToken,
+        signal,
+        { method: "PATCH" },
+    );
+
+    if (!isRecord(data) || data.read !== true) {
+        throw new Error("The chat service could not confirm the conversation read state.");
+    }
 }

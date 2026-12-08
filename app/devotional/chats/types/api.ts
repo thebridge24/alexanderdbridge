@@ -61,6 +61,10 @@ export type ChatConversationSummary =
     | DirectConversationSummary
     | GroupConversationSummary;
 
+export type StartConversationResult =
+    | ChatConversationSummary
+    | { requestSent: true };
+
 export interface ChatApiMessage {
     id: string;
     conversationId: string;
