@@ -62,7 +62,7 @@ export default function Direct() {
                         isLoading={page.isLoading}
                         onSelect={page.selectRoomById}
                         isRefreshing={page.dataStatus === "refreshing"}
-                        className="rounded-t-3xl border border-neutral-900"
+                        className="rounded-t-3xl border-t border-neutral-900"
                         emptyDescription="Your direct conversations will appear here."
                     />
                 </>

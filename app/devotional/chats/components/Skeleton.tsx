@@ -1,5 +1,52 @@
 import { motion } from "framer-motion";
-import { tileItemVariants } from "../types/animations";
+import {
+    messageListVariants,
+    tileItemVariants,
+    messageBubbleVariants,
+} from "../types/animations";
+
+const messageSkeletons = [
+    { isMine: true, width: "w-36" },
+    { isMine: true, width: "w-56" },
+    { isMine: false, width: "w-40" },
+    { isMine: false, width: "w-48" },
+];
+
+export function MessageBubblesSkeleton({ isGroup }: { isGroup: boolean }) {
+    return (
+        <motion.div
+            role="status"
+            initial="hidden"
+            animate="visible"
+            aria-label="Loading messages"
+            variants={messageListVariants}
+            className="flex flex-col gap-4"
+        >
+            {messageSkeletons.map((message) => (
+                <motion.div
+                    aria-hidden="true"
+                    variants={messageBubbleVariants}
+                    key={`${message.isMine}-${message.width}`}
+                    className={`relative flex w-fit max-w-[82%] flex-col gap-2 rounded-2xl px-3 py-2 ${message.isMine
+                            ? "ml-auto rounded-br-sm bg-[#800020]/70"
+                            : "mr-auto rounded-bl-sm bg-neutral-900"
+                        }`}
+                >
+                    <div className={`h-3 rounded-full bg-neutral-700/80 animate-pulse ${message.width}`} />
+
+                    {isGroup && !message.isMine && (
+                        <div className="flex items-center gap-1.5 pt-1">
+                            <div className="size-6 rounded-full bg-neutral-700 animate-pulse" />
+                            <div className="h-2.5 w-16 rounded-full bg-neutral-700 animate-pulse" />
+                        </div>
+                    )}
+
+                    <div className="ml-auto h-2 w-10 rounded-full bg-neutral-700/70 animate-pulse" />
+                </motion.div>
+            ))}
+        </motion.div>
+    );
+}
 
 export function ChatTileSkeleton() {
     return (

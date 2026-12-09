@@ -7,14 +7,16 @@ import { motion } from "framer-motion";
 import Preloader from "@/app/components/ui/Preloader";
 import { BsCheck2, BsCheck2All } from "react-icons/bs";
 import type { MessageBubbleProps } from "../types/props";
+import { messageBubbleVariants } from "../types/animations";
 
 export default function MessageBubble({ message, isGroup }: MessageBubbleProps) {
     const showSender = isGroup && !message.isMine;
 
     return (
         <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial="hidden"
+            animate="visible"
+            variants={messageBubbleVariants}
             className={`
                 relative z-10 flex w-fit max-w-[82%] min-w-0 flex-col rounded-2xl px-3 py-1.5 
                 ${message.isMine ? "ml-auto bg-[#800020] text-white rounded-br-sm"
