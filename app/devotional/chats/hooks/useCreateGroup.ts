@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { getChatSession } from "../api/client";
 import { createChatGroup } from "../api/groups";
-import { invalidateChatDirectory } from "../api/cache";
-import type { GroupConversationSummary } from "../types/api";
 import type { NewGroupData } from "../types/types";
 import { getChatErrorMessage } from "../utils/errors";
+import { invalidateChatDirectory } from "../api/cache";
+import type { GroupConversationSummary } from "../types/api";
 
 export default function useCreateGroup(
     onCreated: (group: GroupConversationSummary) => void,
@@ -23,11 +23,6 @@ export default function useCreateGroup(
     return useCallback(
         async (data: NewGroupData) => {
             if (isCreatingRef.current) return;
-            if (data.avatar) {
-                throw new Error(
-                    "Remove the selected image; group image uploads are not supported yet.",
-                );
-            }
             if (data.scheduledDate) {
                 throw new Error(
                     "Turn off meeting scheduling; the chat backend does not support scheduled groups yet.",
@@ -43,6 +38,7 @@ export default function useCreateGroup(
                 const group = await createChatGroup(
                     {
                         name: data.name,
+                        avatar: data.avatar,
                         description: data.description,
                         memberIds: data.memberIds,
                         visibility: data.visibility,

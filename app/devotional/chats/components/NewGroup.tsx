@@ -124,15 +124,15 @@ export default function NewGroup({
 
                         <input
                             type="file"
-                            accept="image/*"
                             ref={imageInput}
                             className="hidden"
                             onChange={handleImageChange}
+                            accept="image/jpeg,image/png,image/webp"
                         />
                     </label>
                     {avatar && (
                         <div className="flex items-center justify-center gap-2 text-[11px] text-neutral-400">
-                            <span>Group image uploads are not supported yet.</span>
+                            <span>{avatar.name} will be used as the group image.</span>
                             <button
                                 type="button"
                                 onClick={() => {

@@ -1,12 +1,16 @@
 import { requestChatApi } from "./client";
+import {
+    isRecord,
+    isChatReadReceipt,
+    isChatUserPreview,
+} from "./validation";
 import type {
     ChatLastMessage,
     ChatConversationSummary,
+    StartConversationResult,
     GroupConversationSummary,
     DirectConversationSummary,
-    StartConversationResult,
 } from "../types/api";
-import { isChatUserPreview, isRecord } from "./validation";
 
 function isLastMessage(value: unknown): value is ChatLastMessage | null {
     return (
@@ -16,7 +20,8 @@ function isLastMessage(value: unknown): value is ChatLastMessage | null {
             typeof value.body === "string" &&
             typeof value.senderId === "string" &&
             typeof value.createdAt === "string" &&
-            Number.isFinite(Date.parse(value.createdAt)))
+            Number.isFinite(Date.parse(value.createdAt)) &&
+            isChatReadReceipt(value))
     );
 }
 

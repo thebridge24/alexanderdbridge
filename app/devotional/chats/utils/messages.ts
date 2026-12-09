@@ -13,7 +13,7 @@ export function toChatMessage(
         avatar: message.sender.avatarUrl ?? undefined,
         isMine: message.senderId === currentUserId,
         timestamp: new Date(message.createdAt),
-        deliveryStatus: "sent",
+        deliveryStatus: message.isRead ? "read" : "sent",
     };
 }
 
@@ -53,24 +53,4 @@ export function mergeChatMessages(
         messagesById.set(message.id, message);
     }
     return sortChatMessages([...messagesById.values()]);
-}
-
-export function applyReadReceipt(
-    messages: ChatMessage[],
-    readThroughAt: string | null,
-) {
-    if (!readThroughAt || !Number.isFinite(Date.parse(readThroughAt))) {
-        return messages;
-    }
-
-    const readTime = Date.parse(readThroughAt);
-    return messages.map((message) => {
-        if (!message.isMine || message.deliveryStatus === "sending") {
-            return message;
-        }
-
-        const deliveryStatus: ChatMessage["deliveryStatus"] =
-            message.timestamp.getTime() <= readTime ? "read" : "sent";
-        return { ...message, deliveryStatus };
-    });
 }

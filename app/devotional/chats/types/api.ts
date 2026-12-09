@@ -16,7 +16,13 @@ export interface ChatUserPreview {
     avatarUrl: string | null;
 }
 
-export interface ChatLastMessage {
+export interface ChatReadReceipt {
+    isRead: boolean;
+    readByCount: number;
+    recipientCount: number;
+}
+
+export interface ChatLastMessage extends ChatReadReceipt {
     id: string;
     body: string;
     senderId: string;
@@ -65,7 +71,7 @@ export type StartConversationResult =
     | ChatConversationSummary
     | { requestSent: true };
 
-export interface ChatApiMessage {
+export interface ChatApiMessage extends ChatReadReceipt {
     id: string;
     conversationId: string;
     senderId: string;

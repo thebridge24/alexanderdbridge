@@ -1,6 +1,6 @@
 import { requestChatApi } from "./client";
-import { isChatConversationSummary } from "./conversations";
 import { isChatUserPreview, isRecord } from "./validation";
+import { isChatConversationSummary } from "./conversations";
 import type {
     ChatMessageRequest,
     MessageRequestResponse,

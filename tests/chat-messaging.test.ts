@@ -1,12 +1,22 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { sendConversationMessage } from "../app/devotional/chats/api/messages";
-import { respondToMessageRequest } from "../app/devotional/chats/api/requests";
 import { createChatGroup } from "../app/devotional/chats/api/groups";
-import { fetchConversationReadThrough } from "../app/devotional/chats/api/readReceipts";
-import { applyReadReceipt } from "../app/devotional/chats/utils/messages";
-import type { ChatMessage } from "../app/devotional/chats/types/types";
+import { toChatMessage } from "../app/devotional/chats/utils/messages";
+import { respondToMessageRequest } from "../app/devotional/chats/api/requests";
+import {
+    sendConversationMessage,
+    fetchConversationMessages,
+} from "../app/devotional/chats/api/messages";
+import {
+    toChatTile,
+    toSearchItem,
+    toGroupChatTile,
+} from "../app/devotional/chats/utils/conversations";
+import type {
+    DirectConversationSummary,
+    PrivateGroupConversationSummary,
+} from "../app/devotional/chats/types/api";
 
 const message = {
     id: "message-id",
@@ -16,6 +26,9 @@ const message = {
     createdAt: "2026-12-08T09:00:00.000Z",
     editedAt: null,
     isDeleted: false,
+    isRead: true,
+    readByCount: 1,
+    recipientCount: 1,
     sender: {
         id: "user-id",
         displayName: "Test User",
@@ -146,6 +159,7 @@ test("creating a group posts the backend group payload", async (t) => {
             description: "Weekly study",
             memberIds: ["member-id"],
             visibility: "private",
+            avatar: null,
         },
         "access-token",
         new AbortController().signal,
@@ -160,73 +174,144 @@ test("creating a group posts the backend group payload", async (t) => {
     });
 });
 
-test("read receipts use the read-through timestamp returned by chat API", async (t) => {
+test("message pages send the cursor using the backend before parameter", async (t) => {
     const originalFetch = globalThis.fetch;
-    globalThis.fetch = async () =>
-        new Response(
+    let requestUrl = "";
+    globalThis.fetch = async (input) => {
+        requestUrl = String(input);
+        return new Response(
             JSON.stringify({
                 success: true,
-                data: { readThroughAt: "2026-12-08T09:00:00.000Z" },
+                data: { items: [message], nextCursor: null },
             }),
             { headers: { "Content-Type": "application/json" } },
         );
+    };
     t.after(() => {
         globalThis.fetch = originalFetch;
     });
 
-    const result = await fetchConversationReadThrough(
+    const result = await fetchConversationMessages(
         "conversation-id",
+        "access-token",
+        new AbortController().signal,
+        "2026-12-08T08%3A00%3A00.000Z~older-id",
+    );
+
+    const url = new URL(requestUrl, "http://localhost");
+    assert.equal(url.searchParams.get("limit"), "50");
+    assert.equal(url.searchParams.get("before"), "2026-12-08T08%3A00%3A00.000Z~older-id");
+    assert.equal(url.searchParams.has("cursor"), false);
+    assert.equal(result.items[0].isRead, true);
+});
+
+test("message bubbles use the backend isRead value", () => {
+    const readMessage = toChatMessage(message, "user-id");
+    const unreadMessage = toChatMessage(
+        { ...message, isRead: false, readByCount: 0 },
+        "user-id",
+    );
+
+    assert.equal(readMessage.deliveryStatus, "read");
+    assert.equal(unreadMessage.deliveryStatus, "sent");
+});
+
+test("conversation tiles use backend read receipts and group avatar URLs", () => {
+    const directSummary: DirectConversationSummary = {
+        ...conversation,
+        lastMessage: {
+            id: "last-message",
+            body: "Latest",
+            senderId: "user-id",
+            createdAt: "2026-12-08T09:00:00.000Z",
+            isRead: false,
+            readByCount: 0,
+            recipientCount: 1,
+        },
+    };
+    const groupSummary: PrivateGroupConversationSummary = {
+        id: "group-id",
+        type: "group",
+        createdAt: "2026-12-08T09:00:00.000Z",
+        updatedAt: "2026-12-08T09:00:00.000Z",
+        unreadCount: 0,
+        lastMessage: {
+            id: "group-message",
+            body: "Latest group message",
+            senderId: "member-id",
+            createdAt: "2026-12-08T09:00:00.000Z",
+            isRead: false,
+            readByCount: 0,
+            recipientCount: 2,
+        },
+        name: "Study group",
+        avatarUrl: "https://example.supabase.co/storage/v1/object/public/chat-group-avatars/group.png",
+        participantCount: 2,
+        visibility: "private",
+        participants: [
+            { id: "member-id", displayName: "Member", avatarUrl: null },
+            { id: "user-id", displayName: "You", avatarUrl: null },
+        ],
+    };
+
+    assert.equal(toChatTile(directSummary).isRead, false);
+    assert.equal(toGroupChatTile(groupSummary).isRead, false);
+    assert.equal(toGroupChatTile(groupSummary).avatar, groupSummary.avatarUrl);
+    assert.equal(toSearchItem(groupSummary).avatar, groupSummary.avatarUrl);
+});
+
+test("creating a group with an avatar sends multipart fields without overriding its boundary", async (t) => {
+    const group = {
+        id: "group-id",
+        type: "group",
+        createdAt: "2026-12-08T09:00:00.000Z",
+        updatedAt: "2026-12-08T09:00:00.000Z",
+        unreadCount: 0,
+        lastMessage: null,
+        name: "Study group",
+        avatarUrl: "https://example.supabase.co/storage/v1/object/public/chat-group-avatars/group.png",
+        participantCount: 2,
+        visibility: "private",
+        participants: [
+            { id: "member-id", displayName: "Member", avatarUrl: null },
+        ],
+    };
+    const originalFetch = globalThis.fetch;
+    let requestInit: RequestInit | undefined;
+    globalThis.fetch = async (_input, init) => {
+        requestInit = init;
+        return new Response(JSON.stringify({ success: true, data: group }), {
+            status: 201,
+            headers: { "Content-Type": "application/json" },
+        });
+    };
+    t.after(() => {
+        globalThis.fetch = originalFetch;
+    });
+
+    const avatar = new File(["image"], "group.png", { type: "image/png" });
+    const result = await createChatGroup(
+        {
+            name: "Study group",
+            description: "Weekly study",
+            memberIds: ["member-id"],
+            visibility: "private",
+            avatar,
+        },
         "access-token",
         new AbortController().signal,
     );
 
-    assert.equal(result, "2026-12-08T09:00:00.000Z");
-});
-
-test("read receipts mark only own messages through the receipt timestamp", () => {
-    const messages: ChatMessage[] = [
-        {
-            id: "sent",
-            roomId: "conversation-id",
-            sender: "You",
-            content: "Sent",
-            isMine: true,
-            timestamp: new Date("2026-12-08T08:59:00.000Z"),
-        },
-        {
-            id: "unread",
-            roomId: "conversation-id",
-            sender: "You",
-            content: "Not yet read",
-            isMine: true,
-            timestamp: new Date("2026-12-08T09:01:00.000Z"),
-        },
-        {
-            id: "incoming",
-            roomId: "conversation-id",
-            sender: "Other",
-            content: "Incoming",
-            isMine: false,
-            timestamp: new Date("2026-12-08T08:58:00.000Z"),
-        },
-        {
-            id: "sending",
-            roomId: "conversation-id",
-            sender: "You",
-            content: "Still sending",
-            isMine: true,
-            timestamp: new Date("2026-12-08T08:57:00.000Z"),
-            deliveryStatus: "sending",
-        },
-    ];
-
-    const result = applyReadReceipt(
-        messages,
-        "2026-12-08T09:00:00.000Z",
+    assert.equal(result.avatarUrl, group.avatarUrl);
+    const body = requestInit?.body;
+    assert.ok(body instanceof FormData);
+    assert.equal(body.get("name"), "Study group");
+    assert.equal(body.get("description"), "Weekly study");
+    assert.equal(body.get("memberIds"), '["member-id"]');
+    assert.equal(body.get("visibility"), "private");
+    assert.equal(body.get("avatar"), avatar);
+    assert.equal(
+        (requestInit?.headers as Record<string, string>)["Content-Type"],
+        undefined,
     );
-
-    assert.equal(result[0].deliveryStatus, "read");
-    assert.equal(result[1].deliveryStatus, "sent");
-    assert.equal(result[2].deliveryStatus, undefined);
-    assert.equal(result[3].deliveryStatus, "sending");
 });

@@ -4,23 +4,19 @@ import Image from "next/image";
 import { BsSend } from "react-icons/bs";
 import { useCallback, useMemo, useRef, useEffect, useLayoutEffect } from "react";
 
-import type { ChatRoomProps } from "../types/props";
-import {
-    applyReadReceipt,
-    toMessageRequestChatMessage,
-} from "../utils/messages";
-import {
-    useChatTheme,
-    useChatMessages,
-    useReadReceipts,
-    useMessageRequest,
-    useConversationRead,
-} from "../hooks";
-
 import Drawer from "./Drawer";
 import StateView from "./StateView";
 import ChatLayout from "./ChatLayout";
 import MessageBubble from "./MessageBubble";
+
+import type { ChatRoomProps } from "../types/props";
+import { toMessageRequestChatMessage } from "../utils/messages";
+import {
+    useChatTheme,
+    useChatMessages,
+    useMessageRequest,
+    useConversationRead,
+} from "../hooks";
 
 export default function ChatRoom({
     room,
@@ -51,23 +47,14 @@ export default function ChatRoom({
         status: chat.status,
         onRead: onConversationRead,
     });
-    const readReceipts = useReadReceipts({
-        conversationId: room.id,
-        enabled: !room.messageRequest,
-        status: chat.status,
-    });
     const requestMessage = useMemo(
         () => toMessageRequestChatMessage(room),
         [room],
     );
     const visibleMessages = useMemo(() => {
-        const messages = requestMessage
-            ? [requestMessage]
-            : room.messageRequest
-                ? []
-                : chat.messages;
-        return applyReadReceipt(messages, readReceipts.readThroughAt);
-    }, [chat.messages, readReceipts.readThroughAt, requestMessage, room.messageRequest]);
+        if (requestMessage) return [requestMessage];
+        return room.messageRequest ? [] : chat.messages;
+    }, [chat.messages, requestMessage, room.messageRequest]);
     const visibleMessageIds = JSON.stringify(
         visibleMessages.map((message) => message.id),
     );
@@ -174,14 +161,6 @@ export default function ChatRoom({
                             onRetry={readState.retry}
                             description={readState.error}
                             title="Conversation not marked as read"
-                        />
-                    )}
-                    {readReceipts.error && (
-                        <StateView
-                            compact
-                            status="error"
-                            description={readReceipts.error}
-                            title="Read receipts unavailable"
                         />
                     )}
                     {room.messageRequest && visibleMessages.length === 0 ? (

@@ -50,13 +50,13 @@ export default function useConversationRead({
             try {
                 const session = await getChatSession();
                 if (!isCurrent) return;
-                onReadRef.current?.();
                 await markConversationRead(
                     conversationId,
                     session.accessToken,
                     controller.signal,
                 );
                 if (!isCurrent) return;
+                onReadRef.current?.();
                 setError(undefined);
             } catch (readFailure) {
                 if (!isCurrent || controller.signal.aborted) return;

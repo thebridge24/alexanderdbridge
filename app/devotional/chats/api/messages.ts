@@ -1,9 +1,13 @@
 import { requestChatApi } from "./client";
-import { isChatUserPreview, isRecord } from "./validation";
 import type {
     ChatApiMessage,
     ChatMessagePage,
 } from "../types/api";
+import {
+    isRecord,
+    isChatReadReceipt,
+    isChatUserPreview,
+} from "./validation";
 
 function isChatApiMessage(value: unknown): value is ChatApiMessage {
     return (
@@ -16,6 +20,7 @@ function isChatApiMessage(value: unknown): value is ChatApiMessage {
         Number.isFinite(Date.parse(value.createdAt)) &&
         (typeof value.editedAt === "string" || value.editedAt === null) &&
         typeof value.isDeleted === "boolean" &&
+        isChatReadReceipt(value) &&
         isChatUserPreview(value.sender)
     );
 }
@@ -35,11 +40,10 @@ export async function fetchConversationMessages(
     signal: AbortSignal,
     cursor?: string,
 ): Promise<ChatMessagePage> {
-    const query = cursor
-        ? `?cursor=${encodeURIComponent(cursor)}`
-        : "";
+    const query = new URLSearchParams({ limit: "50" });
+    if (cursor) query.set("before", cursor);
     const data = await requestChatApi(
-        `/conversations/${encodeURIComponent(conversationId)}/messages${query}`,
+        `/conversations/${encodeURIComponent(conversationId)}/messages?${query}`,
         accessToken,
         signal,
     );

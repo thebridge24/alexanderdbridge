@@ -66,7 +66,7 @@ export function toChatTile(
         unread: summary.unreadCount,
         message: summary.lastMessage?.body ?? "",
         timestamp: getTimestamp(summary),
-        isRead: summary.unreadCount === 0,
+        isRead: summary.lastMessage?.isRead ?? false,
     };
 }
 
@@ -102,7 +102,7 @@ export function toGroupChatTile(
         avatar: tile.avatar,
         groupName: tile.name,
         message: tile.lastMessage,
-        isRead: tile.unread === 0,
         timestamp: getTimestamp(summary),
+        isRead: summary.lastMessage?.isRead ?? false,
     };
 }

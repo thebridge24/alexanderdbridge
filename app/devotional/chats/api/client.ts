@@ -44,18 +44,24 @@ export async function requestChatApi(
         allowMissingData?: boolean;
     } = {},
 ): Promise<unknown> {
+    const isFormData =
+        typeof FormData !== "undefined" && options.body instanceof FormData;
+    const body =
+        options.body === undefined
+            ? undefined
+            : typeof FormData !== "undefined" &&
+                options.body instanceof FormData
+                ? options.body
+                : JSON.stringify(options.body);
     const response = await fetch(`/api/chat${path}`, {
         method: options.method,
         headers: {
             Authorization: `Bearer ${accessToken}`,
-            ...(options.body === undefined
+            ...(options.body === undefined || isFormData
                 ? {}
                 : { "Content-Type": "application/json" }),
         },
-        body:
-            options.body === undefined
-                ? undefined
-                : JSON.stringify(options.body),
+        body,
         signal,
         cache: "no-store",
     });
