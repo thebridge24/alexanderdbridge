@@ -5,12 +5,16 @@ import { BsSend } from "react-icons/bs";
 import { useCallback, useMemo, useRef, useEffect, useLayoutEffect } from "react";
 
 import type { ChatRoomProps } from "../types/props";
-import { toMessageRequestChatMessage } from "../utils/messages";
 import {
-    useChatMessages,
+    applyReadReceipt,
+    toMessageRequestChatMessage,
+} from "../utils/messages";
+import {
     useChatTheme,
-    useConversationRead,
+    useChatMessages,
+    useReadReceipts,
     useMessageRequest,
+    useConversationRead,
 } from "../hooks";
 
 import Drawer from "./Drawer";
@@ -23,37 +27,49 @@ export default function ChatRoom({
     onClose,
     participants,
     onMessageSent,
-    onMessageRequestResolved,
     onConversationRead,
+    onMessageRequestResolved,
 }: ChatRoomProps) {
     const chatTheme = useChatTheme();
     const skipAutoScrollRef = useRef(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const messagesContainerRef = useRef<HTMLElement>(null);
-    const previousScrollRef = useRef<{ height: number; top: number } | null>(null);
     const chat = useChatMessages(room.id, !room.messageRequest);
+    const previousScrollRef = useRef<{ height: number; top: number } | null>(null);
+
+    const lastMessageId = chat.messages.length
+        ? chat.messages[chat.messages.length - 1].id
+        : null;
     const requestAction = useMessageRequest({
         requestId: room.messageRequest?.id,
         onResolved: onMessageRequestResolved,
     });
     const readState = useConversationRead({
         conversationId: room.id,
+        lastMessageId,
         enabled: !room.messageRequest,
         status: chat.status,
         onRead: onConversationRead,
+    });
+    const readReceipts = useReadReceipts({
+        conversationId: room.id,
+        enabled: !room.messageRequest,
+        status: chat.status,
     });
     const requestMessage = useMemo(
         () => toMessageRequestChatMessage(room),
         [room],
     );
-    const visibleMessages = useMemo(
-        () =>
-            requestMessage
-                ? [requestMessage]
-                : room.messageRequest
-                    ? []
-                    : chat.messages,
-        [chat.messages, requestMessage, room.messageRequest],
+    const visibleMessages = useMemo(() => {
+        const messages = requestMessage
+            ? [requestMessage]
+            : room.messageRequest
+                ? []
+                : chat.messages;
+        return applyReadReceipt(messages, readReceipts.readThroughAt);
+    }, [chat.messages, readReceipts.readThroughAt, requestMessage, room.messageRequest]);
+    const visibleMessageIds = JSON.stringify(
+        visibleMessages.map((message) => message.id),
     );
     const sendMessage = chat.sendMessage;
     const handleSendMessage = useCallback(
@@ -77,7 +93,7 @@ export default function ChatRoom({
         messagesEndRef.current?.scrollIntoView({
             behavior: "smooth",
         });
-    }, [visibleMessages]);
+    }, [visibleMessageIds]);
 
     useLayoutEffect(() => {
         const previousScroll = previousScrollRef.current;
@@ -155,9 +171,17 @@ export default function ChatRoom({
                         <StateView
                             compact
                             status="error"
-                            title="Conversation not marked as read"
-                            description={readState.error}
                             onRetry={readState.retry}
+                            description={readState.error}
+                            title="Conversation not marked as read"
+                        />
+                    )}
+                    {readReceipts.error && (
+                        <StateView
+                            compact
+                            status="error"
+                            description={readReceipts.error}
+                            title="Read receipts unavailable"
                         />
                     )}
                     {room.messageRequest && visibleMessages.length === 0 ? (

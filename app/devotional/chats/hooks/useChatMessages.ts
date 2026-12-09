@@ -140,7 +140,6 @@ export default function useChatMessages(
         setMessages,
         setNextCursor,
     });
-
     return {
         error: enabled ? error : undefined,
         sendError: sending.error,

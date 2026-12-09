@@ -16,9 +16,11 @@ export interface NewChatData {
 
 export interface NewGroupData {
     name: string;
+    description: string;
     avatar: File | null;
     memberIds: string[];
     visibility: GroupVisibility;
+    scheduledDate: string | null;
 }
 
 export interface Person {

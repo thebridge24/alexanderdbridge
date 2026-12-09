@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getChatSession } from "../api/client";
-import { markConversationRead } from "../api/conversations";
-import { getChatErrorMessage } from "../utils/errors";
 import type { ChatDataStatus } from "../types/types";
+import { getChatErrorMessage } from "../utils/errors";
+import { markConversationRead } from "../api/conversations";
 
 interface UseConversationReadOptions {
     conversationId: string;
+    lastMessageId: string | null;
     enabled: boolean;
     status: ChatDataStatus;
     onRead?: () => void;
@@ -16,30 +17,40 @@ interface UseConversationReadOptions {
 
 export default function useConversationRead({
     conversationId,
+    lastMessageId,
     enabled,
     status,
     onRead,
 }: UseConversationReadOptions) {
     const [attempt, setAttempt] = useState(0);
     const [error, setError] = useState<string>();
-    const attemptedConversationRef = useRef<string>();
+    const attemptedConversationRef = useRef<string | undefined>(undefined);
+    const onReadRef = useRef(onRead);
+
+    useEffect(() => {
+        onReadRef.current = onRead;
+    }, [onRead]);
 
     useEffect(() => {
         if (
             !enabled ||
             (status !== "ready" && status !== "empty") ||
-            attemptedConversationRef.current === conversationId
+            attemptedConversationRef.current ===
+                `${conversationId}:${lastMessageId ?? ""}`
         ) {
             return;
         }
 
-        attemptedConversationRef.current = conversationId;
+        attemptedConversationRef.current =
+            `${conversationId}:${lastMessageId ?? ""}`;
         const controller = new AbortController();
         let isCurrent = true;
 
         const updateReadState = async () => {
             try {
                 const session = await getChatSession();
+                if (!isCurrent) return;
+                onReadRef.current?.();
                 await markConversationRead(
                     conversationId,
                     session.accessToken,
@@ -47,7 +58,6 @@ export default function useConversationRead({
                 );
                 if (!isCurrent) return;
                 setError(undefined);
-                onRead?.();
             } catch (readFailure) {
                 if (!isCurrent || controller.signal.aborted) return;
                 setError(
@@ -65,7 +75,7 @@ export default function useConversationRead({
             isCurrent = false;
             controller.abort();
         };
-    }, [attempt, conversationId, enabled, onRead, status]);
+    }, [attempt, conversationId, enabled, lastMessageId, status]);
 
     const retry = useCallback(() => {
         attemptedConversationRef.current = undefined;

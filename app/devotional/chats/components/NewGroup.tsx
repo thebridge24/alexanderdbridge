@@ -90,9 +90,11 @@ export default function NewGroup({
         try {
             await onCreate({
                 name: trimmedName,
+                description: description.trim(),
                 avatar,
                 memberIds: selectedIds,
                 visibility,
+                scheduledDate,
             });
             handleClose();
         } catch (createError) {
@@ -128,6 +130,21 @@ export default function NewGroup({
                             onChange={handleImageChange}
                         />
                     </label>
+                    {avatar && (
+                        <div className="flex items-center justify-center gap-2 text-[11px] text-neutral-400">
+                            <span>Group image uploads are not supported yet.</span>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setAvatar(null);
+                                    if (imageInput.current) imageInput.current.value = "";
+                                }}
+                                className="text-neutral-200 underline underline-offset-2"
+                            >
+                                Remove image
+                            </button>
+                        </div>
+                    )}
 
                     <div className="overflow-hidden rounded-3xl border border-neutral-800/70 bg-neutral-900">
                         <label className="flex items-center gap-3.5 px-4 py-3.5">

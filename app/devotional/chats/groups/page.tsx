@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useChatPage, useChatPeople } from "../hooks";
+import { useChatPage, useChatPeople, useCreateGroup } from "../hooks";
 
 import {
     Header,
@@ -18,6 +18,7 @@ export default function Groups() {
 
     const page = useChatPage();
     const availablePeople = useChatPeople(isNewOpen);
+    const createGroup = useCreateGroup(page.onConversationStarted);
 
     return (
         <div>
@@ -59,17 +60,13 @@ export default function Groups() {
 
             <NewGroup
                 isOpen={isNewOpen}
+                onCreate={createGroup}
                 error={availablePeople.error}
                 onRetry={availablePeople.retry}
                 members={availablePeople.members}
                 onClose={() => setIsNewOpen(false)}
                 isLoading={availablePeople.isLoading}
                 currentUser={availablePeople.currentUser}
-                onCreate={() => {
-                    throw new Error(
-                        "Group creation is not connected to a group-creation flow yet.",
-                    );
-                }}
             />
 
             <ChatSearch

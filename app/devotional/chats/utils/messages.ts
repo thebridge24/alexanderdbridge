@@ -54,3 +54,23 @@ export function mergeChatMessages(
     }
     return sortChatMessages([...messagesById.values()]);
 }
+
+export function applyReadReceipt(
+    messages: ChatMessage[],
+    readThroughAt: string | null,
+) {
+    if (!readThroughAt || !Number.isFinite(Date.parse(readThroughAt))) {
+        return messages;
+    }
+
+    const readTime = Date.parse(readThroughAt);
+    return messages.map((message) => {
+        if (!message.isMine || message.deliveryStatus === "sending") {
+            return message;
+        }
+
+        const deliveryStatus: ChatMessage["deliveryStatus"] =
+            message.timestamp.getTime() <= readTime ? "read" : "sent";
+        return { ...message, deliveryStatus };
+    });
+}

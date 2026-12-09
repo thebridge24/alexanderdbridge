@@ -34,7 +34,7 @@ export default function useChatPeople(enabled: boolean) {
         setIsLoaded(false);
         if (currentUser?.id) invalidateChatData(currentUser.id, "people");
         setAttempt((current) => current + 1);
-    }, [currentUser?.id]);
+    }, [currentUser]);
 
     useEffect(() => {
         if (!enabled || isLoaded) return;
