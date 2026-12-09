@@ -2,8 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { createChatGroup } from "../app/devotional/chats/api/groups";
-import { toChatMessage } from "../app/devotional/chats/utils/messages";
 import { respondToMessageRequest } from "../app/devotional/chats/api/requests";
+import {
+    toChatMessage,
+    groupMessagesByDay,
+} from "../app/devotional/chats/utils/messages";
 import {
     sendConversationMessage,
     fetchConversationMessages,
@@ -216,6 +219,30 @@ test("message bubbles use the backend isRead value", () => {
     assert.equal(unreadMessage.deliveryStatus, "sent");
 });
 
+test("messages are grouped under local Today, Yesterday, and date headings", () => {
+    const messages = [
+        new Date(2026, 11, 7, 9),
+        new Date(2026, 11, 8, 9),
+        new Date(2026, 11, 9, 9),
+        new Date(2026, 11, 9, 11),
+    ].map((timestamp, index) => ({
+        id: `message-${index}`,
+        roomId: "conversation-id",
+        sender: "Test User",
+        content: "Hello",
+        isMine: false,
+        timestamp,
+    }));
+
+    const groups = groupMessagesByDay(messages, new Date(2026, 11, 9, 12));
+
+    assert.equal(groups.length, 3);
+    assert.match(groups[0].label, /December 7/);
+    assert.equal(groups[1].label, "Yesterday");
+    assert.equal(groups[2].label, "Today");
+    assert.equal(groups[2].messages.length, 2);
+});
+
 test("conversation tiles use backend read receipts and group avatar URLs", () => {
     const directSummary: DirectConversationSummary = {
         ...conversation,
@@ -255,6 +282,10 @@ test("conversation tiles use backend read receipts and group avatar URLs", () =>
     };
 
     assert.equal(toChatTile(directSummary).isRead, false);
+    assert.equal(
+        toSearchItem(directSummary).sender,
+        directSummary.otherParticipant.displayName,
+    );
     assert.equal(toGroupChatTile(groupSummary).isRead, false);
     assert.equal(toGroupChatTile(groupSummary).avatar, groupSummary.avatarUrl);
     assert.equal(toSearchItem(groupSummary).avatar, groupSummary.avatarUrl);

@@ -27,7 +27,9 @@ export default function ChatLayout({
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
     const isGroup = room.type === "group";
-    const roomName = room.groupName ?? room.sender;
+    const roomName = isGroup
+        ? room.groupName ?? room.sender
+        : room.sender;
 
     const handleSend = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();

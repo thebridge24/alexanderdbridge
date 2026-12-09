@@ -2,15 +2,26 @@
 
 import Image from "next/image";
 import { BsSend } from "react-icons/bs";
-import { useCallback, useMemo, useRef, useEffect, useLayoutEffect } from "react";
+import {
+    useRef,
+    useMemo,
+    Fragment,
+    useEffect,
+    useCallback,
+    useLayoutEffect,
+} from "react";
 
 import Drawer from "./Drawer";
 import StateView from "./StateView";
 import ChatLayout from "./ChatLayout";
 import MessageBubble from "./MessageBubble";
+import { MessageBubblesSkeleton } from "./Skeleton";
 
 import type { ChatRoomProps } from "../types/props";
-import { toMessageRequestChatMessage } from "../utils/messages";
+import {
+    groupMessagesByDay,
+    toMessageRequestChatMessage,
+} from "../utils/messages";
 import {
     useChatTheme,
     useChatMessages,
@@ -55,6 +66,10 @@ export default function ChatRoom({
         if (requestMessage) return [requestMessage];
         return room.messageRequest ? [] : chat.messages;
     }, [chat.messages, requestMessage, room.messageRequest]);
+    const messageGroups = useMemo(
+        () => groupMessagesByDay(visibleMessages),
+        [visibleMessages],
+    );
     const visibleMessageIds = JSON.stringify(
         visibleMessages.map((message) => message.id),
     );
@@ -182,10 +197,7 @@ export default function ChatRoom({
                         </div>
                     ) : visibleMessages.length === 0 &&
                         chat.status === "loading" ? (
-                        <StateView
-                            status="loading"
-                            title="Loading messages..."
-                        />
+                        <MessageBubblesSkeleton isGroup={isGroup} />
                     ) : visibleMessages.length === 0 &&
                         chat.status === "error" ? (
                         <StateView
@@ -243,12 +255,24 @@ export default function ChatRoom({
                                 </button>
                             )}
 
-                            {visibleMessages.map((item) => (
-                                <MessageBubble
-                                    key={item.id}
-                                    message={item}
-                                    isGroup={isGroup}
-                                />
+                            {messageGroups.map((group) => (
+                                <Fragment key={group.key}>
+                                    <div className="flex justify-center">
+                                        <time
+                                            dateTime={group.date.toISOString()}
+                                            className="rounded-full border border-neutral-800 bg-neutral-950/85 px-3 py-1 text-[10px] font-medium text-neutral-300"
+                                        >
+                                            {group.label}
+                                        </time>
+                                    </div>
+                                    {group.messages.map((item) => (
+                                        <MessageBubble
+                                            key={item.id}
+                                            message={item}
+                                            isGroup={isGroup}
+                                        />
+                                    ))}
+                                </Fragment>
                             ))}
                         </>
                     )}
