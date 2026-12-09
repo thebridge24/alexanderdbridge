@@ -1,5 +1,6 @@
 import Avatar from "./Avatar";
 import { motion } from "framer-motion";
+import { BsPeople } from "react-icons/bs";
 import type { GroupTileProps } from "../types/props";
 import { tileItemVariants } from "../types/animations";
 
@@ -13,7 +14,13 @@ export default function GroupTile(group: GroupTileProps) {
                 className="box-border w-[75vw] min-w-70 max-w-100 md:w-[32vw] md:max-w-87.5 xl:w-[24vw] xl:max-w-[320px] cursor-pointer rounded-3xl p-5 border border-neutral-900 text-left hover:bg-neutral-900/50 transition-colors"
             >
                 <div className="flex min-w-0">
-                    <Avatar src={group.avatar} alt={group.name} />
+                    {group && !group.avatar ? (
+                        <div className="grid size-12 shrink-0 place-items-center rounded-full border border-neutral-800 bg-neutral-900">
+                            <BsPeople className="text-neutral-400" />
+                        </div>
+                    ) : (
+                        <Avatar alt={group.name} name={group.name} src={group.avatar} />
+                    )}
 
                     <h3 className="font-bold flex-1 self-center text-sm overflow-hidden text-ellipsis whitespace-nowrap min-w-0 ml-2">
                         {group.name}

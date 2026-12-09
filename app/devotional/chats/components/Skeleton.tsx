@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import {
-    messageListVariants,
     tileItemVariants,
+    messageListVariants,
     messageBubbleVariants,
 } from "../types/animations";
 
@@ -111,9 +111,7 @@ export function SearchTileSkeleton() {
                 <div className="h-2.5 w-44 max-w-[80%] rounded-full bg-neutral-900 animate-pulse" />
             </div>
 
-            <div
-                className="h-2.5 w-12 shrink-0 rounded-full bg-neutral-800 animate-pulse"
-            />
+            <div className="h-2.5 w-12 shrink-0 rounded-full bg-neutral-800 animate-pulse" />
         </motion.div>
     );
 }

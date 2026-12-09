@@ -4,7 +4,7 @@ import { formatTime } from "../utils";
 import { motion } from "framer-motion";
 import type { ChatTileProps } from "../types/props";
 import { tileItemVariants } from "../types/animations";
-import { BsCheck2, BsCheck2All } from "react-icons/bs";
+import { BsPeople, BsCheck2, BsCheck2All } from "react-icons/bs";
 
 export default function ChatTile(chat: ChatTileProps) {
     return (
@@ -15,11 +15,17 @@ export default function ChatTile(chat: ChatTileProps) {
                 aria-label={`Open ${chat.groupName ?? chat.sender} conversation`}
                 className="flex cursor-pointer w-full items-center gap-2 p-3 text-left hover:bg-neutral-900/50 transition-colors"
             >
-                <Avatar
-                    src={chat.avatar}
-                    name={chat.groupName ?? chat.sender}
-                    alt={chat.groupName ? `${chat.groupName} avatar` : `${chat.sender}'s avatar`}
-                />
+                {chat.groupName && !chat.avatar ? (
+                    <div className="grid size-12 shrink-0 place-items-center rounded-full border border-neutral-800 bg-neutral-900">
+                        <BsPeople className="text-neutral-400" />
+                    </div>
+                ) : (
+                    <Avatar
+                        src={chat.avatar}
+                        name={chat.groupName ?? chat.sender}
+                        alt={chat.groupName ? `${chat.groupName} avatar` : `${chat.sender}'s avatar`}
+                    />
+                )}
 
                 <div className="flex-1 min-w-0 flex flex-col">
                     <div className="flex items-center justify-between gap-2 min-w-0">
