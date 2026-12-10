@@ -10,9 +10,9 @@ import { isChatApiMessage } from "../api/messages";
 import { getChatErrorMessage } from "../utils/errors";
 import type { ChatDataStatus, ChatMessage } from "../types/types";
 import {
+    toChatMessage,
     mergeChatMessages,
     replacePendingChatMessage,
-    toChatMessage,
 } from "../utils/messages";
 import {
     fetchLatestChatMessages,

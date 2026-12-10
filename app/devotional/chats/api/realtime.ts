@@ -42,8 +42,18 @@ function addChangeListener(
         table,
         ...(filter ? { filter } : {}),
     };
+
     channel.on("postgres_changes", config, (payload) => {
-        const row = payload.new as Record<string, unknown>;
+        const record = (
+            payload.eventType === "DELETE" ? payload.old : payload.new
+        ) as Record<string, unknown> | undefined;
+
+        const row = record ?? {};
+        const conversationId =
+            typeof row.conversation_id === "string"
+                ? row.conversation_id
+                : undefined;
+
         callback({
             kind:
                 table === "messages"
@@ -51,10 +61,7 @@ function addChangeListener(
                     : table === "conversation_participants"
                         ? "read"
                         : "request",
-            conversationId:
-                typeof row.conversation_id === "string"
-                    ? row.conversation_id
-                    : undefined,
+            conversationId,
             row,
         });
     });
@@ -73,45 +80,53 @@ export function subscribeToChatRealtime({
     if (!supabase) return () => {};
 
     const channelName = getChatRealtimeChannelName(userId, conversationId);
+    const topic = `realtime:${channelName}`;
+
+    const existingChannel = supabase
+        .getChannels()
+        .find((ch) => ch.topic === topic);
+    if (existingChannel) {
+        void supabase.removeChannel(existingChannel);
+    }
+
     const channel = supabase.channel(channelName, {
         config: { private: true },
     });
-    const messageFilter = conversationId
+
+    const roomFilter = conversationId
         ? `conversation_id=eq.${conversationId}`
         : undefined;
-    const participantFilter = conversationId
-        ? `conversation_id=eq.${conversationId}`
-        : undefined;
 
-    addChangeListener(
-        channel,
-        "messages",
-        messageFilter,
-        onMessage ?? (() => {}),
-    );
-    addChangeListener(
-        channel,
-        "conversation_participants",
-        participantFilter,
-        onReadState ?? (() => {}),
-    );
-
-    channel.on("broadcast", { event: "chat" }, ({ payload }) => {
-        const kind = payload?.kind;
-        if (kind === "message") onMessage?.(payload as ChatRealtimePayload);
-        if (kind === "read") onReadState?.(payload as ChatRealtimePayload);
-        if (kind === "request") onRequest?.();
-        console.log('New message:', payload)
-    });
-
-    if (!conversationId) {
+    if (conversationId) {
+        addChangeListener(
+            channel,
+            "messages",
+            roomFilter,
+            onMessage ?? (() => {}),
+        );
+        addChangeListener(
+            channel,
+            "conversation_participants",
+            roomFilter,
+            onReadState ?? (() => {}),
+        );
+    } else {
         addChangeListener(
             channel,
             "message_requests",
             undefined,
-            onRequest ?? (() => {}),
+            onRequest ? () => onRequest() : () => {},
         );
     }
+
+    channel.on("broadcast", { event: "chat" }, ({ payload }) => {
+        const data = payload as ChatRealtimePayload | undefined;
+        if (!data?.kind) return;
+
+        if (data.kind === "message") onMessage?.(data);
+        if (data.kind === "read") onReadState?.(data);
+        if (data.kind === "request") onRequest?.();
+    });
 
     let hasSubscribed = false;
     channel.subscribe((status, error) => {
@@ -146,11 +161,14 @@ async function publishChatRealtime(
         await new Promise<void>((resolve, reject) => {
             channel.subscribe((status, error) => {
                 if (status === "SUBSCRIBED") {
-                    void channel.send({
-                        type: "broadcast",
-                        event: "chat",
-                        payload: { kind, ...payload },
-                    }).then(() => resolve()).catch(reject);
+                    channel
+                        .send({
+                            type: "broadcast",
+                            event: "chat",
+                            payload: { kind, ...payload },
+                        })
+                        .then(() => resolve())
+                        .catch(reject);
                     return;
                 }
                 if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {

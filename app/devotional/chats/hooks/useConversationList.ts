@@ -11,7 +11,10 @@ import type {
     ChatMessageRequest,
     ChatConversationSummary,
 } from "../types/api";
-import type { ChatRealtimePayload } from "../api/realtime";
+import {
+    subscribeToChatRealtime,
+    type ChatRealtimePayload,
+} from "../api/realtime";
 import {
     getCachedChatData,
     setCachedChatData,
@@ -23,6 +26,14 @@ const DIRECTORY_CACHE_TTL = 30_000;
 interface ChatDirectoryCache {
     conversations: ChatConversationSummary[];
     messageRequests: ChatMessageRequest[];
+}
+
+function sortByRecentActivity(
+    list: ChatConversationSummary[],
+): ChatConversationSummary[] {
+    return [...list].sort(
+        (a, b) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt),
+    );
 }
 
 export default function useConversationList() {
@@ -56,7 +67,7 @@ export default function useConversationList() {
                     )
                     : undefined;
                 if (cached) {
-                    setConversations(cached.conversations);
+                    setConversations(sortByRecentActivity(cached.conversations));
                     setMessageRequests(cached.messageRequests);
                     if (!isBackgroundRefresh) {
                         setStatus(
@@ -74,12 +85,13 @@ export default function useConversationList() {
                 ]);
                 if (!isCurrent) return;
 
-                setConversations(result);
+                const sortedResult = sortByRecentActivity(result);
+                setConversations(sortedResult);
                 const pendingRequests = requests.filter(
                     (request) => request.status === "pending",
                 );
                 const directory = {
-                    conversations: result,
+                    conversations: sortedResult,
                     messageRequests: pendingRequests,
                 };
                 setCachedChatData(
@@ -91,7 +103,7 @@ export default function useConversationList() {
                 setMessageRequests(pendingRequests);
                 if (!isBackgroundRefresh) {
                     setStatus(
-                        result.length || pendingRequests.length ? "ready" : "empty",
+                        sortedResult.length || pendingRequests.length ? "ready" : "empty",
                     );
                 }
             } catch (loadError) {
@@ -137,8 +149,8 @@ export default function useConversationList() {
                 appliedMessageIdsRef.current.clear();
             }
 
-            setConversations((current) =>
-                current.map((conversation) =>
+            setConversations((current) => {
+                const updated = current.map((conversation) =>
                     conversation.id === conversationId
                         ? {
                             ...conversation,
@@ -158,8 +170,9 @@ export default function useConversationList() {
                             },
                         }
                         : conversation,
-                ),
-            );
+                );
+                return sortByRecentActivity(updated);
+            });
         },
         [],
     );
@@ -246,6 +259,23 @@ export default function useConversationList() {
         setStatus("loading");
         setAttempt((current) => current + 1);
     }, []);
+
+    useEffect(() => {
+        if (!currentUserId) return;
+
+        return subscribeToChatRealtime({
+            userId: currentUserId,
+            onMessage: applyRealtimeMessage,
+            onReadState: applyRealtimeRead,
+            onRequest: refreshInBackground,
+            onReconnect: refreshInBackground,
+        });
+    }, [
+        currentUserId,
+        applyRealtimeMessage,
+        applyRealtimeRead,
+        refreshInBackground,
+    ]);
 
     return {
         conversations,
