@@ -1,19 +1,20 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import useChatRealtime from "./useChatRealtime";
 import type { ChatSearchItem } from "../types/types";
 import useConversationList from "./useConversationList";
+import {
+    toMessageRequestTile,
+    toMessageRequestSearchItem,
+} from "../utils/requests";
 import {
     toChatTile,
     toGroupTile,
     toSearchItem,
     toGroupChatTile,
 } from "../utils/conversations";
-import {
-    toMessageRequestTile,
-    toMessageRequestSearchItem,
-} from "../utils/requests";
 import type {
     ChatConversationSummary,
     GroupConversationSummary,
@@ -34,6 +35,35 @@ export default function useChatPage() {
         retry,
         status: dataStatus,
     } = useConversationList();
+
+    const directoryRefreshTimerRef =
+        useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    const scheduleDirectoryRefresh = useCallback(() => {
+        if (directoryRefreshTimerRef.current) {
+            clearTimeout(directoryRefreshTimerRef.current);
+        }
+        directoryRefreshTimerRef.current = setTimeout(() => {
+            refresh();
+        }, 150);
+    }, [refresh]);
+
+    useEffect(
+        () => () => {
+            if (directoryRefreshTimerRef.current) {
+                clearTimeout(directoryRefreshTimerRef.current);
+            }
+        },
+        [],
+    );
+
+    useChatRealtime({
+        userId: currentUserId,
+        enabled: Boolean(currentUserId),
+        onMessage: scheduleDirectoryRefresh,
+        onReadState: scheduleDirectoryRefresh,
+        onRequest: scheduleDirectoryRefresh,
+        onReconnect: refresh,
+    });
 
     const items = useMemo(() => {
         const direct = conversations.filter(

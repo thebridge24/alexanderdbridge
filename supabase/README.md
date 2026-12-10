@@ -45,6 +45,21 @@ npm install
 npm run dev
 ```
 
+## Chat Realtime setup
+
+The chat backend uses the same Supabase project for authentication and Postgres
+storage. Apply `supabase/migrations/029_chat_realtime.sql` to:
+
+- Add participant-scoped SELECT policies for chat tables.
+- Publish chat table changes to `supabase_realtime`.
+- Add the `get_chat_conversation_activity` RPC used by the backend to load
+  latest-message and unread-count data in one database call.
+
+The frontend subscribes to Postgres Changes for `messages`,
+`conversation_participants`, and `message_requests`. HTTP chat endpoints remain
+the source of truth; realtime events only invalidate/refetch the affected chat
+state.
+
 ## API routes
 
 | Route | Method | Purpose |

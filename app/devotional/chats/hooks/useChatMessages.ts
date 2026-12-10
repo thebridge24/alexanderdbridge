@@ -4,10 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 
 import useChatSending from "./useChatSending";
 import { getChatSession } from "../api/client";
+import useChatRealtime from "./useChatRealtime";
 import useMessagePaging from "./useMessagePaging";
 import { getChatErrorMessage } from "../utils/errors";
-import { mergeChatMessages } from "../utils/messages";
 import type { ChatDataStatus, ChatMessage } from "../types/types";
+import { mergeChatMessages, sortChatMessages } from "../utils/messages";
 import {
     fetchLatestChatMessages,
     type ChatMessageSession,
@@ -108,10 +109,12 @@ export default function useChatMessages(
                 pendingId,
             );
             setMessages((current) =>
-                current.map((item) =>
-                    item.id === pendingId
-                        ? { ...message, clientId: pendingId }
-                        : item,
+                sortChatMessages(
+                    current.map((item) =>
+                        item.id === pendingId
+                            ? { ...message, clientId: pendingId }
+                            : item,
+                    ),
                 ),
             );
             setNextCursor(cached.nextCursor);
@@ -133,6 +136,15 @@ export default function useChatMessages(
         setStatus(messages.length ? "refreshing" : "loading");
         setAttempt((current) => current + 1);
     }, [messages.length]);
+
+    useChatRealtime({
+        userId: session?.userId,
+        conversationId,
+        enabled,
+        onMessage: retry,
+        onReadState: retry,
+        onReconnect: retry,
+    });
 
     const paging = useMessagePaging({
         conversationId,

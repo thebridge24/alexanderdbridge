@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { createChatGroup } from "../app/devotional/chats/api/groups";
+import { getChatRealtimeChannelName } from "../app/devotional/chats/api/realtime";
 import { cacheSentChatMessage } from "../app/devotional/chats/api/cache";
 import { respondToMessageRequest } from "../app/devotional/chats/api/requests";
 import {
@@ -252,6 +253,17 @@ test("sent messages replace pending cache entries without changing the client ke
     assert.equal(result.messages.length, 1);
     assert.equal(result.messages[0].id, "server-message-id");
     assert.equal(result.messages[0].clientId, "pending-id");
+});
+
+test("realtime channel names separate directory and conversation subscriptions", () => {
+    assert.equal(
+        getChatRealtimeChannelName("user-id"),
+        "chat:user-id:directory",
+    );
+    assert.equal(
+        getChatRealtimeChannelName("user-id", "conversation-id"),
+        "chat:user-id:conversation-id",
+    );
 });
 
 test("messages are grouped under local Today, Yesterday, and date headings", () => {
