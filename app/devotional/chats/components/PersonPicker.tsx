@@ -53,7 +53,7 @@ export default function PersonPicker({
                         <button
                             type="button"
                             onClick={onRetry}
-                            className="ml-2 inline-flex items-center gap-1 text-neutral-200 hover:text-white"
+                            className="ml-2 inline-flex items-center p-2 gap-1 text-neutral-200 hover:text-white"
                         >
                             <LuRefreshCw size={12} />
                             Try again

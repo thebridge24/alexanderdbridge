@@ -4,8 +4,8 @@ import { useMemo } from "react";
 import { AnimatePresence } from "framer-motion";
 import { LuSearch, LuSparkles, LuMessageCircle } from "react-icons/lu";
 
-import PersonPicker from "./PersonPicker";
 import Identity from "./Identity";
+import PersonPicker from "./PersonPicker";
 import type { ChatSetupProps } from "../types/props";
 
 export default function ChatSetup({
@@ -21,7 +21,6 @@ export default function ChatSetup({
     onSelectPerson,
     onMessageChange,
 }: ChatSetupProps) {
-    const isRequest = person?.isMutual === false;
     const normalizedQuery = searchQuery.trim().replace(/^@/, "").toLowerCase();
     const filteredPeople = useMemo(
         () =>
@@ -30,6 +29,8 @@ export default function ChatSetup({
             ),
         [normalizedQuery, people],
     );
+    
+    const isRequest = person?.isMutual === false;
     const showSuggestions = searchQuery.trim().length > 0;
 
     return (
@@ -42,16 +43,15 @@ export default function ChatSetup({
 
                     <div className="relative flex min-w-0 flex-1 items-center">
                         <input
+                            autoFocus
                             type="search"
                             placeholder="Search people..."
                             value={searchQuery || person?.name || ""}
                             aria-label="Search people to start a chat"
-                            onFocus={(event) => {
-                                if (person && !searchQuery) {
-                                    event.currentTarget.select();
-                                }
-                            }}
                             onChange={(event) => onSearchChange(event.target.value)}
+                            onFocus={(event) => {
+                                if (person && !searchQuery) { event.currentTarget.select() }
+                            }}
                             className="w-full min-w-0 bg-transparent text-base text-neutral-100 placeholder:text-neutral-500 focus:outline-none [&::-webkit-search-cancel-button]:cursor-pointer [&::-webkit-search-cancel-button]:brightness-0 [&::-webkit-search-cancel-button]:invert"
                         />
                         {person && !searchQuery && person.verificationTier && (
@@ -79,17 +79,15 @@ export default function ChatSetup({
 
                     <input
                         type="text"
+                        value={message}
                         maxLength={160}
                         required={isRequest}
-                        value={message}
                         onChange={(event) => onMessageChange(event.target.value)}
                         className="min-w-0 flex-1 bg-transparent text-base text-neutral-100 placeholder:text-neutral-500 focus:outline-none"
-                        placeholder={
-                            person
-                                ? isRequest
-                                    ? `Write a message to ${person.name}...`
-                                    : `Say hi to ${person.name} (optional)...`
-                                : "Write an optional message..."
+                        placeholder={person ? isRequest
+                            ? `Write a message to ${person.name}...`
+                            : `Say hi to ${person.name} (optional)...`
+                            : "Write an optional message..."
                         }
                     />
                 </label>
