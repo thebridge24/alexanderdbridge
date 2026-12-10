@@ -30,7 +30,7 @@ export function toMessageRequestChatMessage(
         sender: room.sender,
         content: openingLine,
         avatar: room.avatar,
-        isMine: false,
+        isMine: true,
         timestamp: new Date(request.createdAt),
     };
 }
