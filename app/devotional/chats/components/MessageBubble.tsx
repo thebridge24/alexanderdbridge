@@ -9,7 +9,11 @@ import { BsCheck2, BsCheck2All } from "react-icons/bs";
 import type { MessageBubbleProps } from "../types/props";
 import { messageBubbleVariants } from "../types/animations";
 
-export default function MessageBubble({ message, isGroup }: MessageBubbleProps) {
+export default function MessageBubble({
+    message,
+    isGroup,
+    isGrouped,
+}: MessageBubbleProps) {
     const showSender = isGroup && !message.isMine;
 
     return (
@@ -19,6 +23,7 @@ export default function MessageBubble({ message, isGroup }: MessageBubbleProps) 
             variants={messageBubbleVariants}
             className={`
                 relative z-10 flex w-fit max-w-[82%] min-w-0 flex-col rounded-2xl px-3 py-1.5 
+                ${isGrouped ? "-mt-3" : ""}
                 ${message.isMine ? "ml-auto bg-[#800020] text-white rounded-br-sm"
                     : "mr-auto bg-neutral-900 text-neutral-200 rounded-bl-sm"}
             `}

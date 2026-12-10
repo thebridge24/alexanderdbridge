@@ -17,7 +17,6 @@ export default function ChatLayout({
     respondingTo,
     participants,
     onSendMessage,
-    isSending = false,
     onRespondToRequest,
     isResponding = false,
 }: ChatLayoutProps) {
@@ -36,7 +35,7 @@ export default function ChatLayout({
 
         const trimmedMessage = message.trim();
 
-        if (!trimmedMessage || isSending) return;
+        if (!trimmedMessage) return;
 
         setMessage("");
         if (!(await onSendMessage(trimmedMessage))) setMessage(trimmedMessage);
@@ -149,7 +148,6 @@ export default function ChatLayout({
                                 value={message}
                                 maxLength={4000}
                                 ref={textareaRef}
-                                disabled={isSending}
                                 placeholder="Write a message..."
                                 onChange={(event) => setMessage(event.target.value)}
                                 className="block max-h-28 w-full resize-none overflow-y-auto bg-transparent text-sm leading-relaxed text-white placeholder-neutral-500 outline-none disabled:opacity-60 no-scrollbar"
@@ -159,7 +157,7 @@ export default function ChatLayout({
                         <button
                             type="submit"
                             aria-label="Send message"
-                            disabled={!message.trim() || isSending}
+                            disabled={!message.trim()}
                             className="mb-0.5 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-[#800020] text-white transition-colors hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             <BsSend size={18} />

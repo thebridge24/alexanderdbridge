@@ -14,6 +14,7 @@ export interface ChatUserPreview {
     id: string;
     displayName: string;
     avatarUrl: string | null;
+    verificationTier: string | null;
 }
 
 export interface ChatReadReceipt {

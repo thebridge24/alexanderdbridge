@@ -16,6 +16,7 @@ import type {
 // Chat Props
 export interface MessageBubbleProps {
     isGroup: boolean;
+    isGrouped: boolean;
     message: ChatMessage;
 }
 
@@ -82,13 +83,14 @@ export interface ChatTileProps {
     roomId: string;
     sender: string;
     unread: number;
+    avatar: string;
     message: string;
     timestamp: Date;
     isRead: boolean;
-    isLastMessageMine: boolean;
-    avatar: string;
     groupName?: string;
     onSelect?: () => void;
+    isLastMessageMine: boolean;
+    verificationTier?: string | null;
 }
 
 // Group Props

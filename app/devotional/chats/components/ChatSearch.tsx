@@ -155,7 +155,7 @@ export default function ChatSearch({
                                         />
                                     )}
 
-                                    <div className="flex-1 min-w-0 space-y-1">
+                                    <div className="flex-1 min-w-0 space-y-0.5">
                                         <Identity
                                             textClass="text-xs"
                                             badgeName={item.sender}
@@ -168,10 +168,6 @@ export default function ChatSearch({
                                                 <span className="font-bold">{item.sender.split(" ")[0]}: </span>
                                             )}
                                             {item.message}
-                                        </p>
-
-                                        <p className="text-[10px] text-neutral-600 truncate">
-                                            {item.meta}
                                         </p>
                                     </div>
 

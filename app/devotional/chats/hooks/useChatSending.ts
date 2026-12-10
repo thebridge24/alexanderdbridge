@@ -30,12 +30,13 @@ export default function useChatSending({
 }: UseChatSendingOptions) {
     const [error, setError] = useState<string>();
     const [isSending, setIsSending] = useState(false);
-    const controllerRef = useRef<AbortController | null>(null);
-    const isSendingRef = useRef(false);
+    const controllersRef = useRef(new Set<AbortController>());
+    const activeSendCountRef = useRef(0);
 
     useEffect(
         () => () => {
-            controllerRef.current?.abort();
+            controllersRef.current.forEach((controller) => controller.abort());
+            controllersRef.current.clear();
         },
         [],
     );
@@ -43,13 +44,13 @@ export default function useChatSending({
     const sendMessage = useCallback(
         async (body: string): Promise<boolean> => {
             const trimmedBody = body.trim();
-            if (!enabled || !trimmedBody || isSendingRef.current) return false;
+            if (!enabled || !trimmedBody) return false;
 
-            isSendingRef.current = true;
+            activeSendCountRef.current += 1;
             setIsSending(true);
             setError(undefined);
             const controller = new AbortController();
-            controllerRef.current = controller;
+            controllersRef.current.add(controller);
             let pendingId: string | undefined;
 
             try {
@@ -93,10 +94,10 @@ export default function useChatSending({
                 );
                 return false;
             } finally {
-                isSendingRef.current = false;
-                if (!controller.signal.aborted) setIsSending(false);
-                if (controllerRef.current === controller) {
-                    controllerRef.current = null;
+                activeSendCountRef.current -= 1;
+                controllersRef.current.delete(controller);
+                if (!controller.signal.aborted) {
+                    setIsSending(activeSendCountRef.current > 0);
                 }
             }
         },

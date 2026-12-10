@@ -2,7 +2,42 @@ import { isRecord } from "./validation";
 import type { Person } from "../types/types";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
+interface ChatSession {
+    accessToken: string;
+    userId: string;
+    currentUser: Person;
+}
+
+let cachedSession: {
+    value: ChatSession;
+    expiresAt: number;
+} | null = null;
+let sessionPromise: Promise<ChatSession & { expiresAt: number }> | null =
+    null;
+
 export async function getChatSession() {
+    if (cachedSession && cachedSession.expiresAt > Date.now()) {
+        return cachedSession.value;
+    }
+    if (sessionPromise) return sessionPromise;
+
+    sessionPromise = loadChatSession();
+    try {
+        const session = await sessionPromise;
+        cachedSession = {
+            value: session,
+            expiresAt: Math.min(
+                Date.now() + 30_000,
+                session.expiresAt,
+            ),
+        };
+        return session;
+    } finally {
+        sessionPromise = null;
+    }
+}
+
+async function loadChatSession(): Promise<ChatSession & { expiresAt: number }> {
     const supabase = createSupabaseBrowserClient();
     if (!supabase) {
         throw new Error("Chat authentication is not configured.");
@@ -27,10 +62,16 @@ export async function getChatSession() {
         (typeof metadata.picture === "string" && metadata.picture.trim()) ||
         undefined;
 
+    const expiresAt =
+        typeof session.expires_at === "number"
+            ? session.expires_at * 1000 - 60_000
+            : Date.now() + 30_000;
+
     return {
         accessToken: session.access_token,
         userId: session.user.id,
         currentUser: { id: session.user.id, name, avatar } satisfies Person,
+        expiresAt,
     };
 }
 

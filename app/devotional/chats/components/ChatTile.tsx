@@ -19,7 +19,7 @@ export default function ChatTile(chat: ChatTileProps) {
                 type="button"
                 onClick={chat.onSelect}
                 aria-label={`Open ${chat.groupName ?? chat.sender} conversation`}
-                className="flex cursor-pointer w-full items-center gap-2 p-3 text-left hover:bg-neutral-900/50 transition-colors"
+                className="flex cursor-pointer w-full items-center gap-3 p-3 text-left hover:bg-neutral-900/50 transition-colors"
             >
                 {chat.groupName && !chat.avatar ? (
                     <div className="grid size-12 shrink-0 place-items-center rounded-full border border-neutral-800 bg-neutral-900">
@@ -38,6 +38,11 @@ export default function ChatTile(chat: ChatTileProps) {
                         <Identity
                             name={chat.groupName ?? chat.sender}
                             textClass="text-xs font-bold leading-snug"
+                            verificationTier={
+                                chat.groupName
+                                    ? undefined
+                                    : chat.verificationTier
+                            }
                         />
 
                         <time className="shrink-0 text-xs text-neutral-500 whitespace-nowrap">

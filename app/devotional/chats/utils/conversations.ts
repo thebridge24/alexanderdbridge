@@ -41,6 +41,7 @@ export function toSearchItem(
             message: summary.lastMessage?.body ?? "",
             unreadCount: summary.unreadCount,
             lastMessageSenderId: summary.lastMessage?.senderId,
+            verificationTier: summary.otherParticipant.verificationTier,
         };
     }
 
@@ -76,6 +77,7 @@ export function toChatTile(
         message: summary.lastMessage?.body ?? "",
         timestamp: getTimestamp(summary),
         isRead: summary.lastMessage?.isRead ?? false,
+        verificationTier: summary.otherParticipant.verificationTier,
         isLastMessageMine:
             summary.lastMessage?.senderId === currentUserId,
     };

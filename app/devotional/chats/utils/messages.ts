@@ -14,6 +14,7 @@ export function toChatMessage(
         isMine: message.senderId === currentUserId,
         timestamp: new Date(message.createdAt),
         deliveryStatus: message.isRead ? "read" : "sent",
+        verificationTier: message.sender.verificationTier,
     };
 }
 
@@ -21,16 +22,18 @@ export function toMessageRequestChatMessage(
     room: ChatSearchItem,
 ): ChatMessage | null {
     const request = room.messageRequest;
+    const isMine = request?.direction === "sent";
     const openingLine = request?.openingLine?.trim();
+
     if (!request || !openingLine) return null;
 
     return {
         id: request.id,
         roomId: room.id,
-        sender: room.sender,
+        sender: isMine ? "You" : room.sender,
         content: openingLine,
         avatar: room.avatar,
-        isMine: true,
+        isMine,
         timestamp: new Date(request.createdAt),
     };
 }

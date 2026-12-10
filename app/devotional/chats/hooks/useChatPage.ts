@@ -102,8 +102,9 @@ export default function useChatPage() {
                     ? { ...current, unreadCount: 0 }
                     : current,
             );
+            refresh();
         },
-        [markConversationReadLocally],
+        [markConversationReadLocally, refresh],
     );
 
     const onConversationStarted = useCallback(

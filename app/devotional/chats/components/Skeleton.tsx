@@ -22,28 +22,34 @@ export function MessageBubblesSkeleton({ isGroup }: { isGroup: boolean }) {
             variants={messageListVariants}
             className="flex flex-col gap-4"
         >
-            {messageSkeletons.map((message) => (
-                <motion.div
-                    aria-hidden="true"
-                    variants={messageBubbleVariants}
-                    key={`${message.isMine}-${message.width}`}
-                    className={`w-fit max-w-[82%] rounded-2xl px-3 py-2 ${message.isMine
-                        ? "ml-auto rounded-br-sm bg-[#800020]/70"
-                        : "mr-auto rounded-bl-sm bg-neutral-900"}
-                    `}
-                >
-                    <div className={`h-3 rounded-full mb-1.5 bg-neutral-700/80 animate-pulse ${message.width}`} />
+            {messageSkeletons.map((message, index) => {
+                const previous = messageSkeletons[index - 1];
+                const isGrouped = Boolean(previous && previous.isMine === message.isMine);
 
-                    {isGroup && !message.isMine && (
-                        <div className="flex items-center gap-1.5 pt-1">
-                            <div className="size-6 rounded-full bg-neutral-700 animate-pulse" />
-                            <div className="h-2.5 w-16 rounded-full bg-neutral-700 animate-pulse" />
-                        </div>
-                    )}
+                return (
+                    <motion.div
+                        aria-hidden="true"
+                        variants={messageBubbleVariants}
+                        key={`${message.isMine}-${message.width}`}
+                        className={`w-fit max-w-[82%] rounded-2xl px-3 py-2 ${
+                            message.isMine
+                                ? "ml-auto rounded-br-sm bg-[#800020]/70"
+                                : "mr-auto rounded-bl-sm bg-neutral-900"
+                        } ${isGrouped ? "-mt-3" : ""}`}
+                    >
+                        <div className={`h-3 rounded-full mb-1.5 bg-neutral-700/80 animate-pulse ${message.width}`} />
 
-                    <div className="ml-auto h-2 w-10 rounded-full bg-neutral-700/70 animate-pulse" />
-                </motion.div>
-            ))}
+                        {isGroup && !message.isMine && (
+                            <div className="flex items-center gap-1.5 pt-1">
+                                <div className="size-6 rounded-full bg-neutral-700 animate-pulse" />
+                                <div className="h-2.5 w-16 rounded-full bg-neutral-700 animate-pulse" />
+                            </div>
+                        )}
+
+                        <div className="ml-auto h-2 w-10 rounded-full bg-neutral-700/70 animate-pulse" />
+                    </motion.div>
+                );
+            })}
         </motion.div>
     );
 }

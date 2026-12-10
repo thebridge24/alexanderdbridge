@@ -51,12 +51,17 @@ export default function ChatRoom({
         requestId: room.messageRequest?.id,
         onResolved: onMessageRequestResolved,
     });
+    const retryChat = chat.retry;
+    const handleConversationRead = useCallback(() => {
+        onConversationRead?.();
+        retryChat();
+    }, [onConversationRead, retryChat]);
     const readState = useConversationRead({
         conversationId: room.id,
         lastMessageId,
         status: chat.status,
-        onRead: onConversationRead,
-        enabled: !room.messageRequest && (room.unreadCount ?? 0) > 0,
+        onRead: handleConversationRead,
+        enabled: !room.messageRequest && chat.hasUnreadMessages,
     });
     const requestMessage = useMemo(
         () => toMessageRequestChatMessage(room),
@@ -265,13 +270,24 @@ export default function ChatRoom({
                                             {group.label}
                                         </time>
                                     </div>
-                                    {group.messages.map((item) => (
-                                        <MessageBubble
-                                            message={item}
-                                            isGroup={isGroup}
-                                            key={item.clientId ?? item.id}
-                                        />
-                                    ))}
+                                    {group.messages.map((item, index) => {
+                                        const previous = group.messages[index - 1];
+                                        const isGrouped = Boolean(
+                                            previous &&
+                                            previous.isMine === item.isMine &&
+                                            (!isGroup ||
+                                                previous.sender === item.sender),
+                                        );
+
+                                        return (
+                                            <MessageBubble
+                                                message={item}
+                                                isGroup={isGroup}
+                                                isGrouped={isGrouped}
+                                                key={item.clientId ?? item.id}
+                                            />
+                                        );
+                                    })}
                                 </Fragment>
                             ))}
                         </>

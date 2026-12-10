@@ -41,6 +41,7 @@ const message = {
         id: "user-id",
         displayName: "Test User",
         avatarUrl: null,
+        verificationTier: null,
     },
 };
 
@@ -55,6 +56,7 @@ const conversation = {
         id: "requester-id",
         displayName: "Requester",
         avatarUrl: null,
+        verificationTier: null,
     },
 };
 
@@ -145,7 +147,12 @@ test("creating a group posts the backend group payload", async (t) => {
         participantCount: 2,
         visibility: "private",
         participants: [
-            { id: "member-id", displayName: "Member", avatarUrl: null },
+            {
+                id: "member-id",
+                displayName: "Member",
+                avatarUrl: null,
+                verificationTier: null,
+            },
         ],
     };
     const originalFetch = globalThis.fetch;
@@ -304,8 +311,18 @@ test("conversation tiles use backend read receipts and group avatar URLs", () =>
         participantCount: 2,
         visibility: "private",
         participants: [
-            { id: "member-id", displayName: "Member", avatarUrl: null },
-            { id: "user-id", displayName: "You", avatarUrl: null },
+            {
+                id: "member-id",
+                displayName: "Member",
+                avatarUrl: null,
+                verificationTier: null,
+            },
+            {
+                id: "user-id",
+                displayName: "You",
+                avatarUrl: null,
+                verificationTier: null,
+            },
         ],
     };
 
@@ -336,11 +353,13 @@ test("sent requests use the target person and expose sent direction", () => {
             id: "user-id",
             displayName: "You",
             avatarUrl: null,
+            verificationTier: null,
         },
         target: {
             id: "target-id",
             displayName: "Target Person",
             avatarUrl: "https://example.com/avatar.png",
+            verificationTier: "supporter",
         },
     };
 
@@ -367,7 +386,12 @@ test("creating a group with an avatar sends multipart fields without overriding 
         participantCount: 2,
         visibility: "private",
         participants: [
-            { id: "member-id", displayName: "Member", avatarUrl: null },
+            {
+                id: "member-id",
+                displayName: "Member",
+                avatarUrl: null,
+                verificationTier: null,
+            },
         ],
     };
     const originalFetch = globalThis.fetch;
@@ -399,11 +423,11 @@ test("creating a group with an avatar sends multipart fields without overriding 
     assert.equal(result.avatarUrl, group.avatarUrl);
     const body = requestInit?.body;
     assert.ok(body instanceof FormData);
-    assert.equal(body.get("name"), "Study group");
-    assert.equal(body.get("description"), "Weekly study");
-    assert.equal(body.get("memberIds"), '["member-id"]');
-    assert.equal(body.get("visibility"), "private");
-    assert.equal(body.get("avatar"), avatar);
+    assert.equal(body?.get("name"), "Study group");
+    assert.equal(body?.get("description"), "Weekly study");
+    assert.equal(body?.get("memberIds"), '["member-id"]');
+    assert.equal(body?.get("visibility"), "private");
+    assert.equal(body?.get("avatar"), avatar);
     assert.equal(
         (requestInit?.headers as Record<string, string>)["Content-Type"],
         undefined,

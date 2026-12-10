@@ -17,6 +17,7 @@ export function toMessageRequestSearchItem(
         meta: "Message request",
         message: request.openingLine ?? "",
         unreadCount: isSent ? 0 : 1,
+        verificationTier: otherUser.verificationTier,
         lastMessageSenderId: isSent ? currentUserId : request.requesterId,
         messageRequest: {
             id: request.id,
@@ -40,9 +41,10 @@ export function toMessageRequestTile(
         sender: otherUser.displayName,
         avatar: otherUser.avatarUrl ?? "",
         unread: isSent ? 0 : 1,
-        message: request.openingLine ?? "Message request",
-        timestamp: new Date(request.createdAt),
         isRead: false,
         isLastMessageMine: isSent,
+        timestamp: new Date(request.createdAt),
+        message: request.openingLine ?? "Message request",
+        verificationTier: otherUser.verificationTier,
     };
 }

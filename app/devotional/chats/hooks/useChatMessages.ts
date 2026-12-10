@@ -142,6 +142,14 @@ export default function useChatMessages(
         setMessages,
         setNextCursor,
     });
+    const latestMessage = messages[messages.length - 1];
+    const hasUnreadMessages = Boolean(
+        enabled &&
+        latestMessage &&
+        !latestMessage.isMine &&
+        latestMessage.deliveryStatus === "sent",
+    );
+
     return {
         error: enabled ? error : undefined,
         sendError: sending.error,
@@ -152,6 +160,7 @@ export default function useChatMessages(
         messages: enabled ? messages : [],
         nextCursor: enabled ? nextCursor : null,
         olderError: paging.error,
+        hasUnreadMessages,
         retry,
         status: enabled ? status : "ready",
     };
