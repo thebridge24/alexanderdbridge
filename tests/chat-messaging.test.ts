@@ -8,6 +8,7 @@ import { respondToMessageRequest } from "../app/devotional/chats/api/requests";
 import {
     toChatMessage,
     groupMessagesByDay,
+    replacePendingChatMessage,
 } from "../app/devotional/chats/utils/messages";
 import {
     sendConversationMessage,
@@ -255,14 +256,71 @@ test("sent messages replace pending cache entries without changing the client ke
     assert.equal(result.messages[0].clientId, "pending-id");
 });
 
+test("concurrent send responses dedupe server messages and keep chronological order", () => {
+    const firstPending = {
+        id: "pending:first",
+        roomId: "conversation-id",
+        sender: "You",
+        content: "First",
+        isMine: true,
+        timestamp: new Date("2026-12-08T09:00:00.000Z"),
+        deliveryStatus: "sending" as const,
+    };
+    const secondPending = {
+        id: "pending:second",
+        roomId: "conversation-id",
+        sender: "You",
+        content: "Second",
+        isMine: true,
+        timestamp: new Date("2026-12-08T09:00:01.000Z"),
+        deliveryStatus: "sending" as const,
+    };
+    const firstServer = {
+        ...firstPending,
+        id: "server:first",
+        timestamp: new Date("2026-12-08T09:00:02.000Z"),
+        deliveryStatus: "sent" as const,
+    };
+    const secondServer = {
+        ...secondPending,
+        id: "server:second",
+        timestamp: new Date("2026-12-08T09:00:03.000Z"),
+        deliveryStatus: "sent" as const,
+    };
+
+    let messages = [firstPending, secondPending];
+    messages = replacePendingChatMessage(
+        messages,
+        "pending:second",
+        secondServer,
+    );
+    messages = replacePendingChatMessage(
+        messages,
+        "pending:first",
+        firstServer,
+    );
+    messages = replacePendingChatMessage(
+        messages,
+        "pending:first",
+        firstServer,
+    );
+
+    assert.deepEqual(
+        messages.map((item) => item.id),
+        ["server:first", "server:second"],
+    );
+    assert.equal(messages[0].clientId, "pending:first");
+    assert.equal(messages[1].clientId, "pending:second");
+});
+
 test("realtime channel names separate directory and conversation subscriptions", () => {
     assert.equal(
         getChatRealtimeChannelName("user-id"),
-        "chat:user-id:directory",
+        "chat:directory:user-id",
     );
     assert.equal(
         getChatRealtimeChannelName("user-id", "conversation-id"),
-        "chat:user-id:conversation-id",
+        "chat:conversation:conversation-id",
     );
 });
 

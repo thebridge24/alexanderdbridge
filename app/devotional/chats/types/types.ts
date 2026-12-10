@@ -57,7 +57,7 @@ export interface ChatSearchItem {
     lastMessageSenderId?: string;
     messageRequest?: Pick<
         ChatMessageRequest,
-        "id" | "createdAt" | "openingLine"
+        "id" | "createdAt" | "openingLine" | "requesterId" | "targetId"
     > & {
         direction: "sent" | "received";
     };

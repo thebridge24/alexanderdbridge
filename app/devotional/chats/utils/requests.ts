@@ -23,6 +23,8 @@ export function toMessageRequestSearchItem(
             id: request.id,
             createdAt: request.createdAt,
             openingLine: request.openingLine,
+            requesterId: request.requesterId,
+            targetId: request.targetId,
             direction: isSent ? "sent" : "received",
         },
     };

@@ -6,15 +6,21 @@ import useChatSending from "./useChatSending";
 import { getChatSession } from "../api/client";
 import useChatRealtime from "./useChatRealtime";
 import useMessagePaging from "./useMessagePaging";
+import { isChatApiMessage } from "../api/messages";
 import { getChatErrorMessage } from "../utils/errors";
 import type { ChatDataStatus, ChatMessage } from "../types/types";
-import { mergeChatMessages, sortChatMessages } from "../utils/messages";
+import {
+    mergeChatMessages,
+    replacePendingChatMessage,
+    toChatMessage,
+} from "../utils/messages";
 import {
     fetchLatestChatMessages,
     type ChatMessageSession,
 } from "../api/history";
 import {
     cacheSentChatMessage,
+    saveChatMessageCache,
     getCachedChatMessages,
     isChatMessageCacheFresh,
 } from "../api/cache";
@@ -22,6 +28,7 @@ import {
 export default function useChatMessages(
     conversationId: string,
     enabled = true,
+    isGroup = false,
 ) {
     const [attempt, setAttempt] = useState(0);
     const [error, setError] = useState<string>();
@@ -109,12 +116,10 @@ export default function useChatMessages(
                 pendingId,
             );
             setMessages((current) =>
-                sortChatMessages(
-                    current.map((item) =>
-                        item.id === pendingId
-                            ? { ...message, clientId: pendingId }
-                            : item,
-                    ),
+                replacePendingChatMessage(
+                    current,
+                    pendingId,
+                    message,
                 ),
             );
             setNextCursor(cached.nextCursor);
@@ -137,13 +142,97 @@ export default function useChatMessages(
         setAttempt((current) => current + 1);
     }, [messages.length]);
 
+    const refreshInBackground = useCallback(() => {
+        setError(undefined);
+        setAttempt((current) => current + 1);
+    }, []);
+
+    const handleRealtimeMessage = useCallback(
+        (payload?: {
+            message?: unknown;
+        }) => {
+            if (
+                session &&
+                payload?.message &&
+                isChatApiMessage(payload.message)
+            ) {
+                const incoming = toChatMessage(
+                    payload.message,
+                    session.userId,
+                );
+                setMessages((current) =>
+                    mergeChatMessages(current, [incoming]),
+                );
+                saveChatMessageCache(
+                    session.userId,
+                    conversationId,
+                    {
+                        messages: mergeChatMessages(
+                            getCachedChatMessages(
+                                session.userId,
+                                conversationId,
+                            )?.messages ?? [],
+                            [incoming],
+                        ),
+                        nextCursor:
+                            getCachedChatMessages(
+                                session.userId,
+                                conversationId,
+                            )?.nextCursor ?? null,
+                        cachedAt: Date.now(),
+                    },
+                );
+            }
+            refreshInBackground();
+        },
+        [conversationId, refreshInBackground, session],
+    );
+
+    const handleRealtimeRead = useCallback(
+        (payload?: {
+            row?: Record<string, unknown>;
+            readerId?: string;
+            readThroughAt?: string;
+        }) => {
+            const readerId =
+                payload?.readerId ??
+                (typeof payload?.row?.user_id === "string"
+                    ? payload.row.user_id
+                    : undefined);
+            const readThroughAt =
+                payload?.readThroughAt ??
+                (typeof payload?.row?.last_read_at === "string"
+                    ? payload.row.last_read_at
+                    : undefined);
+            if (
+                session &&
+                !isGroup &&
+                typeof readerId === "string" &&
+                readerId !== session.userId &&
+                typeof readThroughAt === "string"
+            ) {
+                const readTime = Date.parse(readThroughAt);
+                setMessages((current) =>
+                    current.map((message) =>
+                        message.isMine &&
+                        message.timestamp.getTime() <= readTime
+                            ? { ...message, deliveryStatus: "read" }
+                            : message,
+                    ),
+                );
+            }
+            refreshInBackground();
+        },
+        [isGroup, refreshInBackground, session],
+    );
+
     useChatRealtime({
         userId: session?.userId,
         conversationId,
         enabled,
-        onMessage: retry,
-        onReadState: retry,
-        onReconnect: retry,
+        onMessage: handleRealtimeMessage,
+        onReadState: handleRealtimeRead,
+        onReconnect: refreshInBackground,
     });
 
     const paging = useMessagePaging({
@@ -173,6 +262,7 @@ export default function useChatMessages(
         nextCursor: enabled ? nextCursor : null,
         olderError: paging.error,
         hasUnreadMessages,
+        refreshInBackground,
         retry,
         status: enabled ? status : "ready",
     };

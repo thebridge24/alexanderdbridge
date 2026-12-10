@@ -1,14 +1,24 @@
+import type { ChatApiMessage } from "../types/api";
 import type { RealtimeChannel } from "@supabase/realtime-js";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+
+export interface ChatRealtimePayload {
+    kind: "message" | "read" | "request";
+    conversationId?: string;
+    message?: ChatApiMessage;
+    row?: Record<string, unknown>;
+    readerId?: string;
+    readThroughAt?: string;
+}
 
 export interface ChatRealtimeOptions {
     userId: string;
     conversationId?: string;
-    onMessage?: () => void;
-    onReadState?: () => void;
+    onMessage?: (payload?: ChatRealtimePayload) => void;
+    onReadState?: (payload?: ChatRealtimePayload) => void;
     onRequest?: () => void;
     onReconnect?: () => void;
-    onError?: (status: string) => void;
+    onError?: (status: string, error?: Error) => void;
 }
 
 export function getChatRealtimeChannelName(
@@ -16,15 +26,15 @@ export function getChatRealtimeChannelName(
     conversationId?: string,
 ) {
     return conversationId
-        ? `chat:${userId}:${conversationId}`
-        : `chat:${userId}:directory`;
+        ? `chat:conversation:${conversationId}`
+        : `chat:directory:${userId}`;
 }
 
 function addChangeListener(
     channel: RealtimeChannel,
     table: "messages" | "conversation_participants" | "message_requests",
     filter: string | undefined,
-    callback: () => void,
+    callback: (payload: ChatRealtimePayload) => void,
 ) {
     const config = {
         event: "*" as const,
@@ -32,7 +42,22 @@ function addChangeListener(
         table,
         ...(filter ? { filter } : {}),
     };
-    channel.on("postgres_changes", config, callback);
+    channel.on("postgres_changes", config, (payload) => {
+        const row = payload.new as Record<string, unknown>;
+        callback({
+            kind:
+                table === "messages"
+                    ? "message"
+                    : table === "conversation_participants"
+                        ? "read"
+                        : "request",
+            conversationId:
+                typeof row.conversation_id === "string"
+                    ? row.conversation_id
+                    : undefined,
+            row,
+        });
+    });
 }
 
 export function subscribeToChatRealtime({
@@ -48,7 +73,9 @@ export function subscribeToChatRealtime({
     if (!supabase) return () => {};
 
     const channelName = getChatRealtimeChannelName(userId, conversationId);
-    const channel = supabase.channel(channelName);
+    const channel = supabase.channel(channelName, {
+        config: { private: true },
+    });
     const messageFilter = conversationId
         ? `conversation_id=eq.${conversationId}`
         : undefined;
@@ -69,6 +96,14 @@ export function subscribeToChatRealtime({
         onReadState ?? (() => {}),
     );
 
+    channel.on("broadcast", { event: "chat" }, ({ payload }) => {
+        const kind = payload?.kind;
+        if (kind === "message") onMessage?.(payload as ChatRealtimePayload);
+        if (kind === "read") onReadState?.(payload as ChatRealtimePayload);
+        if (kind === "request") onRequest?.();
+        console.log('New message:', payload)
+    });
+
     if (!conversationId) {
         addChangeListener(
             channel,
@@ -79,18 +114,73 @@ export function subscribeToChatRealtime({
     }
 
     let hasSubscribed = false;
-    channel.subscribe((status) => {
+    channel.subscribe((status, error) => {
         if (status === "SUBSCRIBED") {
             if (hasSubscribed) onReconnect?.();
             hasSubscribed = true;
             return;
         }
         if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-            onError?.(status);
+            onError?.(status, error);
         }
     });
 
     return () => {
         void supabase.removeChannel(channel);
     };
+}
+
+async function publishChatRealtime(
+    channelName: string,
+    kind: "message" | "read" | "request",
+    payload?: object,
+) {
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+
+    const channel = supabase.channel(channelName, {
+        config: { private: true },
+    });
+
+    try {
+        await new Promise<void>((resolve, reject) => {
+            channel.subscribe((status, error) => {
+                if (status === "SUBSCRIBED") {
+                    void channel.send({
+                        type: "broadcast",
+                        event: "chat",
+                        payload: { kind, ...payload },
+                    }).then(() => resolve()).catch(reject);
+                    return;
+                }
+                if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+                    reject(error ?? new Error(`Realtime ${status}`));
+                }
+            });
+        });
+    } finally {
+        await supabase.removeChannel(channel);
+    }
+}
+
+export async function publishConversationRealtime(
+    conversationId: string,
+    kind: "message" | "read",
+    payload?: object,
+) {
+    await publishChatRealtime(
+        getChatRealtimeChannelName("", conversationId),
+        kind,
+        { conversationId, ...payload },
+    );
+}
+
+export async function publishDirectoryRealtime(
+    userId: string,
+    kind: "request",
+) {
+    await publishChatRealtime(
+        getChatRealtimeChannelName(userId),
+        kind,
+    );
 }

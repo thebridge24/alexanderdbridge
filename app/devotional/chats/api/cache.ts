@@ -1,5 +1,8 @@
 import type { ChatMessage } from "../types/types";
-import { mergeChatMessages } from "../utils/messages";
+import {
+    mergeChatMessages,
+    replacePendingChatMessage,
+} from "../utils/messages";
 
 const CACHE_TTL = 30_000;
 const MAX_CACHED_CHAT_DATA = 40;
@@ -111,16 +114,11 @@ export function cacheSentChatMessage(
     const cached = getCachedChatMessages(userId, conversationId);
     const currentMessages = cached?.messages ?? [];
     const messages = pendingId
-        ? currentMessages.some((item) => item.id === pendingId)
-            ? currentMessages.map((item) =>
-                item.id === pendingId
-                    ? { ...message, clientId: pendingId }
-                    : item,
-            )
-            : mergeChatMessages(
-                currentMessages,
-                [{ ...message, clientId: pendingId }],
-            )
+        ? replacePendingChatMessage(
+            currentMessages,
+            pendingId,
+            message,
+        )
         : mergeChatMessages(currentMessages, [message]);
     const result = {
         messages,

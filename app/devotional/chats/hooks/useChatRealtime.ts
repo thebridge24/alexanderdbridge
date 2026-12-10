@@ -3,13 +3,14 @@
 import { useEffect, useRef } from "react";
 
 import { subscribeToChatRealtime } from "../api/realtime";
+import type { ChatRealtimePayload } from "../api/realtime";
 
 interface UseChatRealtimeOptions {
     userId?: string;
     conversationId?: string;
     enabled?: boolean;
-    onMessage?: () => void;
-    onReadState?: () => void;
+    onMessage?: (payload?: ChatRealtimePayload) => void;
+    onReadState?: (payload?: ChatRealtimePayload) => void;
     onRequest?: () => void;
     onReconnect?: () => void;
 }
@@ -45,12 +46,15 @@ export default function useChatRealtime({
         return subscribeToChatRealtime({
             userId,
             conversationId,
-            onMessage: () => callbacksRef.current.onMessage?.(),
-            onReadState: () => callbacksRef.current.onReadState?.(),
+            onMessage: (payload) => callbacksRef.current.onMessage?.(payload),
+            onReadState: (payload) => callbacksRef.current.onReadState?.(payload),
             onRequest: () => callbacksRef.current.onRequest?.(),
             onReconnect: () => callbacksRef.current.onReconnect?.(),
-            onError: (status) => {
-                console.error(`Chat realtime subscription ${status}.`);
+            onError: (status, error) => {
+                console.error(
+                    `Chat realtime subscription ${status}.`,
+                    error?.message ?? error,
+                );
             },
         });
     }, [conversationId, enabled, userId]);

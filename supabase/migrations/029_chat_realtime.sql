@@ -26,6 +26,11 @@ alter table public.conversation_participants enable row level security;
 alter table public.messages enable row level security;
 alter table public.message_requests enable row level security;
 
+grant select on public.conversations to authenticated;
+grant select on public.conversation_participants to authenticated;
+grant select on public.messages to authenticated;
+grant select on public.message_requests to authenticated;
+
 drop policy if exists "chat_realtime_conversations_select"
     on public.conversations;
 create policy "chat_realtime_conversations_select"
@@ -108,6 +113,50 @@ begin
     end if;
 end;
 $$;
+
+drop policy if exists "chat_realtime_broadcast_select"
+    on realtime.messages;
+create policy "chat_realtime_broadcast_select"
+    on realtime.messages
+    for select
+    to authenticated
+    using (
+        realtime.messages.extension in ('broadcast', 'postgres_changes')
+        and (
+            (
+                realtime.topic() like 'chat:directory:%'
+                and split_part(realtime.topic(), ':', 3) = auth.uid()::text
+            )
+            or (
+                realtime.topic() like 'chat:conversation:%'
+                and public.chat_is_conversation_participant(
+                    split_part(realtime.topic(), ':', 3)::uuid
+                )
+            )
+        )
+    );
+
+drop policy if exists "chat_realtime_broadcast_insert"
+    on realtime.messages;
+create policy "chat_realtime_broadcast_insert"
+    on realtime.messages
+    for insert
+    to authenticated
+    with check (
+        realtime.messages.extension = 'broadcast'
+        and (
+            (
+                realtime.topic() like 'chat:directory:%'
+                and auth.uid() is not null
+            )
+            or (
+                realtime.topic() like 'chat:conversation:%'
+                and public.chat_is_conversation_participant(
+                    split_part(realtime.topic(), ':', 3)::uuid
+                )
+            )
+        )
+    );
 
 create or replace function public.get_chat_conversation_activity(
     p_conversation_ids uuid[],

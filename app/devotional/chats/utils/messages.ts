@@ -39,10 +39,26 @@ export function toMessageRequestChatMessage(
 }
 
 export function sortChatMessages(messages: ChatMessage[]) {
-    return messages.sort(
+    return [...messages].sort(
         (first, second) =>
             first.timestamp.getTime() - second.timestamp.getTime(),
     );
+}
+
+export function replacePendingChatMessage(
+    messages: ChatMessage[],
+    pendingId: string,
+    message: ChatMessage,
+) {
+    const filteredMessages = messages.filter(
+        (item) =>
+            item.id !== pendingId &&
+            item.id !== message.id &&
+            item.clientId !== pendingId,
+    );
+    return mergeChatMessages(filteredMessages, [
+        { ...message, clientId: pendingId },
+    ]);
 }
 
 export function mergeChatMessages(

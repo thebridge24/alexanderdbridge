@@ -11,6 +11,7 @@ import type {
     ChatMessageRequest,
     ChatConversationSummary,
 } from "../types/api";
+import type { ChatRealtimePayload } from "../api/realtime";
 import {
     getCachedChatData,
     setCachedChatData,
@@ -32,12 +33,17 @@ export default function useConversationList() {
     const [conversations, setConversations] = useState<ChatConversationSummary[]>([]);
     const [currentUserId, setCurrentUserId] = useState("");
     const userIdRef = useRef<string | null>(null);
+    const backgroundRefreshRef = useRef(false);
+    const appliedMessageIdsRef = useRef(new Set<string>());
+    const appliedReadStatesRef = useRef(new Set<string>());
 
     useEffect(() => {
         let isCurrent = true;
         const controller = new AbortController();
 
         const loadConversations = async () => {
+            const isBackgroundRefresh = backgroundRefreshRef.current;
+            backgroundRefreshRef.current = false;
             try {
                 const { accessToken, userId } = await getChatSession();
                 userIdRef.current = userId;
@@ -52,11 +58,13 @@ export default function useConversationList() {
                 if (cached) {
                     setConversations(cached.conversations);
                     setMessageRequests(cached.messageRequests);
-                    setStatus(
-                        cached.conversations.length || cached.messageRequests.length
-                            ? "ready"
-                            : "empty",
-                    );
+                    if (!isBackgroundRefresh) {
+                        setStatus(
+                            cached.conversations.length || cached.messageRequests.length
+                                ? "ready"
+                                : "empty",
+                        );
+                    }
                     return;
                 }
 
@@ -81,9 +89,11 @@ export default function useConversationList() {
                     DIRECTORY_CACHE_TTL,
                 );
                 setMessageRequests(pendingRequests);
-                setStatus(
-                    result.length || pendingRequests.length ? "ready" : "empty",
-                );
+                if (!isBackgroundRefresh) {
+                    setStatus(
+                        result.length || pendingRequests.length ? "ready" : "empty",
+                    );
+                }
             } catch (loadError) {
                 if (!isCurrent || controller.signal.aborted) return;
                 setError(
@@ -92,7 +102,7 @@ export default function useConversationList() {
                         "Conversations could not be loaded.",
                     ),
                 );
-                setStatus("error");
+                if (!isBackgroundRefresh) setStatus("error");
             }
         };
 
@@ -115,7 +125,108 @@ export default function useConversationList() {
         );
     }, []);
 
+    const applyRealtimeMessage = useCallback(
+        (payload?: ChatRealtimePayload) => {
+            const message = payload?.message;
+            const conversationId =
+                payload?.conversationId ?? message?.conversationId;
+            if (!message || !conversationId) return;
+            if (appliedMessageIdsRef.current.has(message.id)) return;
+            appliedMessageIdsRef.current.add(message.id);
+            if (appliedMessageIdsRef.current.size > 500) {
+                appliedMessageIdsRef.current.clear();
+            }
+
+            setConversations((current) =>
+                current.map((conversation) =>
+                    conversation.id === conversationId
+                        ? {
+                            ...conversation,
+                            updatedAt: message.createdAt,
+                            unreadCount:
+                                message.senderId === userIdRef.current
+                                    ? 0
+                                    : conversation.unreadCount + 1,
+                            lastMessage: {
+                                id: message.id,
+                                body: message.body,
+                                senderId: message.senderId,
+                                createdAt: message.createdAt,
+                                isRead: message.isRead,
+                                readByCount: message.readByCount,
+                                recipientCount: message.recipientCount,
+                            },
+                        }
+                        : conversation,
+                ),
+            );
+        },
+        [],
+    );
+
+    const applyRealtimeRead = useCallback(
+        (payload?: ChatRealtimePayload) => {
+            const readerId =
+                payload?.readerId ??
+                (typeof payload?.row?.user_id === "string"
+                    ? payload.row.user_id
+                    : undefined);
+            const readThroughAt =
+                payload?.readThroughAt ??
+                (typeof payload?.row?.last_read_at === "string"
+                    ? payload.row.last_read_at
+                    : undefined);
+            const conversationId = payload?.conversationId;
+            if (!readerId || !readThroughAt || !conversationId) return;
+            const readKey =
+                `${conversationId}:${readerId}:${readThroughAt}`;
+            if (appliedReadStatesRef.current.has(readKey)) return;
+            appliedReadStatesRef.current.add(readKey);
+            if (appliedReadStatesRef.current.size > 500) {
+                appliedReadStatesRef.current.clear();
+            }
+
+            setConversations((current) =>
+                current.map((conversation) => {
+                    if (
+                        conversation.id !== conversationId ||
+                        !conversation.lastMessage
+                    ) {
+                        return conversation;
+                    }
+                    if (readerId === userIdRef.current) {
+                        return { ...conversation, unreadCount: 0 };
+                    }
+
+                    const lastMessage = conversation.lastMessage;
+                    if (
+                        Date.parse(lastMessage.createdAt) >
+                        Date.parse(readThroughAt)
+                    ) {
+                        return conversation;
+                    }
+
+                    const readByCount = Math.min(
+                        lastMessage.recipientCount,
+                        lastMessage.readByCount + 1,
+                    );
+                    return {
+                        ...conversation,
+                        lastMessage: {
+                            ...lastMessage,
+                            readByCount,
+                            isRead:
+                                readByCount === lastMessage.recipientCount,
+                        },
+                    };
+                }),
+            );
+        },
+        [],
+    );
+
     const refresh = useCallback(() => {
+        backgroundRefreshRef.current = false;
         setError(undefined);
         setStatus(
             conversations.length || messageRequests.length
@@ -124,6 +235,11 @@ export default function useConversationList() {
         );
         setAttempt((current) => current + 1);
     }, [conversations.length, messageRequests.length]);
+
+    const refreshInBackground = useCallback(() => {
+        backgroundRefreshRef.current = true;
+        setAttempt((current) => current + 1);
+    }, []);
 
     const retry = useCallback(() => {
         setError(undefined);
@@ -136,9 +252,12 @@ export default function useConversationList() {
         messageRequests,
         currentUserId,
         markConversationReadLocally,
+        applyRealtimeMessage,
+        applyRealtimeRead,
         error,
         isLoading: status === "loading",
         refresh,
+        refreshInBackground,
         retry,
         status,
     };

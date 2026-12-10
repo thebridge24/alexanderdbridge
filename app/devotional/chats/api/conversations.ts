@@ -143,7 +143,7 @@ export async function markConversationRead(
     conversationId: string,
     accessToken: string,
     signal: AbortSignal,
-): Promise<void> {
+): Promise<string> {
     const data = await requestChatApi(
         `/conversations/${encodeURIComponent(conversationId)}/read`,
         accessToken,
@@ -151,7 +151,14 @@ export async function markConversationRead(
         { method: "PATCH" },
     );
 
-    if (!isRecord(data) || data.read !== true) {
+    if (
+        !isRecord(data) ||
+        data.read !== true ||
+        typeof data.readThroughAt !== "string" ||
+        !Number.isFinite(Date.parse(data.readThroughAt))
+    ) {
         throw new Error("The chat service could not confirm the conversation read state.");
     }
+
+    return data.readThroughAt;
 }

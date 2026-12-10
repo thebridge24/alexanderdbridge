@@ -41,7 +41,12 @@ export default function ChatRoom({
     const skipAutoScrollRef = useRef(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const messagesContainerRef = useRef<HTMLElement>(null);
-    const chat = useChatMessages(room.id, !room.messageRequest);
+    const isGroup = room.type === "group";
+    const chat = useChatMessages(
+        room.id,
+        !room.messageRequest,
+        isGroup,
+    );
     const previousScrollRef = useRef<{ height: number; top: number } | null>(null);
 
     const lastMessageId = chat.messages.length
@@ -49,13 +54,15 @@ export default function ChatRoom({
         : null;
     const requestAction = useMessageRequest({
         requestId: room.messageRequest?.id,
+        requesterId: room.messageRequest?.requesterId,
+        targetId: room.messageRequest?.targetId,
         onResolved: onMessageRequestResolved,
     });
-    const retryChat = chat.retry;
+    const refreshChatInBackground = chat.refreshInBackground;
     const handleConversationRead = useCallback(() => {
         onConversationRead?.();
-        retryChat();
-    }, [onConversationRead, retryChat]);
+        refreshChatInBackground();
+    }, [onConversationRead, refreshChatInBackground]);
     const readState = useConversationRead({
         conversationId: room.id,
         lastMessageId,
@@ -88,7 +95,6 @@ export default function ChatRoom({
         [onMessageSent, sendMessage],
     );
 
-    const isGroup = room.type === "group";
     const roomName = room.groupName ?? room.sender;
 
     useEffect(() => {

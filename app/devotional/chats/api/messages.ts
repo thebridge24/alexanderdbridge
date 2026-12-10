@@ -9,7 +9,7 @@ import {
     isChatUserPreview,
 } from "./validation";
 
-function isChatApiMessage(value: unknown): value is ChatApiMessage {
+export function isChatApiMessage(value: unknown): value is ChatApiMessage {
     return (
         isRecord(value) &&
         typeof value.id === "string" &&

@@ -8,6 +8,7 @@ import { toChatMessage } from "../utils/messages";
 import { getChatErrorMessage } from "../utils/errors";
 import type { ChatMessageSession } from "../api/history";
 import { sendConversationMessage } from "../api/messages";
+import { publishConversationRealtime } from "../api/realtime";
 
 interface UseChatSendingOptions {
     conversationId: string;
@@ -81,6 +82,16 @@ export default function useChatSending({
                     session,
                     pendingId,
                 );
+                void publishConversationRealtime(
+                    conversationId,
+                    "message",
+                    { message: sentMessage },
+                ).catch((error) => {
+                    console.error(
+                        "Chat realtime message broadcast failed.",
+                        error,
+                    );
+                });
                 pendingId = undefined;
                 return true;
             } catch (sendFailure) {

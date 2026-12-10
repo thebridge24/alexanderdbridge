@@ -29,9 +29,12 @@ export default function useChatPage() {
         messageRequests,
         currentUserId,
         markConversationReadLocally,
+        applyRealtimeMessage,
+        applyRealtimeRead,
         error: dataError,
         isLoading,
         refresh,
+        refreshInBackground,
         retry,
         status: dataStatus,
     } = useConversationList();
@@ -43,9 +46,9 @@ export default function useChatPage() {
             clearTimeout(directoryRefreshTimerRef.current);
         }
         directoryRefreshTimerRef.current = setTimeout(() => {
-            refresh();
+            refreshInBackground();
         }, 150);
-    }, [refresh]);
+    }, [refreshInBackground]);
 
     useEffect(
         () => () => {
@@ -59,10 +62,16 @@ export default function useChatPage() {
     useChatRealtime({
         userId: currentUserId,
         enabled: Boolean(currentUserId),
-        onMessage: scheduleDirectoryRefresh,
-        onReadState: scheduleDirectoryRefresh,
+        onMessage: (payload) => {
+            applyRealtimeMessage(payload);
+            scheduleDirectoryRefresh();
+        },
+        onReadState: (payload) => {
+            applyRealtimeRead(payload);
+            scheduleDirectoryRefresh();
+        },
         onRequest: scheduleDirectoryRefresh,
-        onReconnect: refresh,
+        onReconnect: refreshInBackground,
     });
 
     const items = useMemo(() => {
@@ -119,9 +128,9 @@ export default function useChatPage() {
     const onMessageRequestResolved = useCallback(
         (conversation: ChatConversationSummary | null) => {
             setSelectedRoom(conversation ? toSearchItem(conversation) : null);
-            refresh();
+            refreshInBackground();
         },
-        [refresh],
+        [refreshInBackground],
     );
 
     const onConversationRead = useCallback(
@@ -132,19 +141,19 @@ export default function useChatPage() {
                     ? { ...current, unreadCount: 0 }
                     : current,
             );
-            refresh();
+            refreshInBackground();
         },
-        [markConversationReadLocally, refresh],
+        [markConversationReadLocally, refreshInBackground],
     );
 
     const onConversationStarted = useCallback(
         (result: ChatConversationSummary | { requestSent: true }) => {
-            refresh();
+            refreshInBackground();
             if (!("requestSent" in result)) {
                 setSelectedRoom(toSearchItem(result));
             }
         },
-        [refresh],
+        [refreshInBackground],
     );
 
     return {
