@@ -54,9 +54,9 @@ export default function ChatRoom({
     const readState = useConversationRead({
         conversationId: room.id,
         lastMessageId,
-        enabled: !room.messageRequest,
         status: chat.status,
         onRead: onConversationRead,
+        enabled: !room.messageRequest && (room.unreadCount ?? 0) > 0,
     });
     const requestMessage = useMemo(
         () => toMessageRequestChatMessage(room),
@@ -267,9 +267,9 @@ export default function ChatRoom({
                                     </div>
                                     {group.messages.map((item) => (
                                         <MessageBubble
-                                            key={item.id}
                                             message={item}
                                             isGroup={isGroup}
+                                            key={item.clientId ?? item.id}
                                         />
                                     ))}
                                 </Fragment>

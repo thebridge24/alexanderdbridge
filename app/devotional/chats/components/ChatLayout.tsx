@@ -105,7 +105,13 @@ export default function ChatLayout({
             {children}
 
             <footer className="relative z-20 shrink-0 p-3">
-                {room.messageRequest ? (
+                {room.messageRequest?.direction === "sent" ? (
+                    <div className="flex h-11 items-center justify-center rounded-full border border-neutral-800 bg-neutral-950 px-4 text-center">
+                        <span className="text-sm font-medium text-neutral-300">
+                            Message request sent
+                        </span>
+                    </div>
+                ) : room.messageRequest ? (
                     <div className="flex items-center gap-3">
                         <button
                             type="button"

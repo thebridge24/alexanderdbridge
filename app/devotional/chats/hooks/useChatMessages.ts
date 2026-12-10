@@ -105,11 +105,13 @@ export default function useChatMessages(
                 currentSession.userId,
                 conversationId,
                 message,
+                pendingId,
             );
             setMessages((current) =>
-                mergeChatMessages(
-                    current.filter((item) => item.id !== pendingId),
-                    [message],
+                current.map((item) =>
+                    item.id === pendingId
+                        ? { ...message, clientId: pendingId }
+                        : item,
                 ),
             );
             setNextCursor(cached.nextCursor);

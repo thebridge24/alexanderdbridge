@@ -34,7 +34,7 @@ export default function ChatSetup({
 
     return (
         <>
-            <div className="overflow-hidden rounded-3xl border border-neutral-800/70 bg-neutral-900">
+            <div className="relative overflow-visible rounded-3xl border border-neutral-800/70 bg-neutral-900">
                 <label className="flex items-center gap-3.5 px-4 py-3.5">
                     <span className="grid size-10 shrink-0 place-items-center text-neutral-400">
                         <LuSearch size={18} />
@@ -80,6 +80,7 @@ export default function ChatSetup({
                     <input
                         type="text"
                         maxLength={160}
+                        required={isRequest}
                         value={message}
                         onChange={(event) => onMessageChange(event.target.value)}
                         className="min-w-0 flex-1 bg-transparent text-base text-neutral-100 placeholder:text-neutral-500 focus:outline-none"
@@ -92,9 +93,6 @@ export default function ChatSetup({
                         }
                     />
                 </label>
-            </div>
-
-            <div className="relative min-h-48">
                 <AnimatePresence>
                     {showSuggestions && (
                         <PersonPicker

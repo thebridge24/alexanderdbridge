@@ -32,6 +32,7 @@ export interface Person {
 
 export interface ChatMessage {
     id: string;
+    clientId?: string;
     roomId: string;
     sender: string;
     content: string;
@@ -52,8 +53,12 @@ export interface ChatSearchItem {
     groupName?: string;
     participants?: string[];
     verificationTier?: string | null;
+    unreadCount?: number;
+    lastMessageSenderId?: string;
     messageRequest?: Pick<
         ChatMessageRequest,
         "id" | "createdAt" | "openingLine"
-    >;
+    > & {
+        direction: "sent" | "received";
+    };
 }

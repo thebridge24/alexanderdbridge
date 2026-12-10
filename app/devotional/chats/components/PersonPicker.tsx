@@ -23,7 +23,7 @@ export default function PersonPicker({
             exit={{ opacity: 0, y: 15 }}
             animate={{ opacity: 1, y: 0 }}
             initial={{ opacity: 0, y: 15 }}
-            className="absolute inset-x-0 bottom-0 z-30 max-h-48 overflow-y-auto no-scrollbar rounded-2xl border border-neutral-800 bg-neutral-950 py-2 shadow-2xl"
+            className="absolute inset-x-0 top-full z-30 mt-2 max-h-48 overflow-y-auto no-scrollbar rounded-2xl border border-neutral-800 bg-neutral-950 py-2 shadow-2xl"
         >
             <div className="px-5 py-2 text-[10px] font-mono uppercase tracking-wider text-neutral-500">
                 Select a person

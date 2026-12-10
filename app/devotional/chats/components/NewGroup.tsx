@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
 import { LuType, LuImage, LuAlignLeft } from "react-icons/lu";
 
@@ -23,6 +23,7 @@ export default function NewGroup({
     currentUser,
 }: NewGroupProps) {
     const imageInput = useRef<HTMLInputElement>(null);
+    const avatarPreviewUrlRef = useRef<string | undefined>(undefined);
 
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
@@ -33,11 +34,30 @@ export default function NewGroup({
     const [showMemberPicker, setShowMemberPicker] = useState(false);
     const [scheduledDate, setScheduledDate] = useState<string | null>(null);
     const [visibility, setVisibility] = useState<GroupVisibility>("private");
+    const [avatarPreview, setAvatarPreview] = useState<string | undefined>(undefined);
+
+    useEffect(
+        () => () => {
+            if (avatarPreviewUrlRef.current) {
+                URL.revokeObjectURL(avatarPreviewUrlRef.current);
+            }
+        },
+        [],
+    );
+
+    const clearAvatarPreview = () => {
+        if (avatarPreviewUrlRef.current) {
+            URL.revokeObjectURL(avatarPreviewUrlRef.current);
+            avatarPreviewUrlRef.current = undefined;
+        }
+        setAvatarPreview(undefined);
+    };
 
     const handleReset = () => {
         setName("");
         setDescription("");
         setAvatar(null);
+        clearAvatarPreview();
         setSelectedIds([]);
         setVisibility("private");
         setScheduledDate(null);
@@ -59,6 +79,10 @@ export default function NewGroup({
         const file = event.target.files?.[0] ?? null;
 
         if (file) {
+            clearAvatarPreview();
+            const previewUrl = URL.createObjectURL(file);
+            avatarPreviewUrlRef.current = previewUrl;
+            setAvatarPreview(previewUrl);
             setAvatar(file);
         }
     };
@@ -118,8 +142,17 @@ export default function NewGroup({
             <form onSubmit={handleSubmit} className="flex min-h-0 px-4 flex-1 flex-col">
                 <main className="min-h-0 flex-1 space-y-6 overflow-y-auto pb-6 no-scrollbar">
                     <label className="mx-auto flex w-fit cursor-pointer">
-                        <span className="grid size-14 shrink-0 place-items-center rounded-full bg-neutral-800 text-neutral-300">
-                            <LuImage size={18} />
+                        <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-neutral-800 text-neutral-300">
+                            {avatarPreview ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                    src={avatarPreview}
+                                    alt="Selected group avatar"
+                                    className="size-full object-cover"
+                                />
+                            ) : (
+                                <LuImage size={18} />
+                            )}
                         </span>
 
                         <input
@@ -132,11 +165,12 @@ export default function NewGroup({
                     </label>
                     {avatar && (
                         <div className="flex items-center justify-center gap-2 text-[11px] text-neutral-400">
-                            <span>{avatar.name} will be used as the group image.</span>
+                            <span>{avatar.name} selected.</span>
                             <button
                                 type="button"
                                 onClick={() => {
                                     setAvatar(null);
+                                    clearAvatarPreview();
                                     if (imageInput.current) imageInput.current.value = "";
                                 }}
                                 className="text-neutral-200 underline underline-offset-2"
@@ -171,7 +205,6 @@ export default function NewGroup({
                             </span>
 
                             <input
-                                required
                                 maxLength={80}
                                 value={description}
                                 id="group-description-input"

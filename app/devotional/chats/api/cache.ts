@@ -106,10 +106,24 @@ export function cacheSentChatMessage(
     userId: string,
     conversationId: string,
     message: ChatMessage,
+    pendingId?: string,
 ) {
     const cached = getCachedChatMessages(userId, conversationId);
+    const currentMessages = cached?.messages ?? [];
+    const messages = pendingId
+        ? currentMessages.some((item) => item.id === pendingId)
+            ? currentMessages.map((item) =>
+                item.id === pendingId
+                    ? { ...message, clientId: pendingId }
+                    : item,
+            )
+            : mergeChatMessages(
+                currentMessages,
+                [{ ...message, clientId: pendingId }],
+            )
+        : mergeChatMessages(currentMessages, [message]);
     const result = {
-        messages: mergeChatMessages(cached?.messages ?? [], [message]),
+        messages,
         nextCursor: cached?.nextCursor ?? null,
         cachedAt: Date.now(),
     };

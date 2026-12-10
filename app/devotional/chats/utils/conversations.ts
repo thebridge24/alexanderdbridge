@@ -15,8 +15,12 @@ function getTimestamp(summary: ChatConversationSummary) {
     );
 }
 
-function getGroupSender(summary: GroupConversationSummary) {
+function getGroupSender(
+    summary: GroupConversationSummary,
+    currentUserId: string,
+) {
     if (!summary.lastMessage || summary.visibility !== "private") return "";
+    if (summary.lastMessage.senderId === currentUserId) return "You";
     return (
         summary.participants.find(
             (participant) => participant.id === summary.lastMessage?.senderId,
@@ -35,17 +39,21 @@ export function toSearchItem(
             avatar: summary.otherParticipant.avatarUrl ?? undefined,
             meta: "Direct conversation",
             message: summary.lastMessage?.body ?? "",
+            unreadCount: summary.unreadCount,
+            lastMessageSenderId: summary.lastMessage?.senderId,
         };
     }
 
     return {
         id: summary.id,
         type: "group",
-        sender: getGroupSender(summary),
+        sender: getGroupSender(summary, ""),
         groupName: summary.name,
         avatar: summary.avatarUrl ?? undefined,
         meta: `${summary.participantCount} ${summary.participantCount === 1 ? "member" : "members"}`,
         message: summary.lastMessage?.body ?? "",
+        unreadCount: summary.unreadCount,
+        lastMessageSenderId: summary.lastMessage?.senderId,
         participants:
             summary.visibility === "private"
                 ? summary.participants
@@ -57,6 +65,7 @@ export function toSearchItem(
 
 export function toChatTile(
     summary: DirectConversationSummary,
+    currentUserId: string,
 ): ChatTileProps {
     return {
         id: summary.id,
@@ -67,18 +76,21 @@ export function toChatTile(
         message: summary.lastMessage?.body ?? "",
         timestamp: getTimestamp(summary),
         isRead: summary.lastMessage?.isRead ?? false,
+        isLastMessageMine:
+            summary.lastMessage?.senderId === currentUserId,
     };
 }
 
 export function toGroupTile(
     summary: GroupConversationSummary,
+    currentUserId: string,
 ): GroupTileProps {
     return {
         id: summary.id,
         roomId: summary.id,
         name: summary.name,
         avatar: summary.avatarUrl ?? "",
-        sender: getGroupSender(summary),
+        sender: getGroupSender(summary, currentUserId),
         unread: summary.unreadCount,
         lastMessage: summary.lastMessage?.body ?? "",
         participants:
@@ -92,8 +104,9 @@ export function toGroupTile(
 
 export function toGroupChatTile(
     summary: GroupConversationSummary,
+    currentUserId: string,
 ): ChatTileProps {
-    const tile = toGroupTile(summary);
+    const tile = toGroupTile(summary, currentUserId);
     return {
         id: tile.id,
         roomId: tile.roomId,
@@ -104,5 +117,7 @@ export function toGroupChatTile(
         message: tile.lastMessage,
         timestamp: getTimestamp(summary),
         isRead: summary.lastMessage?.isRead ?? false,
+        isLastMessageMine:
+            summary.lastMessage?.senderId === currentUserId,
     };
 }

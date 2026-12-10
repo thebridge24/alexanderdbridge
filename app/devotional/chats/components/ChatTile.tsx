@@ -7,6 +7,12 @@ import { tileItemVariants } from "../types/animations";
 import { BsPeople, BsCheck2, BsCheck2All } from "react-icons/bs";
 
 export default function ChatTile(chat: ChatTileProps) {
+    const lastMessageSender = chat.groupName && chat.isLastMessageMine
+        ? "You"
+        : chat.groupName && chat.sender
+            ? chat.sender.split(" ")[0]
+            : null;
+
     return (
         <motion.li variants={tileItemVariants} className="relative">
             <button
@@ -41,8 +47,8 @@ export default function ChatTile(chat: ChatTileProps) {
 
                     <div className="flex items-center justify-between gap-2 min-w-0">
                         <p className="flex-1 text-neutral-500 min-w-0 overflow-hidden truncate text-[11px] font-mono">
-                            {chat.groupName && chat.sender && (
-                                <span className="font-bold">{chat.sender.split(" ")[0]}: </span>
+                            {lastMessageSender && (
+                                <span className="font-bold">{lastMessageSender}: </span>
                             )}
                             {chat.message}
                         </p>
@@ -51,11 +57,13 @@ export default function ChatTile(chat: ChatTileProps) {
                             <span className="shrink-0 size-5 rounded-full grid place-items-center text-xs bg-[#800020]">
                                 {chat.unread}
                             </span>
-                        ) : chat.isRead ? (
-                            <BsCheck2 className="shrink-0 text-neutral-500" />
-                        ) :
-                            <BsCheck2All className="shrink-0 text-white" />
-                        }
+                        ) : chat.isLastMessageMine ? (
+                            chat.isRead ? (
+                                <BsCheck2All className="shrink-0 text-white" />
+                            ) : (
+                                <BsCheck2 className="shrink-0 text-neutral-500" />
+                            )
+                        ) : null}
                     </div>
                 </div>
             </button>

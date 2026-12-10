@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { createChatGroup } from "../app/devotional/chats/api/groups";
+import { cacheSentChatMessage } from "../app/devotional/chats/api/cache";
 import { respondToMessageRequest } from "../app/devotional/chats/api/requests";
 import {
     toChatMessage,
@@ -16,6 +17,10 @@ import {
     toSearchItem,
     toGroupChatTile,
 } from "../app/devotional/chats/utils/conversations";
+import {
+    toMessageRequestSearchItem,
+    toMessageRequestTile,
+} from "../app/devotional/chats/utils/requests";
 import type {
     DirectConversationSummary,
     PrivateGroupConversationSummary,
@@ -219,6 +224,29 @@ test("message bubbles use the backend isRead value", () => {
     assert.equal(unreadMessage.deliveryStatus, "sent");
 });
 
+test("sent messages replace pending cache entries without changing the client key", () => {
+    const serverMessage = {
+        id: "server-message-id",
+        roomId: "conversation-id",
+        sender: "You",
+        content: "Hello",
+        isMine: true,
+        timestamp: new Date("2026-12-08T09:00:00.000Z"),
+        deliveryStatus: "sent" as const,
+    };
+
+    const result = cacheSentChatMessage(
+        "cache-user",
+        "cache-conversation",
+        serverMessage,
+        "pending-id",
+    );
+
+    assert.equal(result.messages.length, 1);
+    assert.equal(result.messages[0].id, "server-message-id");
+    assert.equal(result.messages[0].clientId, "pending-id");
+});
+
 test("messages are grouped under local Today, Yesterday, and date headings", () => {
     const messages = [
         new Date(2026, 11, 7, 9),
@@ -281,14 +309,49 @@ test("conversation tiles use backend read receipts and group avatar URLs", () =>
         ],
     };
 
-    assert.equal(toChatTile(directSummary).isRead, false);
+    const directTile = toChatTile(directSummary, "user-id");
+    assert.equal(directTile.isRead, false);
+    assert.equal(directTile.isLastMessageMine, true);
     assert.equal(
         toSearchItem(directSummary).sender,
         directSummary.otherParticipant.displayName,
     );
-    assert.equal(toGroupChatTile(groupSummary).isRead, false);
-    assert.equal(toGroupChatTile(groupSummary).avatar, groupSummary.avatarUrl);
+    const groupTile = toGroupChatTile(groupSummary, "user-id");
+    assert.equal(groupTile.isRead, false);
+    assert.equal(groupTile.avatar, groupSummary.avatarUrl);
+    assert.equal(groupTile.isLastMessageMine, false);
     assert.equal(toSearchItem(groupSummary).avatar, groupSummary.avatarUrl);
+});
+
+test("sent requests use the target person and expose sent direction", () => {
+    const request = {
+        id: "request-id",
+        requesterId: "user-id",
+        targetId: "target-id",
+        status: "pending" as const,
+        createdAt: "2026-12-08T09:00:00.000Z",
+        updatedAt: "2026-12-08T09:00:00.000Z",
+        openingLine: "Hi there",
+        requester: {
+            id: "user-id",
+            displayName: "You",
+            avatarUrl: null,
+        },
+        target: {
+            id: "target-id",
+            displayName: "Target Person",
+            avatarUrl: "https://example.com/avatar.png",
+        },
+    };
+
+    const searchItem = toMessageRequestSearchItem(request, "user-id");
+    const tile = toMessageRequestTile(request, "user-id");
+
+    assert.equal(searchItem.sender, "Target Person");
+    assert.equal(searchItem.messageRequest?.direction, "sent");
+    assert.equal(searchItem.unreadCount, 0);
+    assert.equal(tile.sender, "Target Person");
+    assert.equal(tile.isLastMessageMine, true);
 });
 
 test("creating a group with an avatar sends multipart fields without overriding its boundary", async (t) => {

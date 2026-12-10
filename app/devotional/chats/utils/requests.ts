@@ -4,33 +4,45 @@ import type { ChatMessageRequest } from "../types/api";
 
 export function toMessageRequestSearchItem(
     request: ChatMessageRequest,
+    currentUserId: string,
 ): ChatSearchItem {
+    const isSent = request.requesterId === currentUserId;
+    const otherUser = isSent ? request.target : request.requester;
+
     return {
         id: request.id,
         type: "direct",
-        sender: request.requester.displayName,
-        avatar: request.requester.avatarUrl ?? undefined,
+        sender: otherUser.displayName,
+        avatar: otherUser.avatarUrl ?? undefined,
         meta: "Message request",
         message: request.openingLine ?? "",
+        unreadCount: isSent ? 0 : 1,
+        lastMessageSenderId: isSent ? currentUserId : request.requesterId,
         messageRequest: {
             id: request.id,
             createdAt: request.createdAt,
             openingLine: request.openingLine,
+            direction: isSent ? "sent" : "received",
         },
     };
 }
 
 export function toMessageRequestTile(
     request: ChatMessageRequest,
+    currentUserId: string,
 ): ChatTileProps {
+    const isSent = request.requesterId === currentUserId;
+    const otherUser = isSent ? request.target : request.requester;
+
     return {
         id: request.id,
         roomId: request.id,
-        sender: request.requester.displayName,
-        avatar: request.requester.avatarUrl ?? "",
-        unread: 1,
+        sender: otherUser.displayName,
+        avatar: otherUser.avatarUrl ?? "",
+        unread: isSent ? 0 : 1,
         message: request.openingLine ?? "Message request",
         timestamp: new Date(request.createdAt),
         isRead: false,
+        isLastMessageMine: isSent,
     };
 }

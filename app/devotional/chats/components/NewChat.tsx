@@ -56,7 +56,11 @@ export default function NewChat({
     const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
 
-        if (!selectedPerson || isSubmitting) return;
+        if (
+            !selectedPerson ||
+            isSubmitting ||
+            (isRequest && !message.trim())
+        ) return;
 
         setSubmitError(undefined);
         setIsSubmitting(true);
@@ -108,7 +112,11 @@ export default function NewChat({
                 <footer className="shrink-0 px-5 pt-2 pb-5">
                     <button
                         type="submit"
-                        disabled={!selectedPerson || isSubmitting}
+                        disabled={
+                            !selectedPerson ||
+                            isSubmitting ||
+                            (isRequest && !message.trim())
+                        }
                         className="w-full cursor-pointer rounded-full bg-[#800020] px-5 py-4 text-base font-medium text-white shadow-sm transition-all hover:bg-[#9a0026] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
                     >
                         {isSubmitting

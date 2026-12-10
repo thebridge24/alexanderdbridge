@@ -85,6 +85,7 @@ export interface ChatTileProps {
     message: string;
     timestamp: Date;
     isRead: boolean;
+    isLastMessageMine: boolean;
     avatar: string;
     groupName?: string;
     onSelect?: () => void;

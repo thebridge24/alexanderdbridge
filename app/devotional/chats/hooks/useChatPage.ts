@@ -26,6 +26,7 @@ export default function useChatPage() {
     const {
         conversations,
         messageRequests,
+        currentUserId,
         markConversationReadLocally,
         error: dataError,
         isLoading,
@@ -41,21 +42,32 @@ export default function useChatPage() {
         const groups = conversations.filter(
             (item): item is GroupConversationSummary => item.type === "group",
         );
-        const requestTiles = messageRequests.map(toMessageRequestTile);
+        const requestTiles = messageRequests.map((request) =>
+            toMessageRequestTile(request, currentUserId),
+        );
 
         return {
-            directChats: [...direct.map(toChatTile), ...requestTiles].sort(
+            directChats: [
+                ...direct.map((item) => toChatTile(item, currentUserId)),
+                ...requestTiles,
+            ].sort(
                 (first, second) =>
                     second.timestamp.getTime() - first.timestamp.getTime(),
             ),
-            groupChats: groups.map(toGroupChatTile),
-            groupTiles: groups.map(toGroupTile),
+            groupChats: groups.map((item) =>
+                toGroupChatTile(item, currentUserId),
+            ),
+            groupTiles: groups.map((item) =>
+                toGroupTile(item, currentUserId),
+            ),
             searchItems: [
                 ...conversations.map(toSearchItem),
-                ...messageRequests.map(toMessageRequestSearchItem),
+                ...messageRequests.map((request) =>
+                    toMessageRequestSearchItem(request, currentUserId),
+                ),
             ],
         };
-    }, [conversations, messageRequests]);
+    }, [conversations, currentUserId, messageRequests]);
 
     const selectChat = useCallback((item: ChatSearchItem) => {
         setSelectedRoom(item);
@@ -85,6 +97,11 @@ export default function useChatPage() {
     const onConversationRead = useCallback(
         (conversationId: string) => {
             markConversationReadLocally(conversationId);
+            setSelectedRoom((current) =>
+                current?.id === conversationId
+                    ? { ...current, unreadCount: 0 }
+                    : current,
+            );
         },
         [markConversationReadLocally],
     );

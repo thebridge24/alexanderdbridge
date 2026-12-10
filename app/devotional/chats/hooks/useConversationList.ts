@@ -30,6 +30,7 @@ export default function useConversationList() {
     const [status, setStatus] = useState<ChatDataStatus>("loading");
     const [messageRequests, setMessageRequests] = useState<ChatMessageRequest[]>([]);
     const [conversations, setConversations] = useState<ChatConversationSummary[]>([]);
+    const [currentUserId, setCurrentUserId] = useState("");
     const userIdRef = useRef<string | null>(null);
 
     useEffect(() => {
@@ -40,6 +41,7 @@ export default function useConversationList() {
             try {
                 const { accessToken, userId } = await getChatSession();
                 userIdRef.current = userId;
+                setCurrentUserId(userId);
                 const cached = attempt === 0
                     ? getCachedChatData<ChatDirectoryCache>(
                         userId,
@@ -65,14 +67,12 @@ export default function useConversationList() {
                 if (!isCurrent) return;
 
                 setConversations(result);
-                const incomingRequests = requests.filter(
-                    (request) =>
-                        request.status === "pending" &&
-                        request.targetId.toLowerCase() === userId.toLowerCase(),
+                const pendingRequests = requests.filter(
+                    (request) => request.status === "pending",
                 );
                 const directory = {
                     conversations: result,
-                    messageRequests: incomingRequests,
+                    messageRequests: pendingRequests,
                 };
                 setCachedChatData(
                     userId,
@@ -80,9 +80,9 @@ export default function useConversationList() {
                     directory,
                     DIRECTORY_CACHE_TTL,
                 );
-                setMessageRequests(incomingRequests);
+                setMessageRequests(pendingRequests);
                 setStatus(
-                    result.length || incomingRequests.length ? "ready" : "empty",
+                    result.length || pendingRequests.length ? "ready" : "empty",
                 );
             } catch (loadError) {
                 if (!isCurrent || controller.signal.aborted) return;
@@ -134,6 +134,7 @@ export default function useConversationList() {
     return {
         conversations,
         messageRequests,
+        currentUserId,
         markConversationReadLocally,
         error,
         isLoading: status === "loading",
