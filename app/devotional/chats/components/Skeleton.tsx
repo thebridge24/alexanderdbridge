@@ -27,12 +27,12 @@ export function MessageBubblesSkeleton({ isGroup }: { isGroup: boolean }) {
                     aria-hidden="true"
                     variants={messageBubbleVariants}
                     key={`${message.isMine}-${message.width}`}
-                    className={`relative flex w-fit max-w-[82%] flex-col gap-2 rounded-2xl px-3 py-2 ${message.isMine
-                            ? "ml-auto rounded-br-sm bg-[#800020]/70"
-                            : "mr-auto rounded-bl-sm bg-neutral-900"
-                        }`}
+                    className={`w-fit max-w-[82%] rounded-2xl px-3 py-2 ${message.isMine
+                        ? "ml-auto rounded-br-sm bg-[#800020]/70"
+                        : "mr-auto rounded-bl-sm bg-neutral-900"}
+                    `}
                 >
-                    <div className={`h-3 rounded-full bg-neutral-700/80 animate-pulse ${message.width}`} />
+                    <div className={`h-3 rounded-full mb-1.5 bg-neutral-700/80 animate-pulse ${message.width}`} />
 
                     {isGroup && !message.isMine && (
                         <div className="flex items-center gap-1.5 pt-1">
