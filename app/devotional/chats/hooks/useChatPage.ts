@@ -72,6 +72,7 @@ export default function useChatPage() {
         },
         onRequest: scheduleDirectoryRefresh,
         onReconnect: refreshInBackground,
+        onConversation: scheduleDirectoryRefresh,
     });
 
     const items = useMemo(() => {

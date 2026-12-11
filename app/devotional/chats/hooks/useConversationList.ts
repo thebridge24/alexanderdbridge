@@ -180,15 +180,9 @@ export default function useConversationList() {
     const applyRealtimeRead = useCallback(
         (payload?: ChatRealtimePayload) => {
             const readerId =
-                payload?.readerId ??
-                (typeof payload?.row?.user_id === "string"
-                    ? payload.row.user_id
-                    : undefined);
+                payload?.readerId ?? payload?.requesterId ?? payload?.targetId;
             const readThroughAt =
-                payload?.readThroughAt ??
-                (typeof payload?.row?.last_read_at === "string"
-                    ? payload.row.last_read_at
-                    : undefined);
+                payload?.readThroughAt ?? payload?.message?.createdAt;
             const conversationId = payload?.conversationId;
             if (!readerId || !readThroughAt || !conversationId) return;
             const readKey =

@@ -231,7 +231,7 @@ export default function useChatMessages(
                 setMessages((current) =>
                     current.map((message) =>
                         message.isMine &&
-                        message.timestamp.getTime() <= readTime
+                            message.timestamp.getTime() <= readTime
                             ? { ...message, deliveryStatus: "read" }
                             : message,
                     ),
@@ -242,6 +242,30 @@ export default function useChatMessages(
         [isGroup, refreshInBackground, session],
     );
 
+    const handleRealtimeMessageDeleted = useCallback(
+        (payload?: { messageId?: string; message?: unknown }) => {
+            const deletedId =
+                payload?.messageId ??
+                (payload?.message &&
+                    typeof payload.message === "object" &&
+                    "id" in payload.message &&
+                    typeof payload.message.id === "string"
+                    ? payload.message.id
+                    : undefined);
+            if (deletedId) {
+                setMessages((current) =>
+                    current.map((item) =>
+                        item.id === deletedId
+                            ? { ...item, content: "This message was deleted." }
+                            : item,
+                    ),
+                );
+            }
+            refreshInBackground();
+        },
+        [refreshInBackground],
+    );
+
     useChatRealtime({
         userId: session?.userId,
         conversationId,
@@ -249,6 +273,7 @@ export default function useChatMessages(
         onMessage: handleRealtimeMessage,
         onReadState: handleRealtimeRead,
         onReconnect: refreshInBackground,
+        onMessageDeleted: handleRealtimeMessageDeleted,
     });
 
     const paging = useMessagePaging({

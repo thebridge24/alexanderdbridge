@@ -13,6 +13,8 @@ interface UseChatRealtimeOptions {
     onReadState?: (payload?: ChatRealtimePayload) => void;
     onRequest?: () => void;
     onReconnect?: () => void;
+    onConversation?: () => void;
+    onMessageDeleted?: (payload?: ChatRealtimePayload) => void;
 }
 
 export default function useChatRealtime({
@@ -23,12 +25,16 @@ export default function useChatRealtime({
     onReadState,
     onRequest,
     onReconnect,
+    onConversation,
+    onMessageDeleted,
 }: UseChatRealtimeOptions) {
     const callbacksRef = useRef({
         onMessage,
         onReadState,
         onRequest,
         onReconnect,
+        onConversation,
+        onMessageDeleted,
     });
 
     useEffect(() => {
@@ -37,8 +43,10 @@ export default function useChatRealtime({
             onReadState,
             onRequest,
             onReconnect,
+            onConversation,
+            onMessageDeleted,
         };
-    }, [onMessage, onReadState, onRequest, onReconnect]);
+    }, [onMessage, onReadState, onRequest, onReconnect, onConversation, onMessageDeleted]);
 
     useEffect(() => {
         if (!enabled || !userId) return;
