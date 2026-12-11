@@ -50,28 +50,71 @@ export function replacePendingChatMessage(
     pendingId: string,
     message: ChatMessage,
 ) {
-    const filteredMessages = messages.filter(
-        (item) =>
-            item.id !== pendingId &&
-            item.id !== message.id &&
-            item.clientId !== pendingId,
+    const existingPending = messages.find(
+        (item) => item.id === pendingId || item.clientId === pendingId,
     );
-    return mergeChatMessages(filteredMessages, [
-        { ...message, clientId: pendingId },
-    ]);
+    const normalizedMessage: ChatMessage = {
+        ...message,
+        clientId: pendingId,
+        // Prevent a clock-skewed server timestamp from pushing a sent message
+        // earlier than its own optimistic timestamp or a subsequent message.
+        timestamp:
+            existingPending &&
+                message.timestamp.getTime() < existingPending.timestamp.getTime()
+                ? existingPending.timestamp
+                : message.timestamp,
+    };
+
+    const alreadyHasConfirmed = messages.some(
+        (item) => item.id === message.id && item.id !== pendingId,
+    );
+
+    if (alreadyHasConfirmed) {
+        return messages.filter((item) => item.id !== pendingId);
+    }
+
+    let replaced = false;
+    const next = messages.map((item) => {
+        if (item.id !== pendingId && item.clientId !== pendingId) {
+            return item;
+        }
+        replaced = true;
+        return normalizedMessage;
+    });
+
+    return replaced ? next : [...next, normalizedMessage];
 }
 
 export function mergeChatMessages(
     currentMessages: ChatMessage[],
     incomingMessages: ChatMessage[],
+    options?: { sort?: boolean },
 ) {
+    const shouldSort = options?.sort ?? true;
     const messagesById = new Map(
         currentMessages.map((message) => [message.id, message]),
     );
+
     for (const message of incomingMessages) {
-        messagesById.set(message.id, message);
+        const existing = messagesById.get(message.id);
+        messagesById.set(
+            message.id,
+            existing
+                ? {
+                    ...message,
+                    clientId: existing.clientId ?? message.clientId,
+                    timestamp:
+                        message.timestamp.getTime() <
+                            existing.timestamp.getTime()
+                            ? existing.timestamp
+                            : message.timestamp,
+                }
+                : message,
+        );
     }
-    return sortChatMessages([...messagesById.values()]);
+
+    const merged = [...messagesById.values()];
+    return shouldSort ? sortChatMessages(merged) : merged;
 }
 
 export interface ChatMessageDayGroup {

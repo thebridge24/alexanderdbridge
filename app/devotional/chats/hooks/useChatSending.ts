@@ -13,6 +13,7 @@ import { publishConversationRealtime } from "../api/realtime";
 interface UseChatSendingOptions {
     conversationId: string;
     enabled: boolean;
+    getLatestTimestampMs?: () => number;
     onPending: (message: ChatMessage) => void;
     onSent: (
         message: ChatMessage,
@@ -25,14 +26,15 @@ interface UseChatSendingOptions {
 export default function useChatSending({
     conversationId,
     enabled,
+    getLatestTimestampMs,
     onPending,
     onSent,
     onFailed,
 }: UseChatSendingOptions) {
+    const activeSendCountRef = useRef(0);
     const [error, setError] = useState<string>();
     const [isSending, setIsSending] = useState(false);
     const controllersRef = useRef(new Set<AbortController>());
-    const activeSendCountRef = useRef(0);
 
     useEffect(
         () => () => {
@@ -58,6 +60,9 @@ export default function useChatSending({
                 const session = await getChatSession();
                 if (controller.signal.aborted) return false;
                 pendingId = `pending:${crypto.randomUUID()}`;
+                const latestMs = getLatestTimestampMs?.() ?? 0;
+                const optimisticTimestamp = new Date(Math.max(Date.now(), latestMs));
+
                 onPending({
                     id: pendingId,
                     roomId: conversationId,
@@ -65,7 +70,7 @@ export default function useChatSending({
                     content: trimmedBody,
                     avatar: session.currentUser.avatar,
                     isMine: true,
-                    timestamp: new Date(),
+                    timestamp: optimisticTimestamp,
                     deliveryStatus: "sending",
                 });
 
@@ -112,7 +117,7 @@ export default function useChatSending({
                 }
             }
         },
-        [conversationId, enabled, onFailed, onPending, onSent],
+        [conversationId, enabled, getLatestTimestampMs, onFailed, onPending, onSent],
     );
 
     return { error, isSending, sendMessage };

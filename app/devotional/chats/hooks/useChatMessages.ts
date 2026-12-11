@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import useChatSending from "./useChatSending";
 import { getChatSession } from "../api/client";
@@ -10,14 +10,15 @@ import { isChatApiMessage } from "../api/messages";
 import { getChatErrorMessage } from "../utils/errors";
 import type { ChatDataStatus, ChatMessage } from "../types/types";
 import {
-    toChatMessage,
-    mergeChatMessages,
-    replacePendingChatMessage,
-} from "../utils/messages";
-import {
     fetchLatestChatMessages,
     type ChatMessageSession,
 } from "../api/history";
+import {
+    toChatMessage,
+    sortChatMessages,
+    mergeChatMessages,
+    replacePendingChatMessage,
+} from "../utils/messages";
 import {
     cacheSentChatMessage,
     saveChatMessageCache,
@@ -32,10 +33,15 @@ export default function useChatMessages(
 ) {
     const [attempt, setAttempt] = useState(0);
     const [error, setError] = useState<string>();
+    const messagesRef = useRef<ChatMessage[]>([]);
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [status, setStatus] = useState<ChatDataStatus>("loading");
     const [nextCursor, setNextCursor] = useState<string | null>(null);
     const [session, setSession] = useState<ChatMessageSession | null>(null);
+
+    useEffect(() => {
+        messagesRef.current = messages;
+    }, [messages]);
 
     useEffect(() => {
         if (!enabled) return;
@@ -54,9 +60,10 @@ export default function useChatMessages(
                     conversationId,
                 );
                 if (cached) {
-                    setMessages(cached.messages);
+                    const sortedCached = sortChatMessages(cached.messages);
+                    setMessages(sortedCached);
                     setNextCursor(cached.nextCursor);
-                    setStatus(cached.messages.length ? "ready" : "empty");
+                    setStatus(sortedCached.length ? "ready" : "empty");
                     if (attempt === 0 && isChatMessageCacheFresh(cached)) return;
                 } else {
                     setMessages([]);
@@ -72,9 +79,10 @@ export default function useChatMessages(
                 );
                 if (!isCurrent) return;
 
-                setMessages(result.messages);
+                const sortedResult = sortChatMessages(result.messages);
+                setMessages(sortedResult);
                 setNextCursor(result.nextCursor);
-                setStatus(result.messages.length ? "ready" : "empty");
+                setStatus(sortedResult.length ? "ready" : "empty");
             } catch (loadError) {
                 if (!isCurrent || controller.signal.aborted) return;
                 setError(
@@ -95,8 +103,17 @@ export default function useChatMessages(
         };
     }, [attempt, conversationId, enabled]);
 
+    const getLatestTimestampMs = useCallback(() => {
+        return messagesRef.current.reduce(
+            (maxMs, item) => Math.max(maxMs, item.timestamp.getTime()),
+            0,
+        );
+    }, []);
+
     const handlePending = useCallback((message: ChatMessage) => {
-        setMessages((current) => mergeChatMessages(current, [message]));
+        setMessages((current) =>
+            mergeChatMessages(current, [message], { sort: false }),
+        );
     }, []);
     const handleFailed = useCallback((pendingId: string) => {
         setMessages((current) =>
@@ -131,6 +148,7 @@ export default function useChatMessages(
     const sending = useChatSending({
         conversationId,
         enabled,
+        getLatestTimestampMs,
         onPending: handlePending,
         onSent: handleSent,
         onFailed: handleFailed,
@@ -161,24 +179,22 @@ export default function useChatMessages(
                     session.userId,
                 );
                 setMessages((current) =>
-                    mergeChatMessages(current, [incoming]),
+                    mergeChatMessages(current, [incoming], { sort: false }),
+                );
+                const existingCache = getCachedChatMessages(
+                    session.userId,
+                    conversationId,
                 );
                 saveChatMessageCache(
                     session.userId,
                     conversationId,
                     {
                         messages: mergeChatMessages(
-                            getCachedChatMessages(
-                                session.userId,
-                                conversationId,
-                            )?.messages ?? [],
+                            existingCache?.messages ?? [],
                             [incoming],
+                            { sort: false },
                         ),
-                        nextCursor:
-                            getCachedChatMessages(
-                                session.userId,
-                                conversationId,
-                            )?.nextCursor ?? null,
+                        nextCursor: existingCache?.nextCursor ?? null,
                         cachedAt: Date.now(),
                     },
                 );
