@@ -197,6 +197,7 @@ export interface IdentityProps {
 
 export interface StateViewProps {
     title?: string;
+    icon?: ReactNode;
     compact?: boolean;
     description?: string;
     onRetry?: () => void;

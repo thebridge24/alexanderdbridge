@@ -2,6 +2,7 @@ import type { StateViewProps } from "../types/props";
 import { LuBan, LuRefreshCw, LuCircleAlert } from "react-icons/lu";
 
 export default function StateView({
+    icon,
     title,
     status,
     onRetry,
@@ -43,7 +44,12 @@ export default function StateView({
             className={`h-full flex flex-col items-center justify-center px-6 text-center ${compact ? "py-8" : "py-16"}`}
         >
             <div className="mb-3 grid size-12 place-items-center rounded-full bg-neutral-900">
-                <Icon size={20} className={isError ? "text-red-400" : "text-neutral-500"} />
+                {icon ?? (
+                    <Icon
+                        size={20}
+                        className={isError ? "text-red-400" : "text-neutral-500"}
+                    />
+                )}
             </div>
             <h3 className="text-xs font-bold text-neutral-300">
                 {title ?? (isError ? "Couldn't load conversations" : "No conversations yet")}

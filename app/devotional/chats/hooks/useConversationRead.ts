@@ -23,10 +23,10 @@ export default function useConversationRead({
     status,
     onRead,
 }: UseConversationReadOptions) {
+    const onReadRef = useRef(onRead);
     const [attempt, setAttempt] = useState(0);
     const [error, setError] = useState<string>();
     const attemptedConversationRef = useRef<string | undefined>(undefined);
-    const onReadRef = useRef(onRead);
 
     useEffect(() => {
         onReadRef.current = onRead;
