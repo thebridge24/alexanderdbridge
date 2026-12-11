@@ -1,22 +1,33 @@
 import type { ChatApiMessage } from "../types/api";
-import type { RealtimeChannel } from "@supabase/realtime-js";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
+export type ChatRealtimeKind =
+    | "message"
+    | "message_deleted"
+    | "read"
+    | "conversation"
+    | "request";
+
 export interface ChatRealtimePayload {
-    kind: "message" | "read" | "request";
+    kind: ChatRealtimeKind;
     conversationId?: string;
+    messageId?: string;
     message?: ChatApiMessage;
-    row?: Record<string, unknown>;
     readerId?: string;
     readThroughAt?: string;
+    requesterId?: string;
+    targetId?: string;
+    status?: "pending" | "accepted" | "rejected" | "created";
 }
 
 export interface ChatRealtimeOptions {
     userId: string;
     conversationId?: string;
-    onMessage?: (payload?: ChatRealtimePayload) => void;
-    onReadState?: (payload?: ChatRealtimePayload) => void;
-    onRequest?: () => void;
+    onMessage?: (payload: ChatRealtimePayload) => void;
+    onMessageDeleted?: (payload: ChatRealtimePayload) => void;
+    onReadState?: (payload: ChatRealtimePayload) => void;
+    onConversation?: (payload: ChatRealtimePayload) => void;
+    onRequest?: (payload: ChatRealtimePayload) => void;
     onReconnect?: () => void;
     onError?: (status: string, error?: Error) => void;
 }
@@ -30,48 +41,13 @@ export function getChatRealtimeChannelName(
         : `chat:directory:${userId}`;
 }
 
-function addChangeListener(
-    channel: RealtimeChannel,
-    table: "messages" | "conversation_participants" | "message_requests",
-    filter: string | undefined,
-    callback: (payload: ChatRealtimePayload) => void,
-) {
-    const config = {
-        event: "*" as const,
-        schema: "public",
-        table,
-        ...(filter ? { filter } : {}),
-    };
-
-    channel.on("postgres_changes", config, (payload) => {
-        const record = (
-            payload.eventType === "DELETE" ? payload.old : payload.new
-        ) as Record<string, unknown> | undefined;
-
-        const row = record ?? {};
-        const conversationId =
-            typeof row.conversation_id === "string"
-                ? row.conversation_id
-                : undefined;
-
-        callback({
-            kind:
-                table === "messages"
-                    ? "message"
-                    : table === "conversation_participants"
-                        ? "read"
-                        : "request",
-            conversationId,
-            row,
-        });
-    });
-}
-
 export function subscribeToChatRealtime({
     userId,
     conversationId,
     onMessage,
+    onMessageDeleted,
     onReadState,
+    onConversation,
     onRequest,
     onReconnect,
     onError,
@@ -93,39 +69,27 @@ export function subscribeToChatRealtime({
         config: { private: true },
     });
 
-    const roomFilter = conversationId
-        ? `conversation_id=eq.${conversationId}`
-        : undefined;
-
-    if (conversationId) {
-        addChangeListener(
-            channel,
-            "messages",
-            roomFilter,
-            onMessage ?? (() => {}),
-        );
-        addChangeListener(
-            channel,
-            "conversation_participants",
-            roomFilter,
-            onReadState ?? (() => {}),
-        );
-    } else {
-        addChangeListener(
-            channel,
-            "message_requests",
-            undefined,
-            onRequest ? () => onRequest() : () => {},
-        );
-    }
-
     channel.on("broadcast", { event: "chat" }, ({ payload }) => {
         const data = payload as ChatRealtimePayload | undefined;
         if (!data?.kind) return;
 
-        if (data.kind === "message") onMessage?.(data);
-        if (data.kind === "read") onReadState?.(data);
-        if (data.kind === "request") onRequest?.();
+        switch (data.kind) {
+            case "message":
+                onMessage?.(data);
+                break;
+            case "message_deleted":
+                onMessageDeleted?.(data);
+                break;
+            case "read":
+                onReadState?.(data);
+                break;
+            case "conversation":
+                onConversation?.(data);
+                break;
+            case "request":
+                onRequest?.(data);
+                break;
+        }
     });
 
     let hasSubscribed = false;
@@ -143,62 +107,4 @@ export function subscribeToChatRealtime({
     return () => {
         void supabase.removeChannel(channel);
     };
-}
-
-async function publishChatRealtime(
-    channelName: string,
-    kind: "message" | "read" | "request",
-    payload?: object,
-) {
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
-
-    const channel = supabase.channel(channelName, {
-        config: { private: true },
-    });
-
-    try {
-        await new Promise<void>((resolve, reject) => {
-            channel.subscribe((status, error) => {
-                if (status === "SUBSCRIBED") {
-                    channel
-                        .send({
-                            type: "broadcast",
-                            event: "chat",
-                            payload: { kind, ...payload },
-                        })
-                        .then(() => resolve())
-                        .catch(reject);
-                    return;
-                }
-                if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-                    reject(error ?? new Error(`Realtime ${status}`));
-                }
-            });
-        });
-    } finally {
-        await supabase.removeChannel(channel);
-    }
-}
-
-export async function publishConversationRealtime(
-    conversationId: string,
-    kind: "message" | "read",
-    payload?: object,
-) {
-    await publishChatRealtime(
-        getChatRealtimeChannelName("", conversationId),
-        kind,
-        { conversationId, ...payload },
-    );
-}
-
-export async function publishDirectoryRealtime(
-    userId: string,
-    kind: "request",
-) {
-    await publishChatRealtime(
-        getChatRealtimeChannelName(userId),
-        kind,
-    );
 }
