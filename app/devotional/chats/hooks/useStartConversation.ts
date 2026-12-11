@@ -8,7 +8,6 @@ import { getChatErrorMessage } from "../utils/errors";
 import { invalidateChatDirectory } from "../api/cache";
 import { startConversation } from "../api/conversations";
 import type { StartConversationResult } from "../types/api";
-import { publishDirectoryRealtime } from "../api/realtime";
 
 export default function useStartConversation(
     onStarted: (result: StartConversationResult) => void,
@@ -42,17 +41,6 @@ export default function useStartConversation(
                 if (controller.signal.aborted) return;
 
                 invalidateChatDirectory(session.userId);
-                if ("requestSent" in result) {
-                    void publishDirectoryRealtime(
-                        data.person.id,
-                        "request",
-                    ).catch((error) => {
-                        console.error(
-                            "Chat realtime request broadcast failed.",
-                            error,
-                        );
-                    });
-                }
                 onStarted(result);
             } catch (error) {
                 throw new Error(

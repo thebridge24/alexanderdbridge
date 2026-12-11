@@ -6,23 +6,15 @@ import { getChatSession } from "../api/client";
 import { getChatErrorMessage } from "../utils/errors";
 import { invalidateChatDirectory } from "../api/cache";
 import { respondToMessageRequest } from "../api/requests";
-import { publishDirectoryRealtime } from "../api/realtime";
-import type {
-    MessageRequestResponse,
-    ChatConversationSummary,
-} from "../types/api";
+import type { MessageRequestResponse, ChatConversationSummary } from "../types/api";
 
 interface UseMessageRequestOptions {
     requestId?: string;
-    requesterId?: string;
-    targetId?: string;
     onResolved?: (conversation: ChatConversationSummary | null) => void;
 }
 
 export default function useMessageRequest({
     requestId,
-    requesterId,
-    targetId,
     onResolved,
 }: UseMessageRequestOptions) {
     const isRespondingRef = useRef(false);
@@ -60,21 +52,6 @@ export default function useMessageRequest({
                 if (controller.signal.aborted) return false;
 
                 invalidateChatDirectory(session.userId);
-                const directoryUserId =
-                    session.userId === requesterId
-                        ? targetId
-                        : requesterId;
-                if (directoryUserId) {
-                    void publishDirectoryRealtime(
-                        directoryUserId,
-                        "request",
-                    ).catch((error) => {
-                        console.error(
-                            "Chat realtime request broadcast failed.",
-                            error,
-                        );
-                    });
-                }
                 onResolved?.(conversation);
                 return true;
             } catch (responseFailure) {
@@ -95,7 +72,7 @@ export default function useMessageRequest({
                 }
             }
         },
-        [onResolved, requesterId, requestId, targetId],
+        [onResolved, requestId],
     );
 
     return { error, isResponding, respondingTo, respond };

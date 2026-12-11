@@ -6,7 +6,6 @@ import { getChatSession } from "../api/client";
 import type { ChatDataStatus } from "../types/types";
 import { getChatErrorMessage } from "../utils/errors";
 import { markConversationRead } from "../api/conversations";
-import { publishConversationRealtime } from "../api/realtime";
 
 interface UseConversationReadOptions {
     conversationId: string;
@@ -51,25 +50,12 @@ export default function useConversationRead({
             try {
                 const session = await getChatSession();
                 if (!isCurrent) return;
-                const readThroughAt = await markConversationRead(
+                await markConversationRead(
                     conversationId,
                     session.accessToken,
                     controller.signal,
                 );
                 if (!isCurrent) return;
-                void publishConversationRealtime(
-                    conversationId,
-                    "read",
-                    {
-                        readerId: session.userId,
-                        readThroughAt,
-                    },
-                ).catch((error) => {
-                    console.error(
-                        "Chat realtime read broadcast failed.",
-                        error,
-                    );
-                });
                 onReadRef.current?.();
                 setError(undefined);
             } catch (readFailure) {
