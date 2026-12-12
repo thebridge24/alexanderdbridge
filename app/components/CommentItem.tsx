@@ -339,9 +339,9 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                   className="p-1 text-neutral-500 hover:text-white disabled:text-primary transition-colors cursor-pointer flex items-center justify-center"
                 >
                   {sharingId === comment.id ? (
-                    <Preloader className="size-3.5 animate-spin text-primary" />
+                    <Preloader className="size-2.5 animate-spin text-primary" />
                   ) : (
-                    <FiShare className="size-3.5" />
+                    <FiShare2 className="size-3.5" />
                   )}
                 </button>
               </div>
