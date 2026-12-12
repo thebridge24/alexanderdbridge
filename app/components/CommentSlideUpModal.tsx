@@ -15,6 +15,8 @@ import {
   UserProfilePopup,
   type UserProfileData,
 } from "@/app/components/ui/UserProfilePopup";
+// Add import at the top of CommentSlideUpModal.tsx:
+import { shareCommentQuoteGraphic } from "@/lib/utils/generateCommentQuoteImage";
 
 interface MentionUser {
   id: string;
@@ -222,12 +224,19 @@ export const CommentSlideUpModal: React.FC<CommentSlideUpModalProps> = ({
     }, 50);
   };
 
-  const handleShareComment = (text: string) => {
-    if (navigator.share) {
-      navigator.share({ title: "Bridge Daily Comment", text }).catch(() => {});
-    } else {
-      navigator.clipboard.writeText(text);
-      alert("Comment copied to clipboard!");
+  const handleShareComment = async (target: Comment | Reply) => {
+    try {
+      await shareCommentQuoteGraphic({
+        id: target.id,
+        name: target.name,
+        text: target.text,
+        avatarUrl: target.avatarUrl,
+        authorVerificationTier: target.authorVerificationTier,
+      });
+    } catch (err) {
+      // Ignore user-cancelled share sheets
+      if (err instanceof Error && err.name === "AbortError") return;
+      console.error("Failed to generate shareable quote image:", err);
     }
   };
 
