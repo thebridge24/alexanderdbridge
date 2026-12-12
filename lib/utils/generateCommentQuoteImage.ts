@@ -387,7 +387,7 @@ export async function shareCommentQuoteGraphic(
     await navigator.share({
       files: [file],
       title: `${payload.name} on Bridge Daily Devotional`,
-      text: `"${payload.text}" — alexanderdbridge.com/devotionals`,
+      text: `"${payload.text}" — Join us on Bridge Daily Devotional - https:alexanderdbridge.com/devotional`,
     });
     return;
   }
