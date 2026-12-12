@@ -12,9 +12,10 @@ import {
   FaRegComment,
   FaEllipsisVertical,
 } from "react-icons/fa6";
-import { FiBarChart2 } from "react-icons/fi";
+import { FiBarChart2, FiShare } from "react-icons/fi";
 import { VerifiedBadge } from "@/app/components/VerifiedBadge";
 import { CommentOptionSliderUp } from "@/app/components/CommentOptionSliderUp";
+import Preloader from "@/app/components/ui/Preloader";
 
 export interface Reply {
   id: string;
@@ -52,7 +53,7 @@ interface CommentItemProps {
   onReplySelect: (commentId: string, name: string) => void;
   onEdit?: (commentId: string, text: string, replyId?: string) => void;
   onDelete?: (commentId: string, replyId?: string) => void;
-  onShare?: (text: string) => void;
+  onShare?: (target: Comment | Reply) => Promise<void> | void;
   userTier?: string | null;
   onRequireUpgrade: () => void;
   isSubmitting?: boolean;
@@ -158,29 +159,21 @@ export const CommentItem: React.FC<CommentItemProps> = ({
     type: "comment" | "reply";
     text: string;
     authorId?: string;
+    item: Comment | Reply;
   } | null>(null);
+  const [sharingId, setSharingId] = useState<string | null>(null);
+
   const hasReplies = comment.replies && comment.replies.length > 0;
   const isParentReplying =
     activeReplyId === comment.id && activeReplyName === comment.name;
 
-  // Show three dots ONLY if the signed in user is the author of this comment
   const isCommentOwner = Boolean(
     currentUserId &&
-    comment.authorUserId &&
-    currentUserId === comment.authorUserId,
+      comment.authorUserId &&
+      currentUserId === comment.authorUserId,
   );
 
-  const ALLOWED_TIERS = [
-    "reader",
-    "supporter",
-    "partner",
-    "sponsor",
-    "patron",
-    "visionary",
-  ];
-
   const normalizedTier = (userTier || "").toLowerCase().trim();
-
   const hasVerification = ALLOWED_TIERS.includes(normalizedTier);
 
   const checkTierAndExecute = (action: () => void) => {
@@ -190,6 +183,17 @@ export const CommentItem: React.FC<CommentItemProps> = ({
     }
 
     action();
+  };
+
+  const triggerShare = async (target: Comment | Reply) => {
+    if (!onShare || sharingId) return;
+    haptic(10);
+    setSharingId(target.id);
+    try {
+      await onShare(target);
+    } finally {
+      setSharingId(null);
+    }
   };
 
   return (
@@ -252,6 +256,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                       type: "comment",
                       text: comment.text,
                       authorId: comment.authorUserId,
+                      item: comment,
                     })
                   }
                   className="p-1.5 text-neutral-500 hover:text-white rounded-full transition-colors cursor-pointer"
@@ -268,14 +273,17 @@ export const CommentItem: React.FC<CommentItemProps> = ({
 
             {/* Interaction Bar */}
             <div
-              className={`flex items-center justify-between gap-4 mt-3 pb-3 ${
+              className={`flex items-center justify-between gap-3 mt-3 pb-3 ${
                 hasReplies ? "border-b border-white/15" : ""
               } text-[11px] text-neutral-500 font-medium flex-wrap`}
             >
               <button
                 type="button"
                 disabled={isSubmitting}
-                onClick={() => onReplySelect(comment.id, comment.name)}
+                onClick={() => {
+                  haptic(10);
+                  onReplySelect(comment.id, comment.name)
+                }}
                 className={`font-bold flex gap-1.5 items-center uppercase tracking-wider text-[10px] disabled:opacity-50 transition-colors cursor-pointer ${
                   isParentReplying
                     ? "text-red-400 font-extrabold"
@@ -283,7 +291,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                 }`}
               >
                 <FaRegComment className="size-4" />
-                <span>{comment.replies!.length}</span>
+                <span>{comment.replies?.length ?? 0}</span>
               </button>
 
               <button
@@ -316,7 +324,27 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                 </span>
               </div>
 
-              <span className=" text-[10px]">{comment.timestamp}</span>
+              <div className="flex items-center gap-3">
+                <span className="text-[10px]">{comment.timestamp}</span>
+
+                <button
+                  type="button"
+                  disabled={sharingId === comment.id}
+                  onClick={() => {
+                    haptic(10);
+                    triggerShare(comment)
+                  }}
+                  aria-label="Share comment quote"
+                  title="Share quote card"
+                  className="p-1 text-neutral-500 hover:text-white disabled:text-primary transition-colors cursor-pointer flex items-center justify-center"
+                >
+                  {sharingId === comment.id ? (
+                    <Preloader className="size-3.5 animate-spin text-primary" />
+                  ) : (
+                    <FiShare className="size-3.5" />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -331,8 +359,8 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                 activeReplyId === comment.id && activeReplyName === reply.name;
               const isReplyOwner = Boolean(
                 currentUserId &&
-                reply.authorUserId &&
-                currentUserId === reply.authorUserId,
+                  reply.authorUserId &&
+                  currentUserId === reply.authorUserId,
               );
 
               return (
@@ -374,13 +402,16 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                       {isReplyOwner && (
                         <button
                           type="button"
-                          onClick={() =>
+                          onClick={() =>{
+                            haptic(10);
                             setActiveMenuTarget({
                               id: reply.id,
                               type: "reply",
                               text: reply.text,
                               authorId: reply.authorUserId,
+                              item: reply,
                             })
+                          }
                           }
                           className="p-1 text-neutral-500 hover:text-white rounded-full transition-colors cursor-pointer"
                           aria-label="Reply options"
@@ -395,11 +426,14 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                     </p>
 
                     {/* Reply Interaction Bar */}
-                    <div className="flex items-center justify-between gap-4 mt-2 text-[11px] text-neutral-500 font-medium">
+                    <div className="flex items-center justify-between gap-3 mt-2 text-[11px] text-neutral-500 font-medium">
                       <button
                         type="button"
                         disabled={isSubmitting}
-                        onClick={() => onReplySelect(comment.id, reply.name)}
+                        onClick={() => {
+                          haptic(10);
+                          onReplySelect(comment.id, reply.name)
+                        }}
                         className={`font-bold flex gap-1.5 items-center uppercase tracking-wider text-[10px] disabled:opacity-50 transition-colors cursor-pointer ${
                           isReplyReplying
                             ? "text-red-400 font-extrabold"
@@ -439,9 +473,30 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                           {reply.impressions ?? 0}
                         </span>
                       </div>
-                      <span className="text-[10px] text-neutral-500">
-                        {reply.timestamp}
-                      </span>
+
+                      <div className="flex items-center gap-3">
+                        <span className="text-[10px] text-neutral-500">
+                          {reply.timestamp}
+                        </span>
+
+                        <button
+                          type="button"
+                          disabled={sharingId === reply.id}
+                          onClick={() => {
+                            haptic(10);
+                            triggerShare(reply)
+                          }}
+                          aria-label="Share reply quote"
+                          title="Share quote card"
+                          className="p-1 text-neutral-500 hover:text-white disabled:text-primary transition-colors cursor-pointer flex items-center justify-center"
+                        >
+                          {sharingId === reply.id ? (
+                            <Preloader className="size-3.5 animate-spin text-primary" />
+                          ) : (
+                            <FiShare className="size-3.5" />
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </motion.div>
@@ -478,7 +533,7 @@ export const CommentItem: React.FC<CommentItemProps> = ({
         }}
         onShare={() => {
           if (!activeMenuTarget) return;
-          onShare?.(activeMenuTarget.text);
+          triggerShare(activeMenuTarget.item);
         }}
       />
     </motion.div>
