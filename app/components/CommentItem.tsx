@@ -12,7 +12,7 @@ import {
   FaRegComment,
   FaEllipsisVertical,
 } from "react-icons/fa6";
-import { FiBarChart2, FiShare } from "react-icons/fi";
+import { FiBarChart2, FiShare2 } from "react-icons/fi";
 import { VerifiedBadge } from "@/app/components/VerifiedBadge";
 import { CommentOptionSliderUp } from "@/app/components/CommentOptionSliderUp";
 import Preloader from "@/app/components/ui/Preloader";
@@ -491,9 +491,9 @@ export const CommentItem: React.FC<CommentItemProps> = ({
                           className="p-1 text-neutral-500 hover:text-white disabled:text-primary transition-colors cursor-pointer flex items-center justify-center"
                         >
                           {sharingId === reply.id ? (
-                            <Preloader className="size-3.5 animate-spin text-primary" />
+                            <Preloader className="size-2.5 animate-spin text-primary" />
                           ) : (
-                            <FiShare className="size-3.5" />
+                            <FiShare2 className="size-3.5" />
                           )}
                         </button>
                       </div>
