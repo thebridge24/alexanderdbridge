@@ -49,6 +49,7 @@ interface GroupConversationSummaryBase extends ConversationSummaryBase {
     type: "group";
     avatarUrl: string | null;
     participantCount: number;
+    description: string | null;
 }
 
 export interface PrivateGroupConversationSummary extends GroupConversationSummaryBase {

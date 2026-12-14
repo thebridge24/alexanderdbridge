@@ -32,7 +32,7 @@ export interface ChatLayoutProps {
     room: ChatSearchItem;
     children: ReactNode;
     isResponding?: boolean;
-    participants?: string[];
+    participants?: Person[];
     respondingTo?: MessageRequestResponse | null;
     onSendMessage: (message: string) => Promise<boolean>;
     onRespondToRequest: (status: MessageRequestResponse) => Promise<boolean>;
@@ -63,7 +63,7 @@ export interface ChatSearchProps {
 export interface ChatRoomProps {
     room: ChatSearchItem;
     onClose: () => void;
-    participants?: string[];
+    participants?: Person[];
     onMessageSent?: () => void;
     onConversationRead?: () => void;
     onMessageRequestResolved?: (
@@ -75,7 +75,7 @@ export interface RoomInfoProps {
     isOpen: boolean;
     onClose: () => void;
     room: ChatSearchItem;
-    participants?: string[];
+    participants?: Person[];
 }
 
 export interface ChatTileProps {

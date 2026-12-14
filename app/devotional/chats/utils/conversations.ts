@@ -50,17 +50,20 @@ export function toSearchItem(
         type: "group",
         sender: getGroupSender(summary, ""),
         groupName: summary.name,
+        description: summary.description ?? undefined,
         avatar: summary.avatarUrl ?? undefined,
         meta: `${summary.participantCount} ${summary.participantCount === 1 ? "member" : "members"}`,
         message: summary.lastMessage?.body ?? "",
         unreadCount: summary.unreadCount,
         lastMessageSenderId: summary.lastMessage?.senderId,
-        participants:
-            summary.visibility === "private"
-                ? summary.participants
-                    .map((participant) => participant.avatarUrl ?? "")
-                    .filter(Boolean)
-                : [],
+        participants: summary.visibility === "private"
+            ? summary.participants.map((participant) => ({
+                id: participant.id,
+                name: participant.displayName,
+                avatar: participant.avatarUrl ?? undefined,
+                verificationTier: participant.verificationTier,
+            }))
+            : [],
     };
 }
 

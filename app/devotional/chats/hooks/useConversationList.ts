@@ -40,10 +40,10 @@ function sortByRecentActivity(
 export default function useConversationList(activeConversationId?: string) {
     const [attempt, setAttempt] = useState(0);
     const [error, setError] = useState<string>();
+    const [currentUserId, setCurrentUserId] = useState("");
     const [status, setStatus] = useState<ChatDataStatus>("loading");
     const [messageRequests, setMessageRequests] = useState<ChatMessageRequest[]>([]);
     const [conversations, setConversations] = useState<ChatConversationSummary[]>([]);
-    const [currentUserId, setCurrentUserId] = useState("");
 
     const isFetchingRef = useRef(false);
     const pendingBgRefreshRef = useRef(false);

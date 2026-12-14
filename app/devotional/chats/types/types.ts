@@ -51,7 +51,8 @@ export interface ChatSearchItem {
     avatar?: string;
     message: string;
     groupName?: string;
-    participants?: string[];
+    description?: string;
+    participants?: Person[];
     verificationTier?: string | null;
     unreadCount?: number;
     lastMessageSenderId?: string;
