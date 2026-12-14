@@ -116,7 +116,7 @@ export function ExplanationEditor({ value, onChange, onUploadImage }: Explanatio
         onKeyDown={onKeyDown}
         placeholder={"Write the devotional explanation.\n\nLeave a blank line to start a new paragraph."}
         aria-label="Devotional explanation"
-        className="w-full bg-black/50 text-sm leading-relaxed text-neutral-200 p-4 rounded-2xl border border-white/10 focus:border-red-600 outline-none transition-colors resize-y min-h-56"
+        className="w-full bg-black/50 text-sm leading-relaxed text-neutral-200 p-4 rounded-none border-b border-white/15 focus:border-primary outline-none transition-colors resize-y min-h-56"
       />
     </div>
   );
@@ -124,7 +124,7 @@ export function ExplanationEditor({ value, onChange, onUploadImage }: Explanatio
   const previewPane = (
     <div
       aria-label="Preview"
-      className="min-h-56 p-5 rounded-2xl border border-dashed border-white/15 bg-black/30 text-sm md:text-base text-neutral-300 leading-relaxed space-y-4"
+      className="min-h-56 p-4 rounded-none border-b border-white/15 bg-black/30 text-sm md:text-base text-neutral-300 leading-relaxed space-y-4"
     >
       {value.trim() ? (
         renderExplanation(value, { dropCap: true })
