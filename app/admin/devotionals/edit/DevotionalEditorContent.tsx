@@ -2,7 +2,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { renderExplanation } from "@/lib/markdown/explanation";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoArrowBack, IoMic } from "react-icons/io5";
 import { FiCheck, FiTrash, FiPlus, FiEye, FiEdit3 } from "react-icons/fi";
@@ -51,6 +52,62 @@ export default function DevotionalEditorPage() {
   const [text, setText] = useState("");
   const [memoryVerse, setMemoryVerse] = useState({ verse: "", reference: "" });
   const [explanation, setExplanation] = useState("");
+  const explanationRef = useRef<HTMLTextAreaElement | null>(null);
+  const explanationImageInput = useRef<HTMLInputElement | null>(null);
+  const [showExplanationPreview, setShowExplanationPreview] = useState(false);
+  const [uploadingExplanationImage, setUploadingExplanationImage] = useState(false);
+
+  /** Replaces the selected text (or inserts at the cursor) with `text`, then places the cursor after it. */
+  const insertIntoExplanation = (text: string, selectStart?: number, selectEnd?: number) => {
+    const el = explanationRef.current;
+    const start = el?.selectionStart ?? explanation.length;
+    const end = el?.selectionEnd ?? explanation.length;
+    const next = explanation.slice(0, start) + text + explanation.slice(end);
+    setExplanation(next);
+    requestAnimationFrame(() => {
+      if (!el) return;
+      el.focus();
+      const from = start + (selectStart ?? text.length);
+      const to = start + (selectEnd ?? text.length);
+      el.setSelectionRange(from, to);
+    });
+  };
+
+  const addExplanationLink = () => {
+    const el = explanationRef.current;
+    const selected = el ? explanation.slice(el.selectionStart, el.selectionEnd) : "";
+    const url = window.prompt("Paste the link (https://…)")?.trim();
+    if (!url) return;
+    if (!/^https?:\/\//i.test(url)) {
+      alert("The link must start with https://");
+      return;
+    }
+    const label = selected || "link text";
+    insertIntoExplanation(`[${label}](${url})`);
+  };
+
+  const addExplanationImage = async (file: File) => {
+    setUploadingExplanationImage(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const token = (await supabase?.auth.getSession())?.data?.session?.access_token;
+      const form = new FormData();
+      form.append("file", file);
+      const res = await fetch("/api/admin/devotional-images", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token ?? ""}` },
+        body: form,
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Image upload failed");
+      // Own paragraph so the image renders as its own block
+      insertIntoExplanation(`\n\n![Image caption](${data.url})\n\n`, 4, 4 + "Image caption".length);
+    } catch (err: any) {
+      alert(err.message || "Image upload failed");
+    } finally {
+      setUploadingExplanationImage(false);
+    }
+  };
   const [neededSteps, setNeededSteps] = useState<string[]>([""]);
   const [prayerPoints, setPrayerPoints] = useState<string[]>([""]);
 
@@ -717,10 +774,56 @@ const recordingScript = [
               </div>
 
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
-                  Devotional Body / Explanation
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                  <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400">
+                    Devotional Body / Explanation
+                  </label>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={addExplanationLink}
+                      className="px-3 py-1.5 rounded-full border border-white/15 text-xs font-semibold text-red-400 hover:bg-white/5 cursor-pointer"
+                    >
+                      Add link
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => explanationImageInput.current?.click()}
+                      disabled={uploadingExplanationImage}
+                      className="px-3 py-1.5 rounded-full border border-white/15 text-xs font-semibold text-neutral-200 hover:bg-white/5 cursor-pointer disabled:opacity-50"
+                    >
+                      {uploadingExplanationImage ? "Uploading…" : "Add image"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setShowExplanationPreview((v) => !v)}
+                      className="px-3 py-1.5 rounded-full border border-white/15 text-xs font-semibold text-neutral-200 hover:bg-white/5 cursor-pointer"
+                    >
+                      {showExplanationPreview ? "Edit" : "Preview"}
+                    </button>
+                    <input
+                      ref={explanationImageInput}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = "";
+                        if (file) addExplanationImage(file);
+                      }}
+                    />
+                  </div>
+                </div>
+                <p className="text-[11px] text-neutral-500 mb-2">
+                  Leave a blank line to start a new paragraph. Select text and press Add link to make it a red link.
+                </p>
+                {showExplanationPreview ? (
+                  <div className="min-h-40 p-4 bg-black/50 text-sm text-neutral-300 leading-relaxed space-y-4 border-b border-white/15">
+                    {explanation.trim() ? renderExplanation(explanation) : <p className="text-neutral-600">Nothing to preview yet.</p>}
+                  </div>
+                ) : (
                 <textarea
+                  ref={explanationRef}
                   required
                   rows={6}
                   placeholder="Elaborate on the devotional message..."
@@ -728,6 +831,7 @@ const recordingScript = [
                   onChange={(e) => setExplanation(e.target.value)}
                   className="w-full bg-black/50 text-sm text-neutral-200 p-4 border-b border-white/15 focus:border-primary outline-none transition-colors resize-y min-h-40"
                 />
+                )}
               </div>
             </div>
 

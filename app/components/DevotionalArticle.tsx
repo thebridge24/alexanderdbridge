@@ -3,6 +3,7 @@
 import { motion, Variants } from "framer-motion";
 import DailyVisitors from "@/app/components/DailyVisitors";
 import { Devotional } from "../data/devotionalData";
+import { renderExplanation } from "@/lib/markdown/explanation";
 
 interface DevotionalArticleProps {
   devotional: Devotional;
@@ -58,9 +59,7 @@ export default function DevotionalArticle({
         </div>
 
         <div className="text-base md:text-lg text-neutral-300 leading-relaxed font-light space-y-4">
-          <p className="first-letter:text-4xl first-letter:font-bold first-letter:text-white ">
-            {devotional.explanation}
-          </p>
+          {renderExplanation(devotional.explanation || "", { dropCap: true })}
         </div>
 
         <div className="space-y-2 pt-4">
