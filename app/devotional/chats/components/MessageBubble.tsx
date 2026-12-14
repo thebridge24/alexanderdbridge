@@ -64,9 +64,9 @@ export default function MessageBubble({
                 {message.isMine && (message.deliveryStatus === "sending" ? (
                     <Preloader size="xs" />
                 ) : message.deliveryStatus === "read" ? (
-                    <BsCheck2All size={14} className="text-sky-400" />
+                    <BsCheck2All size={16} className="text-sky-400" />
                 ) : (
-                    <BsCheck2 size={14} />
+                    <BsCheck2 size={16} />
                 ))}
             </div>
         </motion.div>
