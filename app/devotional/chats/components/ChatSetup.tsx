@@ -43,7 +43,6 @@ export default function ChatSetup({
 
                     <div className="relative flex min-w-0 flex-1 items-center">
                         <input
-                            autoFocus
                             type="search"
                             placeholder="Search people..."
                             value={searchQuery || person?.name || ""}

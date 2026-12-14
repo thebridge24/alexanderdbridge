@@ -2,7 +2,7 @@
 
 import type { SubmitEvent } from "react";
 import { useRef, useState, useEffect } from "react";
-import { BsSend, BsPeople, BsArrowLeftShort, BsThreeDotsVertical } from "react-icons/bs";
+import { IoSend, IoPeople, IoChevronBack, IoEllipsisVertical } from "react-icons/io5";
 
 import Avatar from "./Avatar";
 import Identity from "./Identity";
@@ -59,7 +59,7 @@ export default function ChatLayout({
                     aria-label="Close conversation"
                     className="grid size-9 shrink-0 place-items-center rounded-full hover:bg-neutral-900 text-neutral-300 hover:text-white transition-colors cursor-pointer"
                 >
-                    <BsArrowLeftShort size={24} />
+                    <IoChevronBack size={24} />
                 </button>
 
                 <button
@@ -70,7 +70,7 @@ export default function ChatLayout({
                 >
                     {isGroup && !room.avatar ? (
                         <div className="grid size-8.5 shrink-0 place-items-center rounded-full border border-neutral-800 bg-neutral-900">
-                            <BsPeople className="text-neutral-400" size={15} />
+                            <IoPeople className="text-neutral-400" size={15} />
                         </div>
                     ) : (
                         <Avatar size={34} alt={roomName} name={roomName} src={room.avatar} />
@@ -98,7 +98,7 @@ export default function ChatLayout({
                     aria-label={`View ${roomName} information`}
                     className="grid size-9 cursor-pointer place-items-center rounded-full text-neutral-300 hover:bg-neutral-900 hover:text-white transition-colors"
                 >
-                    <BsThreeDotsVertical size={19} />
+                    <IoEllipsisVertical size={19} />
                 </button>
             </header>
 
@@ -170,7 +170,7 @@ export default function ChatLayout({
                             disabled={!message.trim()}
                             className="mb-0.5 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full bg-[#800020] text-white transition-colors hover:bg-red-900 disabled:cursor-not-allowed disabled:opacity-40"
                         >
-                            <BsSend size={18} />
+                            <IoSend size={18} />
                         </button>
                     </form>
                 )}
