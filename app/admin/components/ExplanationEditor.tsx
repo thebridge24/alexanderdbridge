@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { renderExplanation } from "@/lib/markdown/explanation";
 import {
   wrapSelection,
@@ -23,6 +23,9 @@ const BUTTON =
 export function ExplanationEditor({ value, onChange, onUploadImage }: ExplanationEditorProps) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
+  const selectionRef = useRef<{ start: number; end: number }>({ start: 0, end: 0 });
+  const linkRangeRef = useRef<{ start: number; end: number } | null>(null);
+  const [hasSelection, setHasSelection] = useState(false);
   const [tab, setTab] = useState<"write" | "preview">("write");
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkUrl, setLinkUrl] = useState("");
@@ -33,8 +36,44 @@ export function ExplanationEditor({ value, onChange, onUploadImage }: Explanatio
 
   const stats = explanationStats(value);
 
+  const syncSelection = () => {
+    const el = textareaRef.current;
+    if (!el) return;
+    const start = el.selectionStart ?? 0;
+    const end = el.selectionEnd ?? 0;
+    selectionRef.current = { start, end };
+    setHasSelection(end > start);
+  };
+
+  /** Captures an active non-empty selection right before a touch tap can blur the textarea on mobile. */
+  const snapshotLiveSelection = () => {
+    const el = textareaRef.current;
+    if (!el) return;
+    const start = el.selectionStart ?? 0;
+    const end = el.selectionEnd ?? 0;
+    if (end > start) {
+      selectionRef.current = { start, end };
+      setHasSelection(true);
+    }
+  };
+
+  useEffect(() => {
+    const handleSelectionChange = () => {
+      const el = textareaRef.current;
+      if (!el || document.activeElement !== el) return;
+      const start = el.selectionStart ?? 0;
+      const end = el.selectionEnd ?? 0;
+      selectionRef.current = { start, end };
+      setHasSelection(end > start);
+    };
+    document.addEventListener("selectionchange", handleSelectionChange);
+    return () => document.removeEventListener("selectionchange", handleSelectionChange);
+  }, []);
+
   /** Replace the text between start and end, then select [selectStart, selectEnd) in the new text. */
   const commit = (next: string, selectStart: number, selectEnd = selectStart) => {
+    selectionRef.current = { start: selectStart, end: selectEnd };
+    setHasSelection(selectEnd > selectStart);
     onChange(next);
     requestAnimationFrame(() => {
       const el = textareaRef.current;
@@ -46,7 +85,18 @@ export function ExplanationEditor({ value, onChange, onUploadImage }: Explanatio
 
   const currentSelection = () => {
     const el = textareaRef.current;
-    return { start: el?.selectionStart ?? value.length, end: el?.selectionEnd ?? value.length };
+    const clamp = (n: number) => Math.max(0, Math.min(n, value.length));
+    if (el && el.selectionStart !== el.selectionEnd) {
+      return { start: clamp(el.selectionStart), end: clamp(el.selectionEnd) };
+    }
+    if (selectionRef.current.start !== selectionRef.current.end) {
+      return {
+        start: clamp(selectionRef.current.start),
+        end: clamp(selectionRef.current.end),
+      };
+    }
+    const pos = clamp(el?.selectionStart ?? selectionRef.current.start);
+    return { start: pos, end: pos };
   };
 
   const applyBold = () => {
@@ -56,8 +106,9 @@ export function ExplanationEditor({ value, onChange, onUploadImage }: Explanatio
   };
 
   const openLink = () => {
-    const { start, end } = currentSelection();
-    setLinkLabel(value.slice(start, end));
+    const range = currentSelection();
+    linkRangeRef.current = range;
+    setLinkLabel(value.slice(range.start, range.end));
     setLinkUrl("");
     setLinkError(null);
     setLinkOpen(true);
@@ -70,9 +121,10 @@ export function ExplanationEditor({ value, onChange, onUploadImage }: Explanatio
       setLinkError(checked.error);
       return;
     }
-    const { start, end } = currentSelection();
+    const { start, end } = linkRangeRef.current ?? currentSelection();
     const md = buildLinkMarkdown(linkLabel, checked.url);
     const next = value.slice(0, start) + md + value.slice(end);
+    linkRangeRef.current = null;
     setLinkOpen(false);
     commit(next, start + md.length);
   };
@@ -112,7 +164,19 @@ export function ExplanationEditor({ value, onChange, onUploadImage }: Explanatio
         required
         rows={10}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => {
+          selectionRef.current = {
+            start: e.target.selectionStart ?? e.target.value.length,
+            end: e.target.selectionEnd ?? e.target.value.length,
+          };
+          setHasSelection(selectionRef.current.end > selectionRef.current.start);
+          onChange(e.target.value);
+        }}
+        onSelect={syncSelection}
+        onKeyUp={syncSelection}
+        onMouseUp={syncSelection}
+        onTouchEnd={syncSelection}
+        onClick={syncSelection}
         onKeyDown={onKeyDown}
         placeholder={"Write the devotional explanation.\n\nLeave a blank line to start a new paragraph."}
         aria-label="Devotional explanation"
@@ -139,14 +203,30 @@ export function ExplanationEditor({ value, onChange, onUploadImage }: Explanatio
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <button type="button" onClick={applyBold} className={BUTTON} title="Bold (Ctrl/⌘ + B)">
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onTouchStart={snapshotLiveSelection}
+            onClick={applyBold}
+            className={`${BUTTON} ${hasSelection ? "border-white/40 bg-white/15 text-white" : ""}`}
+            title="Bold (Ctrl/⌘ + B)"
+          >
             <strong>B</strong>
           </button>
-          <button type="button" onClick={openLink} className={`${BUTTON} text-red-400`} title="Link (Ctrl/⌘ + K)">
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onTouchStart={snapshotLiveSelection}
+            onClick={openLink}
+            className={`${BUTTON} text-red-400 ${hasSelection ? "border-red-400/50 bg-red-500/10" : ""}`}
+            title="Link (Ctrl/⌘ + K)"
+          >
             Link
           </button>
           <button
             type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onTouchStart={snapshotLiveSelection}
             onClick={() => imageInputRef.current?.click()}
             disabled={uploading}
             className={BUTTON}

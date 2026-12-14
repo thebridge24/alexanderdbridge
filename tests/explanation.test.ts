@@ -66,6 +66,22 @@ test("wrapSelection with no selection inserts the placeholder and selects it", (
   assert.equal(r.text.slice(r.selectionStart, r.selectionEnd), "bold text");
 });
 
+test("wrapSelection keeps trailing/leading spaces outside markers (mobile word selection)", () => {
+  const r = wrapSelection("say hello now", 4, 10, "**", "**", "bold text");
+  assert.equal(r.text, "say **hello** now");
+  assert.equal(r.text.slice(r.selectionStart, r.selectionEnd), "hello");
+});
+
+test("wrapSelection toggles bold off when already wrapped", () => {
+  const unwrappedInner = wrapSelection("say **hello** now", 6, 11, "**", "**", "bold text");
+  assert.equal(unwrappedInner.text, "say hello now");
+  assert.equal(unwrappedInner.text.slice(unwrappedInner.selectionStart, unwrappedInner.selectionEnd), "hello");
+
+  const unwrappedOuter = wrapSelection("say **hello** now", 4, 13, "**", "**", "bold text");
+  assert.equal(unwrappedOuter.text, "say hello now");
+  assert.equal(unwrappedOuter.text.slice(unwrappedOuter.selectionStart, unwrappedOuter.selectionEnd), "hello");
+});
+
 test("validateLinkUrl accepts https links and explains what is wrong with the rest", () => {
   assert.deepEqual(validateLinkUrl(" https://example.com/page "), { url: "https://example.com/page" });
   assert.ok("error" in validateLinkUrl(""));
