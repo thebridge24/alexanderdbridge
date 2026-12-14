@@ -144,6 +144,7 @@ export default function ChatLayout({
                         <div className="min-w-0 flex-1 rounded-3xl border border-neutral-800 bg-neutral-950 p-2.5 transition-colors focus-within:border-[#800020]">
                             <textarea
                                 rows={1}
+                                autoFocus
                                 name="message"
                                 value={message}
                                 maxLength={4000}

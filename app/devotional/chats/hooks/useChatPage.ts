@@ -132,6 +132,7 @@ export default function useChatPage() {
         onMessageRequestResolved,
         onConversationRead,
         onConversationStarted,
+        refreshInBackground,
         refresh,
         retry,
     };

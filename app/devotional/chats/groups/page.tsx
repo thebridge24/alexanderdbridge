@@ -85,7 +85,7 @@ export default function Groups() {
                 <ChatRoom
                     room={page.selectedRoom}
                     key={page.selectedRoom.id}
-                    onMessageSent={page.refresh}
+                    onMessageSent={page.refreshInBackground}
                     onClose={() => page.setSelectedRoom(null)}
                     participants={page.selectedRoom.participants}
                     onConversationRead={() =>

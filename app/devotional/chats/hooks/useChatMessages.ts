@@ -34,6 +34,7 @@ export default function useChatMessages(
     const [attempt, setAttempt] = useState(0);
     const [error, setError] = useState<string>();
     const messagesRef = useRef<ChatMessage[]>([]);
+    const sessionRef = useRef<ChatMessageSession | null>(null);
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [status, setStatus] = useState<ChatDataStatus>("loading");
     const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -42,6 +43,10 @@ export default function useChatMessages(
     useEffect(() => {
         messagesRef.current = messages;
     }, [messages]);
+
+    useEffect(() => {
+        sessionRef.current = session;
+    }, [session]);
 
     useEffect(() => {
         if (!enabled) return;
@@ -53,6 +58,7 @@ export default function useChatMessages(
             try {
                 const currentSession = await getChatSession();
                 if (!isCurrent) return;
+                sessionRef.current = currentSession;
                 setSession(currentSession);
 
                 const cached = getCachedChatMessages(
@@ -112,14 +118,16 @@ export default function useChatMessages(
 
     const handlePending = useCallback((message: ChatMessage) => {
         setMessages((current) =>
-            mergeChatMessages(current, [message], { sort: false }),
+            mergeChatMessages(current, [message], { sort: true }),
         );
     }, []);
+
     const handleFailed = useCallback((pendingId: string) => {
         setMessages((current) =>
             current.filter((message) => message.id !== pendingId),
         );
     }, []);
+
     const handleSent = useCallback(
         (
             message: ChatMessage,
@@ -133,10 +141,12 @@ export default function useChatMessages(
                 pendingId,
             );
             setMessages((current) =>
-                replacePendingChatMessage(
-                    current,
-                    pendingId,
-                    message,
+                sortChatMessages(
+                    replacePendingChatMessage(
+                        current,
+                        pendingId,
+                        message,
+                    ),
                 ),
             );
             setNextCursor(cached.nextCursor);
@@ -145,6 +155,7 @@ export default function useChatMessages(
         },
         [conversationId],
     );
+
     const sending = useChatSending({
         conversationId,
         enabled,
@@ -169,39 +180,44 @@ export default function useChatMessages(
         (payload?: {
             message?: unknown;
         }) => {
+            const activeSession = sessionRef.current;
             if (
-                session &&
+                activeSession &&
                 payload?.message &&
                 isChatApiMessage(payload.message)
             ) {
                 const incoming = toChatMessage(
                     payload.message,
-                    session.userId,
+                    activeSession.userId,
                 );
                 setMessages((current) =>
-                    mergeChatMessages(current, [incoming], { sort: false }),
+                    mergeChatMessages(current, [incoming], { sort: true }),
                 );
                 const existingCache = getCachedChatMessages(
-                    session.userId,
+                    activeSession.userId,
                     conversationId,
                 );
+                const mergedCacheMessages = mergeChatMessages(
+                    existingCache?.messages ?? [],
+                    [incoming],
+                    { sort: true },
+                );
                 saveChatMessageCache(
-                    session.userId,
+                    activeSession.userId,
                     conversationId,
                     {
-                        messages: mergeChatMessages(
-                            existingCache?.messages ?? [],
-                            [incoming],
-                            { sort: false },
-                        ),
+                        messages: mergedCacheMessages,
                         nextCursor: existingCache?.nextCursor ?? null,
                         cachedAt: Date.now(),
                     },
                 );
+
+                // Own messages are already merged and cached by handleSent.
+                if (incoming.isMine) return;
             }
             refreshInBackground();
         },
-        [conversationId, refreshInBackground, session],
+        [conversationId, refreshInBackground],
     );
 
     const handleRealtimeRead = useCallback(
@@ -210,6 +226,7 @@ export default function useChatMessages(
             readerId?: string;
             readThroughAt?: string;
         }) => {
+            const activeSession = sessionRef.current;
             const readerId =
                 payload?.readerId ??
                 (typeof payload?.row?.user_id === "string"
@@ -221,10 +238,10 @@ export default function useChatMessages(
                     ? payload.row.last_read_at
                     : undefined);
             if (
-                session &&
+                activeSession &&
                 !isGroup &&
                 typeof readerId === "string" &&
-                readerId !== session.userId &&
+                readerId !== activeSession.userId &&
                 typeof readThroughAt === "string"
             ) {
                 const readTime = Date.parse(readThroughAt);
@@ -239,11 +256,12 @@ export default function useChatMessages(
             }
             refreshInBackground();
         },
-        [isGroup, refreshInBackground, session],
+        [isGroup, refreshInBackground],
     );
 
     const handleRealtimeMessageDeleted = useCallback(
         (payload?: { messageId?: string; message?: unknown }) => {
+            const activeSession = sessionRef.current;
             const deletedId =
                 payload?.messageId ??
                 (payload?.message &&
@@ -253,17 +271,38 @@ export default function useChatMessages(
                     ? payload.message.id
                     : undefined);
             if (deletedId) {
-                setMessages((current) =>
-                    current.map((item) =>
+                setMessages((current) => {
+                    const next = current.map((item) =>
                         item.id === deletedId
                             ? { ...item, content: "This message was deleted." }
                             : item,
-                    ),
-                );
+                    );
+                    if (activeSession) {
+                        const existingCache = getCachedChatMessages(
+                            activeSession.userId,
+                            conversationId,
+                        );
+                        if (existingCache) {
+                            saveChatMessageCache(
+                                activeSession.userId,
+                                conversationId,
+                                {
+                                    ...existingCache,
+                                    messages: mergeChatMessages(
+                                        existingCache.messages,
+                                        next,
+                                        { sort: true },
+                                    ),
+                                },
+                            );
+                        }
+                    }
+                    return next;
+                });
             }
             refreshInBackground();
         },
-        [refreshInBackground],
+        [conversationId, refreshInBackground],
     );
 
     useChatRealtime({

@@ -11,9 +11,9 @@ interface UseChatRealtimeOptions {
     enabled?: boolean;
     onRequest?: () => void;
     onReconnect?: () => void;
-    onConversation?: () => void;
     onMessage?: (payload?: ChatRealtimePayload) => void;
     onReadState?: (payload?: ChatRealtimePayload) => void;
+    onConversation?: (payload?: ChatRealtimePayload) => void;
     onMessageDeleted?: (payload?: ChatRealtimePayload) => void;
 }
 
@@ -46,7 +46,14 @@ export default function useChatRealtime({
             onConversation,
             onMessageDeleted,
         };
-    }, [onMessage, onRequest, onReadState, onReconnect, onConversation, onMessageDeleted]);
+    }, [
+        onMessage,
+        onRequest,
+        onReadState,
+        onReconnect,
+        onConversation,
+        onMessageDeleted,
+    ]);
 
     useEffect(() => {
         if (!enabled || !userId) return;
@@ -56,9 +63,10 @@ export default function useChatRealtime({
             conversationId,
             onRequest: () => callbacksRef.current.onRequest?.(),
             onReconnect: () => callbacksRef.current.onReconnect?.(),
-            onConversation: () => callbacksRef.current.onConversation?.(),
             onMessage: (payload) => callbacksRef.current.onMessage?.(payload),
             onReadState: (payload) => callbacksRef.current.onReadState?.(payload),
+            onConversation: (payload) => callbacksRef.current.onConversation?.(payload),
+            onMessageDeleted: (payload) => callbacksRef.current.onMessageDeleted?.(payload),
             onError: (status, error) => {
                 console.error(
                     `Chat realtime subscription ${status}.`,
