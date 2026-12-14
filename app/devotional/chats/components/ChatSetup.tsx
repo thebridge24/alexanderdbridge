@@ -29,12 +29,12 @@ export default function ChatSetup({
             ),
         [normalizedQuery, people],
     );
-    
+
     const isRequest = person?.isMutual === false;
-    const showSuggestions = searchQuery.trim().length > 0;
+    const showSuggestions = searchQuery.trim().length > 0 || !person;
 
     return (
-        <>
+        <div className="space-y-4">
             <div className="relative overflow-visible rounded-3xl border border-neutral-800/70 bg-neutral-900">
                 <label className="flex items-center gap-3.5 px-4 py-3.5">
                     <span className="grid size-10 shrink-0 place-items-center text-neutral-400">
@@ -91,19 +91,20 @@ export default function ChatSetup({
                         }
                     />
                 </label>
-                <AnimatePresence>
-                    {showSuggestions && (
-                        <PersonPicker
-                            error={error}
-                            onRetry={onRetry}
-                            isLoading={isLoading}
-                            people={filteredPeople}
-                            key="people-suggestions"
-                            onSelect={onSelectPerson}
-                        />
-                    )}
-                </AnimatePresence>
             </div>
+
+            <AnimatePresence initial={false}>
+                {showSuggestions && (
+                    <PersonPicker
+                        error={error}
+                        onRetry={onRetry}
+                        isLoading={isLoading}
+                        people={filteredPeople}
+                        key="people-suggestions"
+                        onSelect={onSelectPerson}
+                    />
+                )}
+            </AnimatePresence>
 
             {isRequest && person && (
                 <p className="px-2 text-xs leading-relaxed text-neutral-400">
@@ -119,6 +120,6 @@ export default function ChatSetup({
                     {submitError}
                 </p>
             )}
-        </>
+        </div>
     );
 }

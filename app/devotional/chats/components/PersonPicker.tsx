@@ -20,13 +20,13 @@ export default function PersonPicker({
         <motion.div
             role="listbox"
             aria-label="People"
-            exit={{ opacity: 0, y: 15 }}
+            exit={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            initial={{ opacity: 0, y: 15 }}
-            className="absolute inset-x-0 top-full z-30 mt-2 max-h-48 overflow-y-auto no-scrollbar rounded-2xl border border-neutral-800 bg-neutral-950 py-2 shadow-2xl"
+            initial={{ opacity: 0, y: 10 }}
+            className="max-h-60 overflow-y-auto no-scrollbar rounded-2xl border border-neutral-800 bg-neutral-950 py-2"
         >
-            <div className="px-5 py-2 text-[10px] font-mono uppercase tracking-wider text-neutral-500">
-                Select a person
+            <div className="px-4 py-2 text-[10px] font-mono uppercase tracking-wider text-neutral-500">
+                Suggested people
             </div>
             {isLoading ? (
                 <motion.div
@@ -45,7 +45,7 @@ export default function PersonPicker({
             ) : error || people.length === 0 ? (
                 <p
                     role={error ? "alert" : "status"}
-                    className="px-5 py-2 text-xs text-neutral-400"
+                    className="px-4 py-2 text-xs text-neutral-400"
                 >
                     {error || "No people found."}
 
@@ -70,7 +70,7 @@ export default function PersonPicker({
                             aria-selected={false}
                             onClick={() => onSelect(person)}
                             onMouseDown={(event) => event.preventDefault()}
-                            className="flex w-full cursor-pointer items-center gap-3 px-3 py-2 text-left transition-colors hover:bg-neutral-900/80"
+                            className="flex w-full cursor-pointer items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-neutral-900/80"
                         >
                             <Avatar
                                 size={36}

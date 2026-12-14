@@ -160,7 +160,7 @@ export default function ChatLayout({
                                 ref={textareaRef}
                                 placeholder="Write a message..."
                                 onChange={(event) => setMessage(event.target.value)}
-                                className="block max-h-28 w-full resize-none overflow-y-auto bg-transparent text-sm leading-relaxed text-white placeholder-neutral-500 outline-none disabled:opacity-60 no-scrollbar"
+                                className="block max-h-28 w-full resize-none overflow-y-auto bg-transparent text-base leading-relaxed text-white placeholder-neutral-500 outline-none disabled:opacity-60 no-scrollbar"
                             />
                         </div>
 
