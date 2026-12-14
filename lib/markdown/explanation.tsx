@@ -10,8 +10,8 @@ import React from "react";
  * Builds React elements only, so no raw HTML is ever injected.
  */
 
-const IMAGE_LINE = /^!\[([^\]]*)\]\((https?:\/\/[^\s)]+)\)$/;
-const INLINE = /(\[([^\]]+)\]\((https?:\/\/[^\s)]+)\))|(\*\*([^*]+)\*\*)/g;
+const IMAGE_LINE = /^!\[([^\]]*)\]\((https:\/\/[^\s)]+)\)$/;
+const INLINE = /(\[([^\]]+)\]\((https:\/\/[^\s)]+)\))|(\*\*([^*]+)\*\*)/g;
 
 function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
