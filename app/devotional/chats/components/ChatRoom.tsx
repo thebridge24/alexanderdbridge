@@ -120,6 +120,7 @@ export default function ChatRoom({
                 onClose={onClose}
                 isSending={chat.isSending}
                 participants={participants}
+                currentUser={chat.currentUser}
                 onSendMessage={handleSendMessage}
                 isResponding={requestAction.isResponding}
                 respondingTo={requestAction.respondingTo}

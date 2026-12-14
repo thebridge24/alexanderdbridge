@@ -340,6 +340,7 @@ export default function useChatMessages(
         nextCursor: enabled ? nextCursor : null,
         olderError: paging.error,
         hasUnreadMessages,
+        currentUser: session?.currentUser,
         refreshInBackground,
         retry,
         status: enabled ? status : "ready",

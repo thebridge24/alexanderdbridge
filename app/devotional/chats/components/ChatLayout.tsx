@@ -14,6 +14,7 @@ export default function ChatLayout({
     room,
     onClose,
     children,
+    currentUser,
     respondingTo,
     participants,
     onSendMessage,
@@ -141,6 +142,14 @@ export default function ChatLayout({
                     </div>
                 ) : (
                     <form onSubmit={handleSend} className="flex items-end gap-2">
+                        <Avatar
+                            size={36}
+                            src={currentUser?.avatar}
+                            alt="Your profile picture"
+                            name={currentUser?.name ?? "You"}
+                            className="mb-1 border border-neutral-800"
+                        />
+
                         <div className="min-w-0 flex-1 rounded-3xl border border-neutral-800 bg-neutral-950 p-2.5 transition-colors focus-within:border-[#800020]">
                             <textarea
                                 rows={1}

@@ -64,7 +64,7 @@ export default function ChatTile(chat: ChatTileProps) {
                             </span>
                         ) : chat.isLastMessageMine ? (
                             chat.isRead ? (
-                                <BsCheck2All className="shrink-0 text-white" />
+                                <BsCheck2All className="shrink-0 text-sky-400" />
                             ) : (
                                 <BsCheck2 className="shrink-0 text-neutral-500" />
                             )

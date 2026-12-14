@@ -31,6 +31,7 @@ export interface ChatLayoutProps {
     isSending?: boolean;
     room: ChatSearchItem;
     children: ReactNode;
+    currentUser?: Person;
     isResponding?: boolean;
     participants?: Person[];
     respondingTo?: MessageRequestResponse | null;
