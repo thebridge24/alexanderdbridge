@@ -55,18 +55,18 @@ export default function MessageBubble({
 
             <div
                 className={`
-                    absolute bottom-1 right-3 flex items-center gap-1 text-[10px] leading-none
+                    absolute bottom-1 right-2 flex items-center gap-1 text-[10px] leading-none
                     ${message.isMine ? "text-red-200" : "text-neutral-500"}
                 `}
             >
                 <time>{formatTime(message.timestamp)}</time>
 
                 {message.isMine && (message.deliveryStatus === "sending" ? (
-                    <Preloader size="sm" />
+                    <Preloader size="xs" />
                 ) : message.deliveryStatus === "read" ? (
-                    <BsCheck2All size={13} className="text-sky-400" />
+                    <BsCheck2All size={14} className="text-sky-400" />
                 ) : (
-                    <BsCheck2 size={13} />
+                    <BsCheck2 size={14} />
                 ))}
             </div>
         </motion.div>
