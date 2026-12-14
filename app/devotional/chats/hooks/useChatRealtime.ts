@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useRef, useEffect } from "react";
 
 import { subscribeToChatRealtime } from "../api/realtime";
 import type { ChatRealtimePayload } from "../api/realtime";
@@ -9,11 +9,11 @@ interface UseChatRealtimeOptions {
     userId?: string;
     conversationId?: string;
     enabled?: boolean;
-    onMessage?: (payload?: ChatRealtimePayload) => void;
-    onReadState?: (payload?: ChatRealtimePayload) => void;
     onRequest?: () => void;
     onReconnect?: () => void;
     onConversation?: () => void;
+    onMessage?: (payload?: ChatRealtimePayload) => void;
+    onReadState?: (payload?: ChatRealtimePayload) => void;
     onMessageDeleted?: (payload?: ChatRealtimePayload) => void;
 }
 
@@ -30,8 +30,8 @@ export default function useChatRealtime({
 }: UseChatRealtimeOptions) {
     const callbacksRef = useRef({
         onMessage,
-        onReadState,
         onRequest,
+        onReadState,
         onReconnect,
         onConversation,
         onMessageDeleted,
@@ -40,13 +40,13 @@ export default function useChatRealtime({
     useEffect(() => {
         callbacksRef.current = {
             onMessage,
-            onReadState,
             onRequest,
+            onReadState,
             onReconnect,
             onConversation,
             onMessageDeleted,
         };
-    }, [onMessage, onReadState, onRequest, onReconnect, onConversation, onMessageDeleted]);
+    }, [onMessage, onRequest, onReadState, onReconnect, onConversation, onMessageDeleted]);
 
     useEffect(() => {
         if (!enabled || !userId) return;
@@ -54,10 +54,11 @@ export default function useChatRealtime({
         return subscribeToChatRealtime({
             userId,
             conversationId,
-            onMessage: (payload) => callbacksRef.current.onMessage?.(payload),
-            onReadState: (payload) => callbacksRef.current.onReadState?.(payload),
             onRequest: () => callbacksRef.current.onRequest?.(),
             onReconnect: () => callbacksRef.current.onReconnect?.(),
+            onConversation: () => callbacksRef.current.onConversation?.(),
+            onMessage: (payload) => callbacksRef.current.onMessage?.(payload),
+            onReadState: (payload) => callbacksRef.current.onReadState?.(payload),
             onError: (status, error) => {
                 console.error(
                     `Chat realtime subscription ${status}.`,

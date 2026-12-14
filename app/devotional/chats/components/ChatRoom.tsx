@@ -40,26 +40,28 @@ export default function ChatRoom({
 
     const requestAction = useMessageRequest({
         requestId: room.messageRequest?.id,
-        requesterId: room.messageRequest?.requesterId,
-        targetId: room.messageRequest?.targetId,
         onResolved: onMessageRequestResolved,
     });
 
-    const handleConversationRead = useCallback(() => {
-        onConversationRead?.();
-        chat.refreshInBackground();
-    }, [chat, onConversationRead]);
-
+    const { refreshInBackground } = chat;
     const lastMessageId = chat.messages.length
         ? chat.messages[chat.messages.length - 1].id
         : null;
+
+    const handleConversationRead = useCallback(() => {
+        onConversationRead?.();
+        refreshInBackground();
+    }, [onConversationRead, refreshInBackground]);
 
     const readState = useConversationRead({
         conversationId: room.id,
         lastMessageId,
         status: chat.status,
         onRead: handleConversationRead,
-        enabled: !isRequestRoom && chat.hasUnreadMessages,
+        enabled: !isRequestRoom,
+        hasUnreadState: Boolean(
+            chat.hasUnreadMessages || (room.unreadCount ?? 0) > 0,
+        ),
     });
 
     const requestMessage = useMemo(

@@ -46,7 +46,7 @@ export default function Direct() {
                 <StateView
                     status="error"
                     onRetry={page.retry}
-                    description={page.dataError}
+                    description={page.error}
                 />
             ) : (
                 <>
@@ -72,17 +72,17 @@ export default function Direct() {
 
             <NewChat
                 isOpen={isNewOpen}
+                onStart={startConversation}
                 error={availablePeople.error}
                 people={availablePeople.people}
                 onRetry={availablePeople.retry}
-                isLoading={availablePeople.isLoading}
                 onClose={() => setIsNewOpen(false)}
-                onStart={startConversation}
+                isLoading={availablePeople.isLoading}
             />
 
             <ChatSearch
+                error={page.error}
                 onRetry={page.retry}
-                error={page.dataError}
                 items={page.searchItems}
                 isOpen={page.isSearchOpen}
                 onSelect={page.selectChat}

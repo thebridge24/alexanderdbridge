@@ -12,7 +12,8 @@ interface UseConversationReadOptions {
     lastMessageId: string | null;
     enabled: boolean;
     status: ChatDataStatus;
-    onRead?: () => void;
+    hasUnreadState?: boolean;
+    onRead?: (readThroughAt?: string) => void;
 }
 
 export default function useConversationRead({
@@ -20,29 +21,31 @@ export default function useConversationRead({
     lastMessageId,
     enabled,
     status,
+    hasUnreadState = false,
     onRead,
 }: UseConversationReadOptions) {
     const onReadRef = useRef(onRead);
     const [attempt, setAttempt] = useState(0);
     const [error, setError] = useState<string>();
-    const attemptedConversationRef = useRef<string | undefined>(undefined);
+    const attemptedKeyRef = useRef<string | undefined>(undefined);
 
     useEffect(() => {
         onReadRef.current = onRead;
     }, [onRead]);
 
     useEffect(() => {
+        const readKey = `${conversationId}:${lastMessageId ?? ""}:${hasUnreadState ? "1" : "0"}`;
+
         if (
             !enabled ||
+            !hasUnreadState ||
             (status !== "ready" && status !== "empty") ||
-            attemptedConversationRef.current ===
-                `${conversationId}:${lastMessageId ?? ""}`
+            attemptedKeyRef.current === readKey
         ) {
             return;
         }
 
-        attemptedConversationRef.current =
-            `${conversationId}:${lastMessageId ?? ""}`;
+        attemptedKeyRef.current = readKey;
         const controller = new AbortController();
         let isCurrent = true;
 
@@ -50,16 +53,18 @@ export default function useConversationRead({
             try {
                 const session = await getChatSession();
                 if (!isCurrent) return;
-                await markConversationRead(
+                const readThroughAt = await markConversationRead(
                     conversationId,
                     session.accessToken,
                     controller.signal,
                 );
                 if (!isCurrent) return;
-                onReadRef.current?.();
                 setError(undefined);
+                onReadRef.current?.(readThroughAt);
             } catch (readFailure) {
                 if (!isCurrent || controller.signal.aborted) return;
+                // Allow retry on subsequent effect runs if the read endpoint failed
+                attemptedKeyRef.current = undefined;
                 setError(
                     getChatErrorMessage(
                         readFailure,
@@ -75,10 +80,10 @@ export default function useConversationRead({
             isCurrent = false;
             controller.abort();
         };
-    }, [attempt, conversationId, enabled, lastMessageId, status]);
+    }, [attempt, conversationId, enabled, hasUnreadState, lastMessageId, status]);
 
     const retry = useCallback(() => {
-        attemptedConversationRef.current = undefined;
+        attemptedKeyRef.current = undefined;
         setError(undefined);
         setAttempt((current) => current + 1);
     }, []);

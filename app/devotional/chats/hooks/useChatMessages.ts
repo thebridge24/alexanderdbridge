@@ -284,12 +284,10 @@ export default function useChatMessages(
         setMessages,
         setNextCursor,
     });
-    const latestMessage = messages[messages.length - 1];
+
     const hasUnreadMessages = Boolean(
         enabled &&
-        latestMessage &&
-        !latestMessage.isMine &&
-        latestMessage.deliveryStatus === "sent",
+        messages.some((msg) => !msg.isMine && msg.deliveryStatus === "sent"),
     );
 
     return {

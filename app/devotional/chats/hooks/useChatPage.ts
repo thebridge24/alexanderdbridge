@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState, useCallback } from "react";
 
-import useChatRealtime from "./useChatRealtime";
 import type { ChatSearchItem } from "../types/types";
 import useConversationList from "./useConversationList";
 import {
@@ -29,51 +28,13 @@ export default function useChatPage() {
         messageRequests,
         currentUserId,
         markConversationReadLocally,
-        applyRealtimeMessage,
-        applyRealtimeRead,
-        error: dataError,
+        error,
         isLoading,
         refresh,
         refreshInBackground,
         retry,
         status: dataStatus,
-    } = useConversationList();
-
-    const directoryRefreshTimerRef =
-        useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-    const scheduleDirectoryRefresh = useCallback(() => {
-        if (directoryRefreshTimerRef.current) {
-            clearTimeout(directoryRefreshTimerRef.current);
-        }
-        directoryRefreshTimerRef.current = setTimeout(() => {
-            refreshInBackground();
-        }, 150);
-    }, [refreshInBackground]);
-
-    useEffect(
-        () => () => {
-            if (directoryRefreshTimerRef.current) {
-                clearTimeout(directoryRefreshTimerRef.current);
-            }
-        },
-        [],
-    );
-
-    useChatRealtime({
-        userId: currentUserId,
-        enabled: Boolean(currentUserId),
-        onMessage: (payload) => {
-            applyRealtimeMessage(payload);
-            scheduleDirectoryRefresh();
-        },
-        onReadState: (payload) => {
-            applyRealtimeRead(payload);
-            scheduleDirectoryRefresh();
-        },
-        onRequest: scheduleDirectoryRefresh,
-        onReconnect: refreshInBackground,
-        onConversation: scheduleDirectoryRefresh,
-    });
+    } = useConversationList(selectedRoom?.id);
 
     const items = useMemo(() => {
         const direct = conversations.filter(
@@ -158,7 +119,7 @@ export default function useChatPage() {
     );
 
     return {
-        dataError,
+        error,
         dataStatus,
         isLoading,
         isSearchOpen,

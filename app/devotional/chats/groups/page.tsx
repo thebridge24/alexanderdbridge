@@ -42,7 +42,7 @@ export default function Groups() {
                 <StateView
                     status="error"
                     onRetry={page.retry}
-                    description={page.dataError}
+                    description={page.error}
                 />
             ) : (
                 <ChatList
@@ -70,8 +70,8 @@ export default function Groups() {
             />
 
             <ChatSearch
+                error={page.error}
                 onRetry={page.retry}
-                error={page.dataError}
                 isOpen={page.isSearchOpen}
                 isLoading={page.isLoading}
                 onSelect={page.selectChat}
