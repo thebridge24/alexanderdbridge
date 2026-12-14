@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoArrowBack, IoMic } from "react-icons/io5";
 import { FiCheck, FiTrash, FiPlus, FiEye, FiEdit3 } from "react-icons/fi";
@@ -14,6 +14,7 @@ import Preloader from "@/app/components/ui/Preloader";
 import { AudioRecordingStudio } from "@/app/components/audio/AudioRecordingStudio";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { saveLocalRecording, getLocalRecordingData } from "@/lib/audio/localAudio";
+import { ExplanationEditor } from "@/app/admin/components/ExplanationEditor";
 import type { LocalRecording } from "@/lib/audio/localAudio";
 import { prepareRecording } from "@/lib/audio/prepareRecording";
 
@@ -51,6 +52,20 @@ export default function DevotionalEditorPage() {
   const [text, setText] = useState("");
   const [memoryVerse, setMemoryVerse] = useState({ verse: "", reference: "" });
   const [explanation, setExplanation] = useState("");
+  const uploadExplanationImage = async (file: File): Promise<string> => {
+    const supabase = createSupabaseBrowserClient();
+    const token = (await supabase?.auth.getSession())?.data?.session?.access_token;
+    const form = new FormData();
+    form.append("file", file);
+    const res = await fetch("/api/admin/devotional-images", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token ?? ""}` },
+      body: form,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Image upload failed");
+    return data.url as string;
+  };
   const [neededSteps, setNeededSteps] = useState<string[]>([""]);
   const [prayerPoints, setPrayerPoints] = useState<string[]>([""]);
 
@@ -720,13 +735,10 @@ const recordingScript = [
                 <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
                   Devotional Body / Explanation
                 </label>
-                <textarea
-                  required
-                  rows={6}
-                  placeholder="Elaborate on the devotional message..."
+                <ExplanationEditor
                   value={explanation}
-                  onChange={(e) => setExplanation(e.target.value)}
-                  className="w-full bg-black/50 text-sm text-neutral-200 p-4 border-b border-white/15 focus:border-primary outline-none transition-colors resize-y min-h-40"
+                  onChange={setExplanation}
+                  onUploadImage={uploadExplanationImage}
                 />
               </div>
             </div>
