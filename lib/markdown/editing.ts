@@ -9,7 +9,11 @@ export interface EditResult {
   selectionEnd: number;
 }
 
-/** Wraps text[start..end] with `before` and `after`. With no selection, inserts a placeholder and selects it. */
+/**
+ * Wraps text[start..end] with `before` and `after` (or unwraps if already wrapped).
+ * Preserves leading/trailing spaces outside the markers (common with mobile word selection).
+ * With no selection, inserts a placeholder and selects it.
+ */
 export function wrapSelection(
   text: string,
   start: number,
@@ -18,11 +22,61 @@ export function wrapSelection(
   after: string,
   placeholder: string,
 ): EditResult {
-  const selected = text.slice(start, end) || placeholder;
-  const inserted = `${before}${selected}${after}`;
-  const next = text.slice(0, start) + inserted + text.slice(end);
-  const selectionStart = start + before.length;
-  return { text: next, selectionStart, selectionEnd: selectionStart + selected.length };
+  const safeStart = Math.max(0, Math.min(start, text.length));
+  const safeEnd = Math.max(safeStart, Math.min(end, text.length));
+
+  if (safeStart === safeEnd) {
+    const inserted = `${before}${placeholder}${after}`;
+    const next = text.slice(0, safeStart) + inserted + text.slice(safeEnd);
+    const selectionStart = safeStart + before.length;
+    return { text: next, selectionStart, selectionEnd: selectionStart + placeholder.length };
+  }
+
+  const rawSelected = text.slice(safeStart, safeEnd);
+
+  // Case 1: Selected text itself includes the surrounding markers (e.g. "**word**") -> unwrap
+  if (
+    rawSelected.startsWith(before) &&
+    rawSelected.endsWith(after) &&
+    rawSelected.length > before.length + after.length
+  ) {
+    const inner = rawSelected.slice(before.length, rawSelected.length - after.length);
+    const next = text.slice(0, safeStart) + inner + text.slice(safeEnd);
+    return { text: next, selectionStart: safeStart, selectionEnd: safeStart + inner.length };
+  }
+
+  // Case 2: Markers sit immediately outside the selection -> unwrap
+  if (
+    safeStart >= before.length &&
+    text.slice(safeStart - before.length, safeStart) === before &&
+    text.slice(safeEnd, safeEnd + after.length) === after
+  ) {
+    const next =
+      text.slice(0, safeStart - before.length) +
+      rawSelected +
+      text.slice(safeEnd + after.length);
+    const selectionStart = safeStart - before.length;
+    return { text: next, selectionStart, selectionEnd: selectionStart + rawSelected.length };
+  }
+
+  // Keep leading/trailing whitespace outside the markers (mobile double-tap often selects a trailing space)
+  const leadMatch = rawSelected.match(/^\s*/);
+  const trailMatch = rawSelected.match(/\s*$/);
+  const lead = leadMatch ? leadMatch[0] : "";
+  const trail = trailMatch ? trailMatch[0] : "";
+  const core = rawSelected.slice(lead.length, rawSelected.length - trail.length);
+
+  if (!core) {
+    const inserted = `${before}${placeholder}${after}`;
+    const next = text.slice(0, safeStart) + inserted + text.slice(safeEnd);
+    const selectionStart = safeStart + before.length;
+    return { text: next, selectionStart, selectionEnd: selectionStart + placeholder.length };
+  }
+
+  const inserted = `${lead}${before}${core}${after}${trail}`;
+  const next = text.slice(0, safeStart) + inserted + text.slice(safeEnd);
+  const selectionStart = safeStart + lead.length + before.length;
+  return { text: next, selectionStart, selectionEnd: selectionStart + core.length };
 }
 
 /** Returns a sanitised https link, or an error message for the person to see. */
