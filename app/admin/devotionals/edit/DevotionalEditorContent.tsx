@@ -2,7 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoArrowBack, IoMic } from "react-icons/io5";
 import { FiCheck, FiTrash, FiPlus, FiEye, FiEdit3 } from "react-icons/fi";
@@ -20,8 +20,7 @@ import { prepareRecording } from "@/lib/audio/prepareRecording";
 import {
   parseDevotionalText,
   isFullDevotionalFormat,
-  type ParsedDevotional,
-} from "@/types/parseDevotionalText";
+} from "@/app/types/parseDevotionalText";
 
 export default function DevotionalEditorPage() {
   const searchParams = useSearchParams();

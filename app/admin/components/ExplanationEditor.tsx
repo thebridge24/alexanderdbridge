@@ -139,8 +139,8 @@ export function ExplanationEditor({ value, onChange, onUploadImage }: Explanatio
       const next = value.slice(0, start) + block.markdown + value.slice(end);
       // Select the caption so typing replaces it
       commit(next, start + block.captionOffset, start + block.captionOffset + block.captionLength);
-    } catch (err: any) {
-      setUploadError(err.message || "Image upload failed");
+    } catch (err) {
+      setUploadError(err instanceof Error && err.message ? err.message : "Image upload failed");
     } finally {
       setUploading(false);
     }
