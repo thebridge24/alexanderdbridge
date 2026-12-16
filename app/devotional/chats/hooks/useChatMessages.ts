@@ -8,7 +8,7 @@ import useChatRealtime from "./useChatRealtime";
 import useMessagePaging from "./useMessagePaging";
 import { isChatApiMessage } from "../api/messages";
 import { getChatErrorMessage } from "../utils/errors";
-import type { ChatDataStatus, ChatMessage } from "../types/types";
+import type { ChatDataStatus, ChatMessage, ToastErrorFn } from "../types/types";
 import {
     fetchLatestChatMessages,
     type ChatMessageSession,
@@ -30,6 +30,7 @@ export default function useChatMessages(
     conversationId: string,
     enabled = true,
     isGroup = false,
+    onError?: ToastErrorFn,
 ) {
     const [attempt, setAttempt] = useState(0);
     const [error, setError] = useState<string>();
@@ -159,6 +160,7 @@ export default function useChatMessages(
     const sending = useChatSending({
         conversationId,
         enabled,
+        onError,
         getLatestTimestampMs,
         onPending: handlePending,
         onSent: handleSent,
@@ -320,6 +322,7 @@ export default function useChatMessages(
         currentMessages: messages,
         nextCursor,
         session,
+        onError,
         setMessages,
         setNextCursor,
     });

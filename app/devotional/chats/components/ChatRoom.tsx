@@ -27,6 +27,7 @@ export default function ChatRoom({
     onClose,
     participants,
     onMessageSent,
+    onNotifyError,
     onMessageRequestResolved,
 }: ChatRoomProps) {
     const chatTheme = useChatTheme();
@@ -34,7 +35,7 @@ export default function ChatRoom({
     const roomName = room.groupName ?? room.sender;
     const isRequestRoom = Boolean(room.messageRequest);
 
-    const chat = useChatMessages(room.id, !isRequestRoom, isGroup);
+    const chat = useChatMessages(room.id, !isRequestRoom, isGroup, onNotifyError);
 
     const requestAction = useMessageRequest({
         requestId: room.messageRequest?.id,
