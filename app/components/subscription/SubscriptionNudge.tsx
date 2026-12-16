@@ -99,8 +99,12 @@ export function SubscriptionNudge() {
             </button>
 
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center size-6 rounded-full bg-emerald-500 text-white text-xs font-bold">
-                ✓
+              <span
+                className={`inline-flex items-center justify-center size-6 rounded-full text-white text-xs font-bold ${
+                  expired ? "bg-amber-500" : "bg-emerald-500"
+                }`}
+              >
+                {expired ? "!" : "✓"}
               </span>
               <h2 className="text-base font-bold text-white pr-8">{title}</h2>
             </div>
