@@ -1,12 +1,17 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import { MdVerified } from "react-icons/md";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { shouldShowNudge, type SubscriptionState } from "@/lib/subscriptions/nudge";
+import { VERIFICATION_TIERS } from "@/lib/utils/verification";
 
 const SHOW_AFTER_MS = 4000;
+/** Shown when someone has no profile picture (or is signed out) */
+const DEFAULT_AVATAR = "/devotional.png";
 
 const readTime = (key: string): number | null => {
   try {
@@ -32,6 +37,9 @@ const writeTime = (key: string) => {
 export function SubscriptionNudge() {
   const [state, setState] = useState<SubscriptionState | null>(null);
   const [open, setOpen] = useState(false);
+  const [tier, setTier] = useState<string | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState("");
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -40,7 +48,8 @@ export function SubscriptionNudge() {
     (async () => {
       try {
         const supabase = createSupabaseBrowserClient();
-        const token = (await supabase?.auth.getSession())?.data?.session?.access_token;
+        const session = (await supabase?.auth.getSession())?.data?.session;
+        const token = session?.access_token;
         const res = await fetch("/api/users/me/subscription-status", {
           headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         });
@@ -48,6 +57,9 @@ export function SubscriptionNudge() {
         if (cancelled) return;
         const current: SubscriptionState = data.state;
         setState(current);
+        setTier(typeof data.tier === "string" ? data.tier : null);
+        const meta = session?.user?.user_metadata ?? {};
+        setAvatarUrl(meta.avatar_url || meta.picture || "");
 
         const show = shouldShowNudge({
           state: current,
@@ -91,11 +103,13 @@ export function SubscriptionNudge() {
 
   const expired = state === "expired";
   const label = expired ? "Your Bridge Daily badge has expired" : "Get verified on Bridge Daily";
-  const title = expired ? "Your badge has expired" : "Get verified on Bridge Daily";
+  const title = expired ? "Your badge has expired" : "Get verified";
   const description = expired
-    ? "Renew your membership to keep your verified badge and keep supporting the work."
-    : "Show a verified badge beside your name and help keep the devotional free and running.";
-  const primary = expired ? "Renew" : "See plans";
+    ? "Renew to get your badge back and keep supporting the platform."
+    : "Support Bridge Daily and show a verified badge beside your name.";
+  const primary = expired ? "Renew" : "Continue";
+  // Their own tier's colour; everyone else gets the standard blue badge as a preview
+  const badgeColor = VERIFICATION_TIERS[(tier && tier in VERIFICATION_TIERS ? tier : "supporter") as keyof typeof VERIFICATION_TIERS].hexColor;
 
   // Later, tapping the dimmed page, or Escape: snooze for several days
   const dismiss = () => {
@@ -128,39 +142,44 @@ export function SubscriptionNudge() {
             <div className="mx-auto mb-6 h-1 w-10 rounded-full bg-white/20" aria-hidden />
 
             <div className="flex flex-col items-center text-center gap-4">
-              {expired ? (
-                <svg viewBox="0 0 64 64" className="size-20" aria-hidden>
-                  <path d="M32 8 L58 53 H6 Z" fill="#f59e0b" stroke="#f59e0b" strokeWidth="6" strokeLinejoin="round" />
-                  <rect x="29" y="23" width="6" height="17" rx="3" fill="#fff" />
-                  <circle cx="32" cy="47" r="3.5" fill="#fff" />
-                </svg>
-              ) : (
-                <span className="size-20 rounded-full bg-emerald-500 flex items-center justify-center shadow-lg shadow-emerald-950/60" aria-hidden>
-                  <svg viewBox="0 0 24 24" className="size-10" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
-                  </svg>
+              {/* The person's own picture, with the verified badge on it */}
+              <div className="relative">
+                <div className="size-24 rounded-full overflow-hidden border-4 border-neutral-800 bg-white">
+                  <img
+                    src={avatarFailed || !avatarUrl ? DEFAULT_AVATAR : avatarUrl}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    onError={() => setAvatarFailed(true)}
+                    className="size-full object-cover"
+                  />
+                </div>
+                <span className="absolute -bottom-1 -right-1 rounded-full bg-neutral-950 p-0.5 shadow-lg" aria-hidden>
+                  <MdVerified
+                    className={`size-10 ${expired ? "grayscale opacity-60" : ""}`}
+                    style={{ color: badgeColor }}
+                  />
                 </span>
-              )}
+              </div>
 
               <h2 className="text-lg font-bold text-white leading-snug">{title}</h2>
               <p className="text-sm text-neutral-400 leading-relaxed max-w-xs">{description}</p>
             </div>
 
-            <div className="mt-7 grid grid-cols-2 gap-3">
+            <div className="mt-7 flex items-center gap-3">
               <button
                 type="button"
                 onClick={dismiss}
-                className="h-12 rounded-full bg-white/10 hover:bg-white/15 text-white text-sm font-semibold cursor-pointer"
+                className="h-12 px-6 rounded-full bg-neutral-800 hover:bg-neutral-700 text-white text-sm font-semibold cursor-pointer shrink-0"
               >
                 Later
               </button>
               <Link
                 href="/support"
                 onClick={() => setOpen(false)}
-                className="h-12 rounded-full bg-red-600 hover:bg-red-500 text-white text-sm font-bold flex items-center justify-center gap-2 shadow-lg shadow-red-950/50"
+                className="flex-1 h-14 rounded-full bg-red-600 hover:bg-red-500 text-white text-base font-bold flex items-center justify-center gap-2 shadow-lg shadow-red-950/50"
               >
                 {primary}
-                <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d="M7 17L17 7M8 7h9v9" />
                 </svg>
               </Link>
