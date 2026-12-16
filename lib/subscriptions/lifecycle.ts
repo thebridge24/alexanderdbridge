@@ -8,13 +8,29 @@ export const REMINDER_DAYS = [7, 5, 3, 2, 1];
 /** Days a subscriber keeps their badge after the plan ends before going back to the free level. */
 export const GRACE_DAYS = 3;
 
+/**
+ * Days after a plan ended (and the member went back to the free level) that a gentle win-back note goes out.
+ * Finite on purpose: a handful of notes over a year, never a stream.
+ */
+export const WINBACK_DAYS = [7, 21, 45, 90, 180, 365];
+
 const DAY_MS = 86_400_000;
+
+/**
+ * Win-back notes that are due now and not yet sent. Sent notes are stored as negative days
+ * in the same reminders_sent list (so -21 means "the day-21 note went out") and never clash with
+ * the positive 7/5/3/2/1 pre-expiry reminders.
+ */
+export function dueWinbackDays(daysSinceExpiry: number, sent: number[]): number[] {
+  return WINBACK_DAYS.filter((d) => d <= daysSinceExpiry && !sent.includes(-d));
+}
 
 export interface LifecycleResult {
   checked: number;
   reminders: number;
   graceNotices: number;
   downgraded: number;
+  winbacks: number;
   errors: string[];
 }
 
@@ -25,7 +41,7 @@ const titleCase = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 async function notify(
   sub: any,
-  kind: "reminder" | "grace" | "removed",
+  kind: "reminder" | "grace" | "removed" | "winback",
   data: { daysLeft?: number; graceDaysLeft?: number },
   dedupe: string,
 ) {
@@ -46,6 +62,9 @@ async function notify(
   } else if (kind === "grace") {
     title = `Your ${planTitle} plan has ended`;
     body = `You have ${data.graceDaysLeft} days of grace to renew before your badge is removed.`;
+  } else if (kind === "winback") {
+    title = "You are still part of the Bridge Daily family ❤️";
+    body = "There is so much more we can do together. Come back any time and your badge returns the moment you renew.";
   } else {
     title = `Your ${planTitle} plan has ended`;
     body = "Your account is back to the free level. Renew any time to get your badge back.";
@@ -91,11 +110,12 @@ export async function sendReminderNow(sub: any) {
  * Walks every active subscription and, idempotently:
  *  - sends a reminder at 7, 5, 3, 2 and 1 day(s) before the plan ends (each at most once),
  *  - sends a grace notice when the plan ends (badge stays for GRACE_DAYS),
- *  - after the grace period, returns the user to the free level and tells them.
+ *  - after the grace period, returns the user to the free level and tells them,
+ *  - afterwards, sends an occasional warm win-back note (see WINBACK_DAYS) to members on the free level.
  * Safe to call as often as you like; flags on the row stop duplicates.
  */
 export async function processSubscriptionLifecycle(supabase: SupabaseClient): Promise<LifecycleResult> {
-  const result: LifecycleResult = { checked: 0, reminders: 0, graceNotices: 0, downgraded: 0, errors: [] };
+  const result: LifecycleResult = { checked: 0, reminders: 0, graceNotices: 0, downgraded: 0, winbacks: 0, errors: [] };
 
   const { data: subs, error } = await supabase
     .from("user_subscriptions")
@@ -174,6 +194,37 @@ export async function processSubscriptionLifecycle(supabase: SupabaseClient): Pr
       result.downgraded += 1;
     } catch (err: any) {
       console.error(`Subscription lifecycle failed for ${sub.id}:`, err);
+      result.errors.push(`${sub.id}: ${err?.message || "unknown error"}`);
+    }
+  }
+
+  // 4. Members who already went back to the free level: an occasional, warm win-back note.
+  // Their plan name and end date come from the row we kept when they were downgraded.
+  const { data: lapsed, error: lapsedError } = await supabase
+    .from("user_subscriptions")
+    .select("*")
+    .eq("status", "expired")
+    .not("expires_at", "is", null);
+
+  if (lapsedError) {
+    result.errors.push(lapsedError.message);
+    return result;
+  }
+
+  for (const sub of lapsed ?? []) {
+    try {
+      const daysSince = Math.floor((now - new Date(sub.expires_at).getTime()) / DAY_MS);
+      const sent: number[] = Array.isArray(sub.reminders_sent) ? sub.reminders_sent : [];
+      const due = dueWinbackDays(daysSince, sent);
+      if (due.length === 0) continue;
+
+      // Mark every due note as sent, so a cron that was off for a while sends one note, not several
+      const updatedSent = Array.from(new Set([...sent, ...due.map((d) => -d)]));
+      await supabase.from("user_subscriptions").update({ reminders_sent: updatedSent }).eq("id", sub.id);
+      await notify(sub, "winback", {}, `sub-winback:${sub.id}:${sub.expires_at}:${Math.max(...due)}`);
+      result.winbacks += 1;
+    } catch (err: any) {
+      console.error(`Win-back note failed for ${sub.id}:`, err);
       result.errors.push(`${sub.id}: ${err?.message || "unknown error"}`);
     }
   }
