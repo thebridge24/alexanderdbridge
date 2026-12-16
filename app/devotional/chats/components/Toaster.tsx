@@ -39,16 +39,13 @@ const variantStyles: Record<
     },
 };
 
-function ToastRow({
-    toast,
-    onDismiss,
-}: {
+function ToastRow({ toast, onDismiss }: {
     toast: ToastItem;
     onDismiss: (id: string) => void;
 }) {
     const variant = toast.variant ?? "info";
     const style = variantStyles[variant];
-    const duration = toast.duration ?? (variant === "error" ? 5000 : 3000);
+    const duration = toast.duration ?? (variant === "error" ? 5000 : 4000);
 
     useEffect(() => {
         if (variant === "loading" || duration <= 0) return;
@@ -57,34 +54,31 @@ function ToastRow({
         return () => clearTimeout(timer);
     }, [duration, onDismiss, toast.id, variant]);
 
-    const icon =
-        variant === "loading" ? (
-            <LuRefreshCw size={15} className={`animate-spin ${style.iconColor}`} />
-        ) : variant === "error" ? (
-            <LuCircleAlert size={16} className={style.iconColor} />
-        ) : variant === "success" ? (
-            <LuCheck size={16} className={style.iconColor} />
-        ) : (
-            <LuInfo size={16} className={style.iconColor} />
-        );
+    const icon = variant === "loading" ? (
+        <LuRefreshCw size={15} className={`animate-spin ${style.iconColor}`} />
+    ) : variant === "error" ? (
+        <LuCircleAlert size={16} className={style.iconColor} />
+    ) : variant === "success" ? (
+        <LuCheck size={16} className={style.iconColor} />
+    ) : (
+        <LuInfo size={16} className={style.iconColor} />
+    );
 
     return (
         <motion.div
             layout
-            role={variant === "error" ? "alert" : "status"}
-            initial={{ opacity: 0, y: -12, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -8, scale: 0.97 }}
+            initial={{ opacity: 0, y: -12, scale: 0.97 }}
+            role={variant === "error" ? "alert" : "status"}
             transition={{ duration: 0.2, ease: "easeOut" }}
             className={`
-                pointer-events-auto flex w-full max-w-md items-start gap-3
-                rounded-2xl border ${style.border} bg-neutral-950/95 px-3.5 py-3
-                text-left text-white shadow-2xl backdrop-blur-md
+                pointer-events-auto flex w-full max-w-md items-start text-left
+                border ${style.border} bg-neutral-950/95 gap-3 px-3.5 py-3
+                rounded-2xl text-white shadow-2xl backdrop-blur-md
             `}
         >
-            <span
-                className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-full ${style.badgeBg}`}
-            >
+            <span className={`mt-0.5 grid size-7 shrink-0 place-items-center rounded-full ${style.badgeBg}`}>
                 {icon}
             </span>
 
