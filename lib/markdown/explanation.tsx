@@ -30,7 +30,7 @@ function renderInline(text: string, keyPrefix: string): React.ReactNode[] {
           href={match[3]}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-red-500 underline underline-offset-4 font-medium break-all"
+          className="text-red-500 underline underline-offset-4 font-medium break-words"
         >
           {match[2]}
         </a>,

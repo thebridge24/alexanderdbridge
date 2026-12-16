@@ -1,6 +1,6 @@
 import { getServerBaseUrl } from "@/lib/utils/auth";
 
-type Kind = "started" | "reminder" | "grace" | "removed";
+type Kind = "started" | "reminder" | "grace" | "removed" | "winback";
 
 interface TemplateInput {
   name: string;
@@ -286,6 +286,24 @@ export function getSubscriptionEmail(
         "Renew Now",
       ),
       text: `${plainGreeting} Your ${i.planTitle} plan ended on ${i.expiresOn}. You have ${g} days of grace to renew before your badge is removed.`,
+    };
+  }
+
+  // A gentle, occasional note to someone whose membership ended a while ago
+  if (kind === "winback") {
+    return {
+      subject: "You are still part of the Bridge Daily family ❤️",
+      html: shell(
+        "A Note From Us",
+        "#10b981",
+        "You are still part of this family",
+        greeting,
+        `Thank you for walking with Bridge Daily. Your <strong style="color:#ffffff;">${safePlan}</strong> membership ended on <strong style="color:#ffffff;">${safeExpires}</strong>, but your support helped put God's Word in front of more people, and we have not forgotten it.`,
+        row("Your plan", i.planTitle) + row("Ended on", i.expiresOn, true),
+        "There is so much more we can do together. Come back any time and your verified badge returns the moment you renew. No pressure, you are always welcome here.",
+        "Rejoin the Supporters",
+      ),
+      text: `${plainGreeting} Thank you for walking with Bridge Daily. Your ${i.planTitle} membership ended on ${i.expiresOn}, but you are still part of this family. There is so much more we can do together. Come back any time and your verified badge returns the moment you renew.`,
     };
   }
 

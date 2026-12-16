@@ -17,6 +17,11 @@ import { saveLocalRecording, getLocalRecordingData } from "@/lib/audio/localAudi
 import { ExplanationEditor } from "@/app/admin/components/ExplanationEditor";
 import type { LocalRecording } from "@/lib/audio/localAudio";
 import { prepareRecording } from "@/lib/audio/prepareRecording";
+import {
+  parseDevotionalText,
+  isFullDevotionalFormat,
+  type ParsedDevotional,
+} from "@/types/parseDevotionalText";
 
 export default function DevotionalEditorPage() {
   const searchParams = useSearchParams();
@@ -428,6 +433,31 @@ const recordingScript = [
   .filter(Boolean)
   .join("\n\n\n");
 
+const applyParsedDevotional = (rawInput: string) => {
+  const parsed = parseDevotionalText(rawInput);
+
+  if (parsed.dayNumber) setDayNumber(parsed.dayNumber);
+  if (parsed.topic) setTopic(parsed.topic);
+  if (parsed.text) setText(parsed.text);
+  if (parsed.memoryVerse && (parsed.memoryVerse.verse || parsed.memoryVerse.reference)) {
+    setMemoryVerse((prev) => ({
+      verse: parsed.memoryVerse?.verse || prev.verse,
+      reference: parsed.memoryVerse?.reference || prev.reference,
+    }));
+  }
+  if (parsed.explanation) setExplanation(parsed.explanation);
+  if (parsed.neededSteps && parsed.neededSteps.length > 0) {
+    setNeededSteps(parsed.neededSteps);
+  }
+  if (parsed.prayerPoints && parsed.prayerPoints.length > 0) {
+    setPrayerPoints(parsed.prayerPoints);
+  }
+
+  setMessage({
+    type: "success",
+    text: "Devotional sections auto-filled. Review and publish when ready.",
+  });
+};
 
   return (
     <div className="w-full pb-8 space-y-8">
@@ -669,13 +699,21 @@ const recordingScript = [
                   Topic / Title
                 </label>
                 <input
-                  type="text"
-                  required
-                  placeholder="e.g. Knowing God Personally"
-                  value={topic}
-                  onChange={(e) => setTopic(e.target.value)}
-                  className="w-full bg-transparent text-lg font-bold text-white pb-2 border-b border-white/15 focus:border-primary outline-none transition-colors"
-                />
+  type="text"
+  required
+  placeholder="e.g. Knowing God Personally (or paste full devotional here)"
+  value={topic}
+  onChange={(e) => setTopic(e.target.value)}
+  onPaste={(e) => {
+    const pasted = e.clipboardData.getData("text");
+    if (isFullDevotionalFormat(pasted)) {
+      e.preventDefault();
+      applyParsedDevotional(pasted);
+    }
+  }}
+  className="w-full bg-transparent text-lg font-bold text-white pb-2 border-b border-white/15 focus:border-primary outline-none transition-colors"
+/>
+
               </div>
 
               <div className="flex gap-4 w-full">

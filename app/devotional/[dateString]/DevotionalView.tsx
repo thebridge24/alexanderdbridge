@@ -40,6 +40,7 @@ import BibleStudyCard from "./BibleStudyCard";
 import Preloader from "@/app/components/ui/Preloader";
 import VerificationCelebrationModal from "@/app/components/VerificationCelebrationModal";
 import { haptic } from "@/lib/haptics";
+import { SubscriptionNudge } from "@/app/components/subscription/SubscriptionNudge";
 import { AudioDevotionalScreen } from "@/app/components/audio/AudioDevotionalScreen";
 import { WrappedTrigger } from "@/app/components/wrapped/WrappedTrigger";
 
@@ -1273,6 +1274,9 @@ export default function DevotionalView({ devotional }: { devotional: any }) {
       </AnimatePresence>
 
       {/* Sign-in prompt for protected actions */}
+      {/* Occasional subscribe / renew sheet. Waits until the sign-in card is closed. */}
+      {!isAuthModalOpen && <SubscriptionNudge />}
+
       {/* Shown only when a signed-out visitor tries something that needs an account.
           Reading the devotional does not require signing in. */}
       <AuthModal
