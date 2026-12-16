@@ -8,7 +8,27 @@ import { shouldShowNudge, type SubscriptionState } from "@/lib/subscriptions/nud
 
 const SHOW_AFTER_MS = 4000;
 
-/** A bottom sheet that slides up now and then, asking non-members to subscribe and reminding expired members to renew. */
+const readTime = (key: string): number | null => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? Number(raw) : null;
+  } catch {
+    return null; // storage blocked: treat as never
+  }
+};
+
+const writeTime = (key: string) => {
+  try {
+    localStorage.setItem(key, String(Date.now()));
+  } catch {
+    /* ignore */
+  }
+};
+
+/**
+ * A small pill that slides up above the nav now and then, asking non-members to subscribe and
+ * reminding expired members to renew. Closing it (Later) leaves them alone for several days.
+ */
 export function SubscriptionNudge() {
   const [state, setState] = useState<SubscriptionState | null>(null);
   const [open, setOpen] = useState(false);
@@ -29,18 +49,10 @@ export function SubscriptionNudge() {
         const current: SubscriptionState = data.state;
         setState(current);
 
-        const storageKey = `bridge-nudge-${current}`;
-        let lastShownAt: number | null = null;
-        try {
-          const raw = localStorage.getItem(storageKey);
-          lastShownAt = raw ? Number(raw) : null;
-        } catch {
-          /* storage blocked: treat as never shown */
-        }
-
         const show = shouldShowNudge({
           state: current,
-          lastShownAt,
+          lastShownAt: readTime(`bridge-nudge-${current}`),
+          dismissedAt: readTime(`bridge-nudge-dismissed-${current}`),
           now: Date.now(),
           random: Math.random(),
         });
@@ -49,11 +61,7 @@ export function SubscriptionNudge() {
         timer = setTimeout(() => {
           if (cancelled) return;
           setOpen(true);
-          try {
-            localStorage.setItem(storageKey, String(Date.now()));
-          } catch {
-            /* ignore */
-          }
+          writeTime(`bridge-nudge-${current}`);
         }, SHOW_AFTER_MS);
       } catch {
         /* Never block the page over this */
@@ -69,72 +77,62 @@ export function SubscriptionNudge() {
   if (!state || state === "active") return null;
 
   const expired = state === "expired";
-  const title = expired ? "Your Bridge Daily badge has expired" : "Get verified on Bridge Daily";
-  const body = expired
-    ? "Renew your membership to keep your verified badge and keep supporting the work."
-    : "Show a verified badge beside your name and help keep the devotional free and running.";
-  const primary = expired ? "Renew now" : "See plans";
-  const secondary = expired ? "Later" : "Not now";
+  const label = expired ? "Your Bridge Daily badge has expired" : "Get verified on Bridge Daily";
+  const title = expired ? "Badge expired" : "Get verified";
+  const sub = expired ? "Renew to keep your badge" : "Join our supporters";
+  const primary = expired ? "Renew" : "See plans";
+  const dismissLabel = expired ? "Later" : "Not now";
+
+  // Tapping Later, Not now or the close button snoozes the pill for several days
+  const dismiss = () => {
+    setOpen(false);
+    writeTime(`bridge-nudge-dismissed-${state}`);
+  };
 
   return (
     <AnimatePresence>
       {open && (
         <motion.div
           role="dialog"
-          aria-label={title}
-          className="fixed inset-x-0 bottom-0 z-[9999998] flex justify-center p-3 pointer-events-none"
-          initial={{ y: "110%" }}
-          animate={{ y: 0 }}
-          exit={{ y: "110%" }}
-          transition={{ type: "spring", stiffness: 320, damping: 32 }}
+          aria-label={label}
+          className="fixed inset-x-0 bottom-24 z-[9999998] flex justify-center px-3 pointer-events-none"
+          initial={{ y: 120, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: 120, opacity: 0 }}
+          transition={{ type: "spring", stiffness: 320, damping: 30 }}
         >
-          <div className="pointer-events-auto w-full max-w-md rounded-3xl bg-neutral-950 border border-white/10 shadow-2xl p-6 space-y-4 relative">
+          <div className="pointer-events-auto w-full max-w-sm rounded-full bg-neutral-950/95 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/60 pl-3 pr-2 py-2 flex items-center gap-3">
+            <span
+              aria-hidden
+              className={`shrink-0 inline-flex items-center justify-center size-9 rounded-full text-white text-sm font-bold ${
+                expired ? "bg-amber-500" : "bg-emerald-500"
+              }`}
+            >
+              {expired ? "!" : "✓"}
+            </span>
+
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="text-xs font-bold text-white truncate">{title}</p>
+              <p className="text-[11px] text-neutral-400 truncate">{sub}</p>
+            </div>
+
+            <Link
+              href="/support"
+              onClick={() => setOpen(false)}
+              className="shrink-0 h-9 px-4 rounded-full bg-red-600 hover:bg-red-500 text-white text-xs font-bold flex items-center justify-center shadow-lg shadow-red-950/50"
+            >
+              {primary}
+            </Link>
+
             <button
               type="button"
-              onClick={() => setOpen(false)}
-              aria-label="Close"
-              className="absolute top-3 right-3 size-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+              onClick={dismiss}
+              aria-label={dismissLabel}
+              title={dismissLabel}
+              className="shrink-0 size-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
             >
               ×
             </button>
-
-            <div className="flex items-center gap-2">
-              <span
-                className={`inline-flex items-center justify-center size-6 rounded-full text-white text-xs font-bold ${
-                  expired ? "bg-amber-500" : "bg-emerald-500"
-                }`}
-              >
-                {expired ? "!" : "✓"}
-              </span>
-              <h2 className="text-base font-bold text-white pr-8">{title}</h2>
-            </div>
-
-            <p className="text-sm text-neutral-300 leading-relaxed">{body}</p>
-
-            {!expired && (
-              <ul className="text-sm text-neutral-300 space-y-1.5 list-disc pl-5">
-                <li>A verified badge beside your name</li>
-                <li>Your support keeps the devotional free</li>
-                <li>Plans from ₦500 a month</li>
-              </ul>
-            )}
-
-            <div className="grid grid-cols-2 gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="h-11 rounded-full bg-white/10 text-white text-sm font-semibold hover:bg-white/15 cursor-pointer"
-              >
-                {secondary}
-              </button>
-              <Link
-                href="/support"
-                onClick={() => setOpen(false)}
-                className="h-11 rounded-full bg-red-600 hover:bg-red-500 text-white text-sm font-bold flex items-center justify-center shadow-lg shadow-red-950/50"
-              >
-                {primary}
-              </Link>
-            </div>
           </div>
         </motion.div>
       )}

@@ -29,20 +29,27 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Both groups are reminded occasionally, never daily. */
 export const MIN_GAP_MS = 3 * DAY_MS;
 
+/** After someone taps Later, Not now or the close button, leave them alone for this long. */
+export const SNOOZE_MS = 5 * DAY_MS;
+
 /**
  * Whether to show the nudge now.
  * - Active members never see it.
+ * - Someone who dismissed it stays unbothered for SNOOZE_MS.
  * - Everyone else: at most once every few days, and only on a random share of visits.
  *   Expired members are reminded a little more often than non-members.
  */
 export function shouldShowNudge(input: {
   state: SubscriptionState;
   lastShownAt: number | null;
+  /** When they last tapped Later / Not now / close, if ever */
+  dismissedAt?: number | null;
   now: number;
   random: number;
   chance?: number;
 }): boolean {
   if (input.state === "active") return false;
+  if (input.dismissedAt != null && input.now - input.dismissedAt < SNOOZE_MS) return false;
   if (input.lastShownAt !== null && input.now - input.lastShownAt < MIN_GAP_MS) return false;
   const defaultChance = input.state === "expired" ? 0.5 : 0.35;
   return input.random < (input.chance ?? defaultChance);
