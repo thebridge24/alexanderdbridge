@@ -15,10 +15,6 @@ function stripMarkdownBold(str: string): string {
   return str.replace(/\*\*(.*?)\*\*/g, "$1").trim();
 }
 
-function markdownBoldToHtml(str: string): string {
-  return str.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
-}
-
 function cleanLinePrefix(line: string): string {
   return line
     .replace(/^\*\*|\*\*$/g, "")
@@ -41,7 +37,7 @@ function extractNumberedOrBulletedItems(sectionBlock: string): string[] {
 
     const startsNewItem = /^(\d+[\).\]]|[-*•])\s+/.test(cleaned);
     if (startsNewItem) {
-      if (current) items.push(markdownBoldToHtml(current.trim()));
+      if (current) items.push(stripMarkdownBold(current));
       current = cleaned.replace(/^(\d+[\).\]]|[-*•])\s+/, "").trim();
     } else if (current) {
       current = `${current} ${cleaned}`;
@@ -50,7 +46,8 @@ function extractNumberedOrBulletedItems(sectionBlock: string): string[] {
     }
   }
 
-  if (current) items.push(markdownBoldToHtml(current.trim()));
+  // Steps and prayer points are shown as plain text, so bold markers are dropped
+  if (current) items.push(stripMarkdownBold(current));
   return items.filter(Boolean);
 }
 
@@ -118,7 +115,8 @@ export function parseDevotionalText(rawText: string): ParsedDevotional {
     },
     {
       key: "text",
-      regex: /(?:^|\n)\s*(?:\*\*)?text(?:\*\*)?\s*:?\s*(?:\*\*)?/i,
+      // Colon required: "Text" is a common first word of a sentence, not always a header
+      regex: /(?:^|\n)\s*(?:\*\*)?text(?:\*\*)?\s*:\s*(?:\*\*)?/i,
     },
     {
       key: "memoryVerse",
@@ -174,12 +172,13 @@ export function parseDevotionalText(rawText: string): ParsedDevotional {
     } else if (current.key === "memoryVerse") {
       result.memoryVerse = parseMemoryVerseBlock(rawSlice);
     } else if (current.key === "explanation") {
+      // Kept as Markdown (blank line between paragraphs, **bold** untouched): that is what the
+      // explanation editor and the article render. HTML would show up as literal tags.
       const paras = rawSlice
         .split(/\n\s*\n/)
         .map((p) => p.trim())
-        .filter(Boolean)
-        .map((p) => `<p>${markdownBoldToHtml(p)}</p>`);
-      result.explanation = paras.join("\n");
+        .filter(Boolean);
+      result.explanation = paras.join("\n\n");
     } else if (current.key === "neededSteps") {
       const steps = extractNumberedOrBulletedItems(rawSlice);
       if (steps.length > 0) result.neededSteps = steps;
