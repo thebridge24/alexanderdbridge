@@ -28,6 +28,7 @@ export default function ChatRoom({
     participants,
     onMessageSent,
     onNotifyError,
+    onNotifySuccess,
     onMessageRequestResolved,
 }: ChatRoomProps) {
     const chatTheme = useChatTheme();
@@ -97,8 +98,10 @@ export default function ChatRoom({
                 room={room}
                 onClose={onClose}
                 participants={participants}
+                onNotifyError={onNotifyError}
                 currentUser={chat.currentUser}
                 onSendMessage={handleSendMessage}
+                onNotifySuccess={onNotifySuccess}
                 isResponding={requestAction.isResponding}
                 respondingTo={requestAction.respondingTo}
                 onRespondToRequest={requestAction.respond}

@@ -20,6 +20,7 @@ export default function RoomInfo({
     room,
     isOpen,
     onClose,
+    onNotifySuccess,
     participants = [],
 }: RoomInfoProps) {
     const [feedbackMessage, setFeedbackMessage] = useState<string>();
@@ -38,15 +39,25 @@ export default function RoomInfo({
         if (!pendingAction) return;
 
         if (pendingAction === "report") {
-            setFeedbackMessage(
+            onNotifySuccess?.(
+                isGroup ? "Group reported" : "Contact reported",
                 isGroup
                     ? "Group report submitted for review."
                     : "Contact report submitted for review.",
+                `room-info:${room.id}:report`,
             );
         } else if (pendingAction === "leave") {
-            setFeedbackMessage("You left this group.");
+            onNotifySuccess?.(
+                "Left group",
+                "You left this group.",
+                `room-info:${room.id}:leave`,
+            );
         } else if (pendingAction === "delete") {
-            setFeedbackMessage("Chat removed from your list.");
+            onNotifySuccess?.(
+                "Chat deleted",
+                "Chat removed from your list.",
+                `room-info:${room.id}:delete`,
+            );
         }
 
         setPendingAction(null);

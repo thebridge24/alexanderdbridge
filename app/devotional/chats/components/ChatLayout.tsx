@@ -18,6 +18,8 @@ export default function ChatLayout({
     respondingTo,
     participants,
     onSendMessage,
+    onNotifyError,
+    onNotifySuccess,
     onRespondToRequest,
     isResponding = false,
 }: ChatLayoutProps) {
@@ -179,6 +181,8 @@ export default function ChatLayout({
                 room={room}
                 isOpen={isInfoOpen}
                 participants={participants}
+                onNotifyError={onNotifyError}
+                onNotifySuccess={onNotifySuccess}
                 onClose={() => setIsInfoOpen(false)}
             />
         </div>

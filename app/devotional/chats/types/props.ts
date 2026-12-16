@@ -36,6 +36,8 @@ export interface ChatLayoutProps {
     currentUser?: Person;
     isResponding?: boolean;
     participants?: Person[];
+    onNotifyError?: ToastErrorFn;
+    onNotifySuccess?: ToastSuccessFn;
     respondingTo?: MessageRequestResponse | null;
     onSendMessage: (message: string) => Promise<boolean>;
     onRespondToRequest: (status: MessageRequestResponse) => Promise<boolean>;

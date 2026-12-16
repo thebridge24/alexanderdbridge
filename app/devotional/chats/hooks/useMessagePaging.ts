@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { ChatMessage } from "../types/types";
 import { getChatErrorMessage } from "../utils/errors";
+import type { ChatMessage, ToastErrorFn } from "../types/types";
 import {
     fetchOlderChatMessages,
     type ChatMessageSession,
@@ -13,10 +13,10 @@ interface UseMessagePagingOptions {
     conversationId: string;
     nextCursor: string | null;
     currentMessages: ChatMessage[];
+    onError: ToastErrorFn | undefined;
     session: ChatMessageSession | null;
     setMessages: (messages: ChatMessage[]) => void;
     setNextCursor: (cursor: string | null) => void;
-    onError: (title: string, description?: string, id?: string) => void;
 }
 
 export default function useMessagePaging({
