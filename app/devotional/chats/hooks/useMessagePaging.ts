@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { ChatMessage } from "../types/types";
 import { getChatErrorMessage } from "../utils/errors";
+import type { ChatMessage, ToastOptions } from "../types/types";
 import {
     fetchOlderChatMessages,
     type ChatMessageSession,
@@ -16,6 +16,7 @@ interface UseMessagePagingOptions {
     session: ChatMessageSession | null;
     setMessages: (messages: ChatMessage[]) => void;
     setNextCursor: (cursor: string | null) => void;
+    onError: (title: string, description?: string, options?: ToastOptions) => void;
 }
 
 export default function useMessagePaging({
@@ -25,6 +26,7 @@ export default function useMessagePaging({
     session,
     setMessages,
     setNextCursor,
+    onError
 }: UseMessagePagingOptions) {
     const [error, setError] = useState<string>();
     const [isLoading, setIsLoading] = useState(false);
@@ -62,12 +64,14 @@ export default function useMessagePaging({
             return Math.max(0, result.messages.length - currentMessages.length);
         } catch (loadError) {
             if (controller.signal.aborted) return 0;
-            setError(
-                getChatErrorMessage(
-                    loadError,
-                    "Older messages could not be loaded.",
-                ),
+            const messageText = getChatErrorMessage(
+                loadError,
+                "Older messages could not be loaded. Please try again.",
             );
+            setError(messageText);
+            onError?.("Couldn't load older messages", messageText, {
+                id: `paging-error:${conversationId}`,
+            });
             return 0;
         } finally {
             isLoadingRef.current = false;
@@ -79,6 +83,7 @@ export default function useMessagePaging({
         currentMessages,
         nextCursor,
         session,
+        onError,
         setMessages,
         setNextCursor,
     ]);

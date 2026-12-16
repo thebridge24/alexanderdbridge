@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getChatSession } from "../api/client";
-import type { ChatMessage } from "../types/types";
 import { toChatMessage } from "../utils/messages";
 import { getChatErrorMessage } from "../utils/errors";
 import type { ChatMessageSession } from "../api/history";
 import { sendConversationMessage } from "../api/messages";
+import type { ChatMessage, ToastOptions } from "../types/types";
 
 interface UseChatSendingOptions {
     conversationId: string;
@@ -20,6 +20,7 @@ interface UseChatSendingOptions {
         pendingId: string,
     ) => void;
     onFailed: (pendingId: string) => void;
+    onError?: (title: string, description?: string, options?: ToastOptions) => void;
 }
 
 export default function useChatSending({
@@ -28,6 +29,7 @@ export default function useChatSending({
     getLatestTimestampMs,
     onPending,
     onSent,
+    onError,
     onFailed,
 }: UseChatSendingOptions) {
     const activeSendCountRef = useRef(0);
@@ -91,12 +93,14 @@ export default function useChatSending({
             } catch (sendFailure) {
                 if (controller.signal.aborted) return false;
                 if (pendingId) onFailed(pendingId);
-                setError(
-                    getChatErrorMessage(
-                        sendFailure,
-                        "The message could not be sent.",
-                    ),
+                const messageText = getChatErrorMessage(
+                    sendFailure,
+                    "Your message could not be delivered. Check your connection and try again.",
                 );
+                setError(messageText);
+                onError?.("Message not sent", messageText, {
+                    id: `send-error:${conversationId}`
+                });
                 return false;
             } finally {
                 activeSendCountRef.current -= 1;
@@ -106,7 +110,7 @@ export default function useChatSending({
                 }
             }
         },
-        [conversationId, enabled, getLatestTimestampMs, onFailed, onPending, onSent],
+        [conversationId, enabled, getLatestTimestampMs, onError, onFailed, onPending, onSent],
     );
 
     return { error, isSending, sendMessage };

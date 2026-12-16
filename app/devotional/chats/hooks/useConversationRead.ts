@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getChatSession } from "../api/client";
-import type { ChatDataStatus } from "../types/types";
 import { getChatErrorMessage } from "../utils/errors";
 import { markConversationRead } from "../api/conversations";
+import type { ChatDataStatus, ToastOptions } from "../types/types";
 
 interface UseConversationReadOptions {
     conversationId: string;
@@ -13,6 +13,7 @@ interface UseConversationReadOptions {
     enabled: boolean;
     status: ChatDataStatus;
     hasUnreadState?: boolean;
+    onError?: (title: string, description?: string, options?: ToastOptions) => void;
     onRead?: (readThroughAt?: string) => void;
 }
 
@@ -22,6 +23,7 @@ export default function useConversationRead({
     enabled,
     status,
     hasUnreadState = false,
+    onError,
     onRead,
 }: UseConversationReadOptions) {
     const onReadRef = useRef(onRead);
@@ -65,12 +67,14 @@ export default function useConversationRead({
                 if (!isCurrent || controller.signal.aborted) return;
                 // Allow retry on subsequent effect runs if the read endpoint failed
                 attemptedKeyRef.current = undefined;
-                setError(
-                    getChatErrorMessage(
-                        readFailure,
-                        "The conversation could not be marked as read.",
-                    ),
+                const messageText = getChatErrorMessage(
+                    readFailure,
+                    "We couldn't mark this conversation as read.",
                 );
+                setError(messageText);
+                onError?.("Read status not updated", messageText, {
+                    id: `read-error:${conversationId}`,
+                });
             }
         };
 
@@ -80,7 +84,7 @@ export default function useConversationRead({
             isCurrent = false;
             controller.abort();
         };
-    }, [attempt, conversationId, enabled, hasUnreadState, lastMessageId, status]);
+    }, [attempt, conversationId, enabled, hasUnreadState, lastMessageId, onError, status]);
 
     const retry = useCallback(() => {
         attemptedKeyRef.current = undefined;

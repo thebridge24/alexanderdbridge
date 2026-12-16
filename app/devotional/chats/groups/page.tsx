@@ -24,6 +24,8 @@ export default function Groups() {
 
     return (
         <div>
+            <Toaster onDismiss={toaster.dismiss} toasts={toaster.toasts} />
+
             <Header
                 back
                 heading="Groups"
@@ -45,7 +47,6 @@ export default function Groups() {
                     isLoading={page.isLoading}
                     emptyTitle="No groups yet"
                     onSelect={page.selectRoomById}
-                    isRefreshing={page.dataStatus === "refreshing"}
                     emptyDescription="Groups you join will appear here."
                 />
             )}
@@ -71,7 +72,6 @@ export default function Groups() {
                 onSelect={page.selectChat}
                 placeholder="Search groups..."
                 onClose={() => page.setIsSearchOpen(false)}
-                isRefreshing={page.dataStatus === "refreshing"}
                 items={page.searchItems.filter((item) => item.type === "group")}
             />
 
@@ -82,11 +82,8 @@ export default function Groups() {
                     onMessageSent={page.refreshInBackground}
                     onClose={() => page.setSelectedRoom(null)}
                     participants={page.selectedRoom.participants}
-                    onConversationRead={() => page.onConversationRead(page.selectedRoom!.id)}
                 />
             )}
-
-            <Toaster onDismiss={toaster.dismiss} toasts={toaster.toasts} />
         </div>
     );
 }

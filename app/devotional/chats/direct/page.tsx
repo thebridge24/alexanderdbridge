@@ -30,6 +30,8 @@ export default function Direct() {
 
     return (
         <div>
+            <Toaster onDismiss={toaster.dismiss} toasts={toaster.toasts} />
+
             <Header
                 heading="Bridge Chat"
                 onRefreshClick={page.refresh}
@@ -56,7 +58,6 @@ export default function Direct() {
                         emptyTitle="No chats yet"
                         isLoading={page.isLoading}
                         onSelect={page.selectRoomById}
-                        isRefreshing={page.dataStatus === "refreshing"}
                         className="rounded-t-3xl border-t border-neutral-900"
                         emptyDescription="Your direct conversations will appear here."
                     />
@@ -84,7 +85,6 @@ export default function Direct() {
                 isLoading={page.isLoading}
                 placeholder="Search chats or groups..."
                 onClose={() => page.setIsSearchOpen(false)}
-                isRefreshing={page.dataStatus === "refreshing"}
             />
 
             {page.selectedRoom && (
@@ -95,11 +95,8 @@ export default function Direct() {
                     onClose={() => page.setSelectedRoom(null)}
                     participants={page.selectedRoom.participants}
                     onMessageRequestResolved={page.onMessageRequestResolved}
-                    onConversationRead={() => page.onConversationRead(page.selectedRoom!.id)}
                 />
             )}
-
-            <Toaster onDismiss={toaster.dismiss} toasts={toaster.toasts} />
         </div>
     );
 }

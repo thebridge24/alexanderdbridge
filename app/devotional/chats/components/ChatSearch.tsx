@@ -24,7 +24,6 @@ export default function ChatSearch({
     onClose,
     onSelect,
     isLoading = false,
-    isRefreshing = false,
     placeholder = "Search chats or groups...",
 }: ChatSearchProps) {
     const [query, setQuery] = useState("");
@@ -69,9 +68,9 @@ export default function ChatSearch({
 
                         <input
                             autoFocus
+                            value={query}
                             name="search"
                             type="search"
-                            value={query}
                             placeholder={placeholder}
                             onChange={(event) => setQuery(event.target.value)}
                             className="w-full bg-neutral-950 border border-neutral-800 rounded-full py-3 pl-10 pr-4 text-xs text-white [&::-webkit-search-cancel-button]:cursor-pointer [&::-webkit-search-cancel-button]:brightness-0 [&::-webkit-search-cancel-button]:invert placeholder-neutral-500 focus:outline-none focus:border-[#800020] transition-colors"
@@ -117,73 +116,64 @@ export default function ChatSearch({
                     }
                 />
             ) : (
-                <>
-                    {isRefreshing && (
-                        <StateView
-                            compact
-                            status="refreshing"
-                            title="Updating conversations..."
-                        />
-                    )}
-                    <motion.main
-                        initial="hidden"
-                        animate="visible"
-                        variants={tileListVariants}
-                        className="flex-1 overflow-y-auto no-scrollbar divide-y divide-neutral-900/80"
-                    >
-                        {filteredItems.map((item) => {
-                            const Icon = icons[item.type];
+                <motion.main
+                    initial="hidden"
+                    animate="visible"
+                    variants={tileListVariants}
+                    className="flex-1 overflow-y-auto no-scrollbar divide-y divide-neutral-900/80"
+                >
+                    {filteredItems.map((item) => {
+                        const Icon = icons[item.type];
 
-                            return (
-                                <motion.button
-                                    type="button"
-                                    variants={tileItemVariants}
-                                    key={`${item.type}-${item.id}`}
-                                    onClick={() => handleSelect(item)}
-                                    className="w-full cursor-pointer flex items-center gap-2 py-3 px-5 text-left hover:bg-neutral-900/50 transition-colors"
-                                >
-                                    {item.type === "group" && !item.avatar ? (
-                                        <div className="size-11 shrink-0 rounded-full bg-neutral-900 grid place-items-center">
-                                            <LuUsers />
-                                        </div>
-                                    ) : (
-                                        <Avatar
-                                            size={44}
-                                            src={item.avatar}
-                                            alt={item.groupName ?? item.sender}
-                                            name={item.groupName ?? item.sender}
-                                        />
-                                    )}
-
-                                    <div className="flex-1 min-w-0 space-y-0.5">
-                                        <Identity
-                                            textClass="text-xs"
-                                            badgeName={item.sender}
-                                            name={item.groupName ?? item.sender}
-                                            verificationTier={item.verificationTier}
-                                        />
-
-                                        <p className="text-[10px] text-neutral-500 truncate">
-                                            {item.groupName && item.sender && (
-                                                <span className="font-bold">{item.sender.split(" ")[0]}: </span>
-                                            )}
-                                            {item.message}
-                                        </p>
+                        return (
+                            <motion.button
+                                type="button"
+                                variants={tileItemVariants}
+                                key={`${item.type}-${item.id}`}
+                                onClick={() => handleSelect(item)}
+                                className="w-full cursor-pointer flex items-center gap-2 py-3 px-5 text-left hover:bg-neutral-900/50 transition-colors"
+                            >
+                                {item.type === "group" && !item.avatar ? (
+                                    <div className="size-11 shrink-0 rounded-full bg-neutral-900 grid place-items-center">
+                                        <LuUsers />
                                     </div>
+                                ) : (
+                                    <Avatar
+                                        size={44}
+                                        src={item.avatar}
+                                        alt={item.groupName ?? item.sender}
+                                        name={item.groupName ?? item.sender}
+                                    />
+                                )}
 
-                                    <span className="shrink-0 flex items-center gap-1 text-[9px] text-neutral-500 capitalize">
-                                        <Icon size={12} />
-                                        {item.messageRequest
-                                            ? "Request"
-                                            : item.type === "direct"
-                                                ? "Direct"
-                                                : item.type}
-                                    </span>
-                                </motion.button>
-                            );
-                        })}
-                    </motion.main>
-                </>
+                                <div className="flex-1 min-w-0 space-y-0.5">
+                                    <Identity
+                                        textClass="text-xs"
+                                        badgeName={item.sender}
+                                        name={item.groupName ?? item.sender}
+                                        verificationTier={item.verificationTier}
+                                    />
+
+                                    <p className="text-[10px] text-neutral-500 truncate">
+                                        {item.groupName && item.sender && (
+                                            <span className="font-bold">{item.sender.split(" ")[0]}: </span>
+                                        )}
+                                        {item.message}
+                                    </p>
+                                </div>
+
+                                <span className="shrink-0 flex items-center gap-1 text-[9px] text-neutral-500 capitalize">
+                                    <Icon size={12} />
+                                    {item.messageRequest
+                                        ? "Request"
+                                        : item.type === "direct"
+                                            ? "Direct"
+                                            : item.type}
+                                </span>
+                            </motion.button>
+                        );
+                    })}
+                </motion.main>
             )}
         </Drawer>
     );

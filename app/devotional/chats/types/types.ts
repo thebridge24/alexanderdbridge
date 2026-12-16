@@ -22,6 +22,24 @@ export interface Person {
     verificationTier?: string | null;
 }
 
+export interface ToastOptions {
+    id?: string;
+    duration?: number;
+    onRetry?: () => void;
+}
+
+export type ToastErrorFn = (
+    title: string,
+    description?: string,
+    options?: ToastOptions,
+) => string;
+
+export type ToastSuccessFn = (
+    title: string,
+    description?: string,
+    id?: string,
+) => string;
+
 export interface ToastItem {
     id: string;
     title: string;

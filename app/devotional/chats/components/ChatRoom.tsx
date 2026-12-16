@@ -95,7 +95,6 @@ export default function ChatRoom({
             <ChatLayout
                 room={room}
                 onClose={onClose}
-                isSending={chat.isSending}
                 participants={participants}
                 currentUser={chat.currentUser}
                 onSendMessage={handleSendMessage}
@@ -133,24 +132,6 @@ export default function ChatRoom({
                         />
                     ) : (
                         <>
-                            {chat.status === "error" && (
-                                <StateView
-                                    compact
-                                    status="error"
-                                    onRetry={chat.retry}
-                                    description={chat.error}
-                                />
-                            )}
-
-                            {chat.olderError && (
-                                <StateView
-                                    compact
-                                    status="error"
-                                    description={chat.olderError}
-                                    onRetry={() => void handleLoadOlder()}
-                                />
-                            )}
-
                             {chat.nextCursor && (
                                 <button
                                     type="button"

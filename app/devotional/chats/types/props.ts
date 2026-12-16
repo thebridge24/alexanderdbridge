@@ -12,6 +12,8 @@ import type {
     ChatDataStatus,
     ChatSearchItem,
     GroupVisibility,
+    ToastSuccessFn,
+    ToastErrorFn,
 } from "./types";
 
 // Chat Props
@@ -29,7 +31,6 @@ export interface ChatFabProps {
 
 export interface ChatLayoutProps {
     onClose: () => void;
-    isSending?: boolean;
     room: ChatSearchItem;
     children: ReactNode;
     currentUser?: Person;
@@ -45,7 +46,6 @@ export interface ChatListProps<TItem extends { id: string; roomId: string }> {
     isLoading: boolean;
     className?: string;
     emptyTitle?: string;
-    isRefreshing?: boolean;
     emptyDescription?: string;
     onSelect: (roomId: string) => void;
 }
@@ -58,7 +58,6 @@ export interface ChatSearchProps {
     onClose: () => void;
     isLoading?: boolean;
     onRetry?: () => void;
-    isRefreshing?: boolean;
     onSelect: (item: ChatSearchItem) => void;
 }
 
@@ -67,7 +66,8 @@ export interface ChatRoomProps {
     onClose: () => void;
     participants?: Person[];
     onMessageSent?: () => void;
-    onConversationRead?: () => void;
+    onNotifyError?: ToastErrorFn;
+    onNotifySuccess?: ToastSuccessFn;
     onMessageRequestResolved?: (
         conversation: ChatConversationSummary | null,
     ) => void;
@@ -78,6 +78,8 @@ export interface RoomInfoProps {
     onClose: () => void;
     room: ChatSearchItem;
     participants?: Person[];
+    onNotifyError?: ToastErrorFn;
+    onNotifySuccess?: ToastSuccessFn;
 }
 
 export interface ChatTileProps {

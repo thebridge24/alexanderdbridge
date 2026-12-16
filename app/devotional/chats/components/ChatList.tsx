@@ -17,7 +17,6 @@ export default function ChatList({
     onSelect,
     isLoading,
     className = "",
-    isRefreshing = false,
     emptyTitle = "No chats yet",
     emptyDescription = "Your conversations will appear here.",
 }: ChatListProps<ChatItem>) {
@@ -53,7 +52,6 @@ export default function ChatList({
             key="chats"
             initial="hidden"
             animate="visible"
-            aria-busy={isRefreshing}
             variants={tileListVariants}
             className={`overflow-hidden divide-y divide-neutral-900 ${className}`}
         >
