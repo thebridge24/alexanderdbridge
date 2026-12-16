@@ -3,6 +3,7 @@ export * from "./Skeleton";
 export { default as Avatar } from "./Avatar";
 export { default as Drawer } from "./Drawer";
 export { default as Header } from "./Header";
+export { default as Toaster } from "./Toaster";
 export { default as NewChat } from "./NewChat";
 export { default as ChatFab } from "./ChatFab";
 export { default as Identity } from "./Identity";

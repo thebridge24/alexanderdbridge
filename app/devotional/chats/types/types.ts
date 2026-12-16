@@ -3,6 +3,7 @@ import type { ChatMessageRequest } from "./api";
 export type GroupMember = Person;
 export type ChatType = "direct" | "group";
 export type GroupVisibility = "private" | "public";
+export type ToastVariant = "info" | "success" | "error" | "loading";
 export type ChatDataStatus = "loading" | "refreshing" | "error" | "empty" | "ready";
 
 export interface ChatPerson extends Person {
@@ -14,6 +15,22 @@ export interface NewChatData {
     person: ChatPerson;
 }
 
+export interface Person {
+    id: string;
+    name: string;
+    avatar?: string;
+    verificationTier?: string | null;
+}
+
+export interface ToastItem {
+    id: string;
+    title: string;
+    duration?: number;
+    description?: string;
+    variant?: ToastVariant;
+    onRetry?: () => void;
+}
+
 export interface NewGroupData {
     name: string;
     description: string;
@@ -21,13 +38,6 @@ export interface NewGroupData {
     memberIds: string[];
     visibility: GroupVisibility;
     scheduledDate: string | null;
-}
-
-export interface Person {
-    id: string;
-    name: string;
-    avatar?: string;
-    verificationTier?: string | null;
 }
 
 export interface ChatMessage {

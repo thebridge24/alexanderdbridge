@@ -3,6 +3,7 @@ import type { ChatConversationSummary, MessageRequestResponse } from "./api";
 import type {
     Person,
     ChatType,
+    ToastItem,
     ChatPerson,
     ChatMessage,
     NewChatData,
@@ -203,6 +204,11 @@ export interface StateViewProps {
     description?: string;
     onRetry?: () => void;
     status: ChatDataStatus;
+}
+
+export interface ToasterProps {
+    toasts: ToastItem[];
+    onDismiss: (id: string) => void;
 }
 
 // People Props
