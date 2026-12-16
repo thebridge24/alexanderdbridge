@@ -26,11 +26,14 @@ export function classifySubscription(row: SubscriptionRow | null, now: number = 
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+/** Both groups are reminded occasionally, never daily. */
+export const MIN_GAP_MS = 3 * DAY_MS;
+
 /**
  * Whether to show the nudge now.
  * - Active members never see it.
- * - Non-members: at most once a day, and only on a random share of visits.
- * - Expired members: at most once a day, always (the renew reminder is not optional).
+ * - Everyone else: at most once every few days, and only on a random share of visits.
+ *   Expired members are reminded a little more often than non-members.
  */
 export function shouldShowNudge(input: {
   state: SubscriptionState;
@@ -40,7 +43,7 @@ export function shouldShowNudge(input: {
   chance?: number;
 }): boolean {
   if (input.state === "active") return false;
-  if (input.lastShownAt !== null && input.now - input.lastShownAt < DAY_MS) return false;
-  if (input.state === "expired") return true;
-  return input.random < (input.chance ?? 0.35);
+  if (input.lastShownAt !== null && input.now - input.lastShownAt < MIN_GAP_MS) return false;
+  const defaultChance = input.state === "expired" ? 0.5 : 0.35;
+  return input.random < (input.chance ?? defaultChance);
 }

@@ -39,23 +39,16 @@ test("active members never see the nudge", () => {
   );
 });
 
-test("non-members see it on a random share of visits, at most once a day", () => {
+test("non-members see it on a random share of visits, at most every few days", () => {
   assert.equal(shouldShowNudge({ state: "none", lastShownAt: null, now: NOW, random: 0.1 }), true);
   assert.equal(shouldShowNudge({ state: "none", lastShownAt: null, now: NOW, random: 0.9 }), false);
-  assert.equal(
-    shouldShowNudge({ state: "none", lastShownAt: NOW - DAY / 2, now: NOW, random: 0 }),
-    false,
-  );
-  assert.equal(
-    shouldShowNudge({ state: "none", lastShownAt: NOW - DAY - 1, now: NOW, random: 0 }),
-    true,
-  );
+  assert.equal(shouldShowNudge({ state: "none", lastShownAt: NOW - DAY, now: NOW, random: 0 }), false);
+  assert.equal(shouldShowNudge({ state: "none", lastShownAt: NOW - 3 * DAY - 1, now: NOW, random: 0 }), true);
 });
 
-test("expired members get the renew reminder every day, not on a random share", () => {
-  assert.equal(shouldShowNudge({ state: "expired", lastShownAt: null, now: NOW, random: 0.99 }), true);
-  assert.equal(
-    shouldShowNudge({ state: "expired", lastShownAt: NOW - DAY / 2, now: NOW, random: 0 }),
-    false,
-  );
+test("expired members are reminded occasionally, not daily", () => {
+  assert.equal(shouldShowNudge({ state: "expired", lastShownAt: null, now: NOW, random: 0.1 }), true);
+  assert.equal(shouldShowNudge({ state: "expired", lastShownAt: null, now: NOW, random: 0.9 }), false);
+  assert.equal(shouldShowNudge({ state: "expired", lastShownAt: NOW - DAY, now: NOW, random: 0 }), false);
+  assert.equal(shouldShowNudge({ state: "expired", lastShownAt: NOW - 3 * DAY - 1, now: NOW, random: 0 }), true);
 });
