@@ -57,7 +57,9 @@ export default function Groups() {
                 isOpen={isNewOpen}
                 onCreate={createGroup}
                 error={availablePeople.error}
+                onNotifyError={toaster.error}
                 onRetry={availablePeople.retry}
+                onNotifySuccess={toaster.success}
                 members={availablePeople.members}
                 onClose={() => setIsNewOpen(false)}
                 isLoading={availablePeople.isLoading}

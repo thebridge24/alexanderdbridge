@@ -17,6 +17,8 @@ export default function NewChat({
     onRetry,
     onStart,
     isLoading,
+    onNotifyError,
+    onNotifySuccess,
     onSearchPlatform,
 }: NewChatProps) {
     const [selectedPerson, setSelectedPerson] = useState<ChatPerson | null>(null);
@@ -70,13 +72,19 @@ export default function NewChat({
                 person: selectedPerson,
                 message: message.trim() || undefined,
             });
+            onNotifySuccess?.(
+                isRequest ? "Message request sent" : "Chat started",
+                isRequest
+                    ? `Request sent to ${selectedPerson.name}.`
+                    : `Conversation with ${selectedPerson.name} is ready.`,
+                `new-chat:${selectedPerson.id}`,
+            );
             handleClose();
         } catch (startError) {
-            setSubmitError(
-                startError instanceof Error
-                    ? startError.message
-                    : "The conversation could not be started.",
-            );
+            const messageText = startError instanceof Error
+                ? startError.message : "The conversation could not be started.";
+            setSubmitError(messageText);
+            onNotifyError?.("Couldn't start chat", messageText, "new-chat-error");
         } finally {
             setIsSubmitting(false);
         }
@@ -119,10 +127,8 @@ export default function NewChat({
                         }
                         className="w-full cursor-pointer rounded-full bg-[#800020] px-5 py-4 text-base font-medium text-white shadow-sm transition-all hover:bg-[#9a0026] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
                     >
-                        {isSubmitting
-                            ? "Starting..."
-                            : !selectedPerson
-                                ? "Start chat"
+                        {isSubmitting ? "Starting..."
+                            : !selectedPerson ? "Start chat"
                                 : isRequest
                                     ? `Send request to ${selectedPerson.name}`
                                     : `Chat with ${selectedPerson.name}`}

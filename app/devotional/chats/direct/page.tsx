@@ -70,8 +70,10 @@ export default function Direct() {
                 isOpen={isNewOpen}
                 onStart={startConversation}
                 error={availablePeople.error}
+                onNotifyError={toaster.error}
                 people={availablePeople.people}
                 onRetry={availablePeople.retry}
+                onNotifySuccess={toaster.success}
                 onClose={() => setIsNewOpen(false)}
                 isLoading={availablePeople.isLoading}
             />

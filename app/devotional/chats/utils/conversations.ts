@@ -19,10 +19,10 @@ function getGroupSender(
     summary: GroupConversationSummary,
     currentUserId: string,
 ) {
-    if (!summary.lastMessage || summary.visibility !== "private") return "";
+    if (!summary.lastMessage) return "";
     if (summary.lastMessage.senderId === currentUserId) return "You";
     return (
-        summary.participants.find(
+        summary.participants?.find(
             (participant) => participant.id === summary.lastMessage?.senderId,
         )?.displayName ?? ""
     );
@@ -56,14 +56,12 @@ export function toSearchItem(
         message: summary.lastMessage?.body ?? "",
         unreadCount: summary.unreadCount,
         lastMessageSenderId: summary.lastMessage?.senderId,
-        participants: summary.visibility === "private"
-            ? summary.participants.map((participant) => ({
-                id: participant.id,
-                name: participant.displayName,
-                avatar: participant.avatarUrl ?? undefined,
-                verificationTier: participant.verificationTier,
-            }))
-            : [],
+        participants: (summary.participants ?? []).map((participant) => ({
+            id: participant.id,
+            name: participant.displayName,
+            avatar: participant.avatarUrl ?? undefined,
+            verificationTier: participant.verificationTier,
+        })),
     };
 }
 
@@ -98,12 +96,9 @@ export function toGroupTile(
         sender: getGroupSender(summary, currentUserId),
         unread: summary.unreadCount,
         lastMessage: summary.lastMessage?.body ?? "",
-        participants:
-            summary.visibility === "private"
-                ? summary.participants
-                    .map((participant) => participant.avatarUrl ?? "")
-                    .filter(Boolean)
-                : [],
+        participants: (summary.participants ?? [])
+            .map((participant) => participant.avatarUrl ?? "")
+            .filter(Boolean),
     };
 }
 

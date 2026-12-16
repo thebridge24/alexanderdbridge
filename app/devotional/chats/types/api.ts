@@ -1,4 +1,4 @@
-import { ChatType } from "./types";
+import { ChatType, GroupVisibility } from "./types";
 
 export interface SuggestedUser {
     id: string;
@@ -44,26 +44,15 @@ export interface DirectConversationSummary extends ConversationSummaryBase {
     otherParticipant: ChatUserPreview;
 }
 
-interface GroupConversationSummaryBase extends ConversationSummaryBase {
+export interface GroupConversationSummary extends ConversationSummaryBase {
     name: string;
     type: "group";
     avatarUrl: string | null;
     participantCount: number;
     description: string | null;
+    visibility: GroupVisibility;
+    participants?: ChatUserPreview[];
 }
-
-export interface PrivateGroupConversationSummary extends GroupConversationSummaryBase {
-    visibility: "private";
-    participants: ChatUserPreview[];
-}
-
-export interface PublicGroupConversationSummary extends GroupConversationSummaryBase {
-    visibility: "public";
-}
-
-export type GroupConversationSummary =
-    | PrivateGroupConversationSummary
-    | PublicGroupConversationSummary;
 
 export type ChatConversationSummary =
     | DirectConversationSummary

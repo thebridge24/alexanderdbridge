@@ -48,19 +48,20 @@ function isGroupSummary(
         typeof value.name !== "string" ||
         !(typeof value.avatarUrl === "string" || value.avatarUrl === null) ||
         typeof value.participantCount !== "number" ||
-        !Number.isInteger(value.participantCount) ||
-        value.participantCount < 1
+        !Number.isInteger(value.participantCount) || value.participantCount < 1 ||
+        (value.visibility !== "private" && value.visibility !== "public")
     ) {
         return false;
     }
 
-    if (value.visibility === "public") return true;
+    if (value.participants !== undefined) {
+        return (
+            Array.isArray(value.participants) &&
+            value.participants.every(isChatUserPreview)
+        );
+    }
 
-    return (
-        value.visibility === "private" &&
-        Array.isArray(value.participants) &&
-        value.participants.every(isChatUserPreview)
-    );
+    return true;
 }
 
 function isDirectSummary(

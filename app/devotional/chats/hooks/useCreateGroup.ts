@@ -23,11 +23,6 @@ export default function useCreateGroup(
     return useCallback(
         async (data: NewGroupData) => {
             if (isCreatingRef.current) return;
-            if (data.scheduledDate) {
-                throw new Error(
-                    "Turn off meeting scheduling; the chat backend does not support scheduled groups yet.",
-                );
-            }
 
             isCreatingRef.current = true;
             const controller = new AbortController();

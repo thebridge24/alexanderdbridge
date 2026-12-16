@@ -48,7 +48,6 @@ export interface NewGroupData {
     avatar: File | null;
     memberIds: string[];
     visibility: GroupVisibility;
-    scheduledDate: string | null;
 }
 
 export interface ChatMessage {

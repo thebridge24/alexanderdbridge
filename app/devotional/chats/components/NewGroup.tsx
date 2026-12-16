@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
 import { LuType, LuImage, LuAlignLeft } from "react-icons/lu";
@@ -21,6 +22,8 @@ export default function NewGroup({
     onCreate,
     isLoading,
     currentUser,
+    onNotifyError,
+    onNotifySuccess,
 }: NewGroupProps) {
     const imageInput = useRef<HTMLInputElement>(null);
     const avatarPreviewUrlRef = useRef<string | undefined>(undefined);
@@ -32,7 +35,6 @@ export default function NewGroup({
     const [submitError, setSubmitError] = useState<string>();
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
     const [showMemberPicker, setShowMemberPicker] = useState(false);
-    const [scheduledDate, setScheduledDate] = useState<string | null>(null);
     const [visibility, setVisibility] = useState<GroupVisibility>("private");
     const [avatarPreview, setAvatarPreview] = useState<string | undefined>(undefined);
 
@@ -60,7 +62,6 @@ export default function NewGroup({
         clearAvatarPreview();
         setSelectedIds([]);
         setVisibility("private");
-        setScheduledDate(null);
         setShowMemberPicker(false);
         setSubmitError(undefined);
         setIsSubmitting(false);
@@ -95,12 +96,6 @@ export default function NewGroup({
         );
     };
 
-    const handleScheduleToggle = () => {
-        setScheduledDate((current) =>
-            current ? null : "Tomorrow, 10:00 AM"
-        );
-    };
-
     const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
 
@@ -118,15 +113,18 @@ export default function NewGroup({
                 avatar,
                 memberIds: selectedIds,
                 visibility,
-                scheduledDate,
             });
+            onNotifySuccess?.(
+                "Group created",
+                `"${trimmedName}" is ready for your members.`,
+                `new-group:${trimmedName}`,
+            );
             handleClose();
         } catch (createError) {
-            setSubmitError(
-                createError instanceof Error
-                    ? createError.message
-                    : "The group could not be created.",
-            );
+            const messageText = createError instanceof Error
+                ? createError.message : "The group could not be created.";
+            setSubmitError(messageText);
+            onNotifyError?.("Couldn't create group", messageText, "new-group-error");
         } finally {
             setIsSubmitting(false);
         }
@@ -144,8 +142,7 @@ export default function NewGroup({
                     <label className="mx-auto flex w-fit cursor-pointer">
                         <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-neutral-800 text-neutral-300">
                             {avatarPreview ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
+                                <Image
                                     src={avatarPreview}
                                     alt="Selected group avatar"
                                     className="size-full object-cover"
@@ -231,8 +228,6 @@ export default function NewGroup({
                     <GroupSettings
                         visibility={visibility}
                         onChange={setVisibility}
-                        scheduledDate={scheduledDate}
-                        onScheduleToggle={handleScheduleToggle}
                     />
                     {submitError && (
                         <p role="alert" className="text-xs leading-relaxed text-rose-400">

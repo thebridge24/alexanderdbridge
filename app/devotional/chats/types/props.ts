@@ -108,8 +108,6 @@ export interface GroupRowProps<TGroup extends { id: string; roomId: string }> {
 
 export interface GroupSettingsProps {
     visibility: GroupVisibility;
-    scheduledDate: string | null;
-    onScheduleToggle: () => void;
     onChange: (visibility: GroupVisibility) => void;
 }
 
@@ -127,8 +125,10 @@ export interface NewGroupProps {
     isLoading: boolean;
     onRetry: () => void;
     onClose: () => void;
-    members: GroupMember[] | undefined;
+    onNotifyError?: ToastErrorFn;
+    onNotifySuccess?: ToastSuccessFn;
     currentUser: Person | undefined;
+    members: GroupMember[] | undefined;
     onCreate: (data: NewGroupData) => void | Promise<void>;
 }
 
@@ -233,12 +233,14 @@ export interface PersonPickerProps {
 export interface NewChatProps {
     isOpen: boolean;
     onClose: () => void;
-    people: ChatPerson[] | undefined;
     error?: string;
     isLoading: boolean;
     onRetry: () => void;
-    onStart: (data: NewChatData) => void | Promise<void>;
+    onNotifyError?: ToastErrorFn;
+    onNotifySuccess?: ToastSuccessFn;
+    people: ChatPerson[] | undefined;
     onSearchPlatform?: (query: string) => void;
+    onStart: (data: NewChatData) => void | Promise<void>;
 }
 
 export interface ChatSetupProps {

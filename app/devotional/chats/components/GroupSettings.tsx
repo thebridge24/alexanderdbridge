@@ -1,13 +1,11 @@
 "use client";
 
+import { LuLock, LuGlobe } from "react-icons/lu";
 import type { GroupSettingsProps } from "../types/props";
-import { LuCalendar, LuGlobe, LuLock } from "react-icons/lu";
 
 export default function GroupSettings({
     onChange,
     visibility,
-    scheduledDate,
-    onScheduleToggle,
 }: GroupSettingsProps) {
     const isGlobal = visibility === "public";
 
@@ -18,28 +16,6 @@ export default function GroupSettings({
             </h3>
 
             <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
-                <button
-                    type="button"
-                    onClick={onScheduleToggle}
-                    className="flex cursor-pointer p-4 size-40 shrink-0 flex-col justify-between rounded-3xl bg-neutral-900 border border-neutral-800/70 text-left transition-colors hover:bg-neutral-800/80"
-                >
-                    <span className="flex size-9 items-center justify-center text-neutral-200">
-                        <LuCalendar size={22} />
-                    </span>
-
-                    <div>
-                        <p className="text-base font-medium leading-snug text-neutral-100">
-                            Schedule Meeting
-                        </p>
-
-                        {scheduledDate && (
-                            <p className="mt-1 text-[11px] font-medium text-rose-400">
-                                {scheduledDate}
-                            </p>
-                        )}
-                    </div>
-                </button>
-
                 <div className="flex p-4 size-40 shrink-0 flex-col justify-between rounded-3xl bg-neutral-900 border border-neutral-800/80">
                     <p className="text-base font-medium text-neutral-100">
                         Visibility
@@ -71,11 +47,11 @@ export default function GroupSettings({
 
                         <span
                             className={`
-                                size-8 items-center justify-center transition-transform duration-300
-                                flex ease-out ${isGlobal ? "-translate-x-8" : "translate-x-0"}
+                                text-white items-center justify-center transition-transform duration-300
+                                size-8 flex ease-out ${isGlobal ? "-translate-x-8" : "translate-x-0"}
                             `}
                         >
-                            {isGlobal ? <LuGlobe color="white" /> : <LuLock color="#f5f5f5 " />}
+                            {isGlobal ? <LuGlobe /> : <LuLock />}
                         </span>
                     </button>
                 </div>
