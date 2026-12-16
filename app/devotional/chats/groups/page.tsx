@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useChatPage, useChatPeople, useCreateGroup } from "../hooks";
+import { useToaster, useChatPage, useChatPeople, useCreateGroup } from "../hooks";
 
 import {
     Header,
     ChatFab,
+    Toaster,
     NewGroup,
     ChatRoom,
     ChatList,
@@ -15,8 +16,9 @@ import {
 
 export default function Groups() {
     const [isNewOpen, setIsNewOpen] = useState(false);
-
+    
     const page = useChatPage();
+    const toaster = useToaster();
     const availablePeople = useChatPeople(isNewOpen);
     const createGroup = useCreateGroup(page.onConversationStarted);
 
@@ -29,14 +31,6 @@ export default function Groups() {
                 isRefreshing={page.dataStatus === "refreshing"}
                 onSearchClick={() => page.setIsSearchOpen(true)}
             />
-
-            {page.dataStatus === "refreshing" && (
-                <StateView
-                    compact
-                    status="refreshing"
-                    title="Refreshing groups..."
-                />
-            )}
 
             {page.dataStatus === "error" ? (
                 <StateView
@@ -88,11 +82,11 @@ export default function Groups() {
                     onMessageSent={page.refreshInBackground}
                     onClose={() => page.setSelectedRoom(null)}
                     participants={page.selectedRoom.participants}
-                    onConversationRead={() =>
-                        page.onConversationRead(page.selectedRoom!.id)
-                    }
+                    onConversationRead={() => page.onConversationRead(page.selectedRoom!.id)}
                 />
             )}
+
+            <Toaster onDismiss={toaster.dismiss} toasts={toaster.toasts} />
         </div>
     );
 }

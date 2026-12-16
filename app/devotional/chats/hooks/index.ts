@@ -1,3 +1,4 @@
+export { default as useToaster } from "./useToaster";
 export { default as useChatPage } from "./useChatPage";
 export { default as useChatRoom } from "./useChatRoom";
 export { default as useChatTheme } from "./useChatTheme";

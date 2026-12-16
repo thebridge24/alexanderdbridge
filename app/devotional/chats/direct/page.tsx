@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+    useToaster,
     useChatPage,
     useChatPeople,
     useStartConversation,
@@ -11,6 +12,7 @@ import {
     Header,
     NewChat,
     ChatFab,
+    Toaster,
     ChatRoom,
     ChatList,
     GroupRow,
@@ -22,6 +24,7 @@ export default function Direct() {
     const [isNewOpen, setIsNewOpen] = useState(false);
 
     const page = useChatPage();
+    const toaster = useToaster();
     const availablePeople = useChatPeople(isNewOpen);
     const startConversation = useStartConversation(page.onConversationStarted);
 
@@ -33,14 +36,6 @@ export default function Direct() {
                 isRefreshing={page.dataStatus === "refreshing"}
                 onSearchClick={() => page.setIsSearchOpen(true)}
             />
-
-            {page.dataStatus === "refreshing" && (
-                <StateView
-                    compact
-                    status="refreshing"
-                    title="Refreshing chats..."
-                />
-            )}
 
             {page.dataStatus === "error" ? (
                 <StateView
@@ -100,11 +95,11 @@ export default function Direct() {
                     onClose={() => page.setSelectedRoom(null)}
                     participants={page.selectedRoom.participants}
                     onMessageRequestResolved={page.onMessageRequestResolved}
-                    onConversationRead={() =>
-                        page.onConversationRead(page.selectedRoom!.id)
-                    }
+                    onConversationRead={() => page.onConversationRead(page.selectedRoom!.id)}
                 />
             )}
+
+            <Toaster onDismiss={toaster.dismiss} toasts={toaster.toasts} />
         </div>
     );
 }

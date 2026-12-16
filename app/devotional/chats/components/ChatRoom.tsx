@@ -20,7 +20,6 @@ import {
     useChatTheme,
     useChatMessages,
     useMessageRequest,
-    useConversationRead,
 } from "../hooks";
 
 export default function ChatRoom({
@@ -28,7 +27,6 @@ export default function ChatRoom({
     onClose,
     participants,
     onMessageSent,
-    onConversationRead,
     onMessageRequestResolved,
 }: ChatRoomProps) {
     const chatTheme = useChatTheme();
@@ -41,27 +39,6 @@ export default function ChatRoom({
     const requestAction = useMessageRequest({
         requestId: room.messageRequest?.id,
         onResolved: onMessageRequestResolved,
-    });
-
-    const { refreshInBackground } = chat;
-    const lastMessageId = chat.messages.length
-        ? chat.messages[chat.messages.length - 1].id
-        : null;
-
-    const handleConversationRead = useCallback(() => {
-        onConversationRead?.();
-        refreshInBackground();
-    }, [onConversationRead, refreshInBackground]);
-
-    const readState = useConversationRead({
-        conversationId: room.id,
-        lastMessageId,
-        status: chat.status,
-        onRead: handleConversationRead,
-        enabled: !isRequestRoom,
-        hasUnreadState: Boolean(
-            chat.hasUnreadMessages || (room.unreadCount ?? 0) > 0,
-        ),
     });
 
     const requestMessage = useMemo(
@@ -130,32 +107,6 @@ export default function ChatRoom({
                     ref={messagesContainerRef}
                     className="relative z-10 flex-1 min-h-0 overflow-y-auto px-4 py-5 space-y-4 scrollbar-none"
                 >
-                    {chat.sendError && (
-                        <StateView
-                            compact
-                            status="error"
-                            title="Message not sent"
-                            description={chat.sendError}
-                        />
-                    )}
-                    {requestAction.error && (
-                        <StateView
-                            compact
-                            status="error"
-                            title="Request not updated"
-                            description={requestAction.error}
-                        />
-                    )}
-                    {readState.error && (
-                        <StateView
-                            compact
-                            status="error"
-                            onRetry={readState.retry}
-                            description={readState.error}
-                            title="Conversation not marked as read"
-                        />
-                    )}
-
                     {isRequestRoom && visibleMessages.length === 0 ? (
                         <StateView
                             status="empty"
