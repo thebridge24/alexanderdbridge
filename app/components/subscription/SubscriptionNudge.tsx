@@ -102,8 +102,8 @@ export function SubscriptionNudge() {
   if (!state || state === "active") return null;
 
   const expired = state === "expired";
-  const label = expired ? "Your Bridge Daily badge has expired" : "Get verified on Bridge Daily";
-  const title = expired ? "Your badge has expired" : "Get verified";
+  const label = expired ? "Your support has expired" : "Get verified on Bridge Daily";
+  const title = expired ? "Your support has expired" : "Get verified";
   const description = expired
     ? "Renew to get your badge back and keep supporting the platform."
     : "Support Bridge Daily and show a verified badge beside your name.";
