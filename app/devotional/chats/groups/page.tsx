@@ -79,6 +79,8 @@ export default function Groups() {
                 <ChatRoom
                     room={page.selectedRoom}
                     key={page.selectedRoom.id}
+                    onNotifyError={toaster.error}
+                    onNotifySuccess={toaster.success}
                     onMessageSent={page.refreshInBackground}
                     onClose={() => page.setSelectedRoom(null)}
                     participants={page.selectedRoom.participants}

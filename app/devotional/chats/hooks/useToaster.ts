@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import type { ToastItem, ToastOptions } from "../types/types";
+import type { ToastItem } from "../types/types";
 
 type NewToast = Omit<ToastItem, "id"> & { id?: string };
 
@@ -22,21 +22,24 @@ export default function useToaster() {
     }, []);
 
     const error = useCallback(
-        (title: string, description?: string, options?: ToastOptions) =>
+        (title: string, description?: string, id?: string) =>
             notify({
-                id: options?.id,
+                id,
                 variant: "error",
                 title,
                 description,
-                duration: options?.duration,
-                onRetry: options?.onRetry,
             }),
         [notify],
     );
 
     const success = useCallback(
         (title: string, description?: string, id?: string) =>
-            notify({ id, variant: "success", title, description }),
+            notify({
+                id,
+                variant: "success",
+                title,
+                description,
+            }),
         [notify],
     );
 

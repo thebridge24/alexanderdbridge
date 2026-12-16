@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getChatSession } from "../api/client";
+import type { ChatDataStatus } from "../types/types";
 import { getChatErrorMessage } from "../utils/errors";
 import { markConversationRead } from "../api/conversations";
-import type { ChatDataStatus, ToastOptions } from "../types/types";
 
 interface UseConversationReadOptions {
     conversationId: string;
@@ -13,8 +13,8 @@ interface UseConversationReadOptions {
     enabled: boolean;
     status: ChatDataStatus;
     hasUnreadState?: boolean;
-    onError?: (title: string, description?: string, options?: ToastOptions) => void;
     onRead?: (readThroughAt?: string) => void;
+    onError?: (title: string, description?: string, id?: string) => void;
 }
 
 export default function useConversationRead({
@@ -23,8 +23,8 @@ export default function useConversationRead({
     enabled,
     status,
     hasUnreadState = false,
-    onError,
     onRead,
+    onError,
 }: UseConversationReadOptions) {
     const onReadRef = useRef(onRead);
     const [attempt, setAttempt] = useState(0);
@@ -72,9 +72,7 @@ export default function useConversationRead({
                     "We couldn't mark this conversation as read.",
                 );
                 setError(messageText);
-                onError?.("Read status not updated", messageText, {
-                    id: `read-error:${conversationId}`,
-                });
+                onError?.("Read status not updated", messageText, `read-error:${conversationId}`);
             }
         };
 
@@ -84,7 +82,7 @@ export default function useConversationRead({
             isCurrent = false;
             controller.abort();
         };
-    }, [attempt, conversationId, enabled, hasUnreadState, lastMessageId, onError, status]);
+    }, [attempt, conversationId, enabled, hasUnreadState, lastMessageId, status, onError]);
 
     const retry = useCallback(() => {
         attemptedKeyRef.current = undefined;

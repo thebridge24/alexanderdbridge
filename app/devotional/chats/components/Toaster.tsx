@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
     LuX,
     LuInfo,
@@ -94,19 +94,6 @@ function ToastRow({
                     <p className="mt-0.5 text-[11px] leading-relaxed text-neutral-400">
                         {toast.description}
                     </p>
-                )}
-                {toast.onRetry && (
-                    <button
-                        type="button"
-                        onClick={() => {
-                            toast.onRetry?.();
-                            onDismiss(toast.id);
-                        }}
-                        className="mt-2 inline-flex cursor-pointer items-center gap-1 rounded-full border border-neutral-700 px-3 py-1 text-[10px] font-semibold text-neutral-200 transition-colors hover:bg-neutral-900"
-                    >
-                        <LuRefreshCw size={11} />
-                        Try again
-                    </button>
                 )}
             </div>
 

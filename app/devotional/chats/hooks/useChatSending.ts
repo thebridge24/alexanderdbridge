@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { getChatSession } from "../api/client";
 import { toChatMessage } from "../utils/messages";
+import type { ChatMessage } from "../types/types";
 import { getChatErrorMessage } from "../utils/errors";
 import type { ChatMessageSession } from "../api/history";
 import { sendConversationMessage } from "../api/messages";
-import type { ChatMessage, ToastOptions } from "../types/types";
 
 interface UseChatSendingOptions {
     conversationId: string;
@@ -20,7 +20,7 @@ interface UseChatSendingOptions {
         pendingId: string,
     ) => void;
     onFailed: (pendingId: string) => void;
-    onError?: (title: string, description?: string, options?: ToastOptions) => void;
+    onError?: (title: string, description?: string, id?: string) => void;
 }
 
 export default function useChatSending({
@@ -98,9 +98,7 @@ export default function useChatSending({
                     "Your message could not be delivered. Check your connection and try again.",
                 );
                 setError(messageText);
-                onError?.("Message not sent", messageText, {
-                    id: `send-error:${conversationId}`
-                });
+                onError?.("Message not sent", messageText, `send-error:${conversationId}`);
                 return false;
             } finally {
                 activeSendCountRef.current -= 1;

@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { ToastOptions } from "../types/types";
 import { getChatSession } from "../api/client";
 import { getChatErrorMessage } from "../utils/errors";
 import { invalidateChatDirectory } from "../api/cache";
@@ -11,16 +10,16 @@ import type { MessageRequestResponse, ChatConversationSummary } from "../types/a
 
 interface UseMessageRequestOptions {
     requestId?: string;
-    onError?: (title: string, description?: string, options?: ToastOptions) => void;
-    onSuccess?: (title: string, description?: string, id?: string) => void;
     onResolved?: (conversation: ChatConversationSummary | null) => void;
+    onError?: (title: string, description?: string, id?: string) => void;
+    onSuccess?: (title: string, description?: string, id?: string) => void;
 }
 
 export default function useMessageRequest({
+    onError,
+    onSuccess,
     requestId,
     onResolved,
-    onError,
-    onSuccess
 }: UseMessageRequestOptions) {
     const isRespondingRef = useRef(false);
     const [error, setError] = useState<string>();
@@ -73,9 +72,7 @@ export default function useMessageRequest({
                     "The message request could not be updated. Please try again.",
                 );
                 setError(messageText);
-                onError?.("Request update failed", messageText, {
-                    id: `request-error:${requestId}`,
-                });
+                onError?.("Request update failed", messageText, `request-error:${requestId}`);
                 return false;
             } finally {
                 isRespondingRef.current = false;
