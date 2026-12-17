@@ -1,14 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { BsSend } from "react-icons/bs";
-import { useMemo, Fragment, useCallback } from "react";
+import { useMemo, useCallback } from "react";
 
 import Drawer from "./Drawer";
-import StateView from "./StateView";
 import ChatLayout from "./ChatLayout";
-import MessageBubble from "./MessageBubble";
-import { MessageBubblesSkeleton } from "./Skeleton";
+import MessageList from "./MessageList";
 
 import type { ChatRoomProps } from "../types/props";
 import {
@@ -121,85 +118,22 @@ export default function ChatRoom({
                 respondingTo={requestAction.respondingTo}
                 onRespondToRequest={requestAction.respond}
             >
-                <main
-                    ref={messagesContainerRef}
-                    onScroll={handleMessagesScroll}
-                    className="relative z-10 flex-1 min-h-0 overflow-y-auto px-4 py-5 space-y-4 scrollbar-none"
-                >
-                    {isRequestRoom && visibleMessages.length === 0 ? (
-                        <StateView
-                            status="empty"
-                            title="Message request"
-                            icon={<BsSend size={20} className="text-neutral-500" />}
-                            description={`${room.sender} would like to start a conversation.`}
-                        />
-                    ) : visibleMessages.length === 0 &&
-                        chat.status === "loading" ? (
-                        <MessageBubblesSkeleton isGroup={isGroup} />
-                    ) : visibleMessages.length === 0 &&
-                        chat.status === "error" ? (
-                        <StateView
-                            status="error"
-                            onRetry={chat.retry}
-                            description={chat.error}
-                        />
-                    ) : visibleMessages.length === 0 ? (
-                        <StateView
-                            status="empty"
-                            title="Start a conversation"
-                            description="Send a message to get things started."
-                            icon={<BsSend size={20} className="text-neutral-500" />}
-                        />
-                    ) : (
-                        <>
-                            {chat.nextCursor && (
-                                <button
-                                    type="button"
-                                    disabled={chat.isLoadingOlder}
-                                    onClick={() => void handleLoadOlder()}
-                                    className="mx-auto block rounded-full border border-neutral-800 px-4 py-2 text-[11px] text-neutral-300 transition-colors hover:bg-neutral-900 disabled:cursor-wait disabled:opacity-60"
-                                >
-                                    {chat.isLoadingOlder
-                                        ? "Loading older messages..."
-                                        : "Load older messages"}
-                                </button>
-                            )}
-
-                            {messageGroups.map((group) => (
-                                <Fragment key={group.key}>
-                                    <div className="flex justify-center">
-                                        <time
-                                            dateTime={group.date.toISOString()}
-                                            className="rounded-full border border-neutral-800 bg-neutral-950/85 px-3 py-1 text-[10px] font-medium text-neutral-300"
-                                        >
-                                            {group.label}
-                                        </time>
-                                    </div>
-                                    {group.messages.map((item, index) => {
-                                        const previous = group.messages[index - 1];
-                                        const isGrouped = Boolean(
-                                            previous &&
-                                            previous.isMine === item.isMine &&
-                                            (!isGroup ||
-                                                previous.sender === item.sender),
-                                        );
-
-                                        return (
-                                            <MessageBubble
-                                                message={item}
-                                                isGroup={isGroup}
-                                                isGrouped={isGrouped}
-                                                key={item.clientId ?? item.id}
-                                            />
-                                        );
-                                    })}
-                                </Fragment>
-                            ))}
-                        </>
-                    )}
-
-                    <div ref={messagesEndRef} />
-                </main>
+                <MessageList
+                    isGroup={isGroup}
+                    error={chat.error}
+                    onRetry={chat.retry}
+                    sender={room.sender}
+                    status={chat.status}
+                    groups={messageGroups}
+                    messages={visibleMessages}
+                    nextCursor={chat.nextCursor}
+                    isRequestRoom={isRequestRoom}
+                    messagesEndRef={messagesEndRef}
+                    isLoadingOlder={chat.isLoadingOlder}
+                    onMessagesScroll={handleMessagesScroll}
+                    onLoadOlder={() => void handleLoadOlder()}
+                    messagesContainerRef={messagesContainerRef}
+                />
             </ChatLayout>
         </Drawer>
     );

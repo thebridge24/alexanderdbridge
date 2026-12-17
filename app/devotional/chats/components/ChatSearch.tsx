@@ -1,20 +1,13 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { useMemo, useState } from "react";
-import { LuX, LuUsers, LuSearch, LuUserRound } from "react-icons/lu";
+import { LuX, LuSearch } from "react-icons/lu";
 
-import Avatar from "./Avatar";
 import Drawer from "./Drawer";
-import Identity from "./Identity";
-import StateView from "./StateView";
-import { SearchTileSkeleton } from "./Skeleton";
+import SearchResults from "./SearchResults";
 
 import type { ChatSearchItem } from "../types/types";
 import type { ChatSearchProps } from "../types/props";
-import { tileItemVariants, tileListVariants } from "../types/animations";
-
-const icons = { group: LuUsers, direct: LuUserRound };
 
 export default function ChatSearch({
     items,
@@ -36,7 +29,7 @@ export default function ChatSearch({
         return items.filter((item) =>
             `${item.sender} ${item.groupName ?? ""} ${item.message} ${item.meta ?? ""}`
                 .toLowerCase()
-                .includes(value)
+                .includes(value),
         );
     }, [items, query]);
 
@@ -52,19 +45,19 @@ export default function ChatSearch({
             onClose={onClose}
             ariaLabel="Search conversations"
         >
-            <header className="shrink-0 px-4 pt-5 pb-4 border-b border-neutral-900 bg-black">
+            <header className="shrink-0 border-b border-neutral-900 bg-black px-4 pb-4 pt-5">
                 <div className="flex items-center gap-3">
                     <button
                         type="button"
                         onClick={onClose}
                         aria-label="Close search"
-                        className="p-2.5 rounded-full hover:bg-neutral-900 text-neutral-300 hover:text-white transition-colors cursor-pointer"
+                        className="cursor-pointer rounded-full p-2.5 text-neutral-300 transition-colors hover:bg-neutral-900 hover:text-white"
                     >
                         <LuX size={20} />
                     </button>
 
                     <div className="relative flex-1">
-                        <LuSearch className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-neutral-500 pointer-events-none" />
+                        <LuSearch className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-neutral-500" />
 
                         <input
                             autoFocus
@@ -73,108 +66,26 @@ export default function ChatSearch({
                             type="search"
                             placeholder={placeholder}
                             onChange={(event) => setQuery(event.target.value)}
-                            className="w-full bg-neutral-950 border border-neutral-800 rounded-full py-3 pl-10 pr-4 text-xs text-white [&::-webkit-search-cancel-button]:cursor-pointer [&::-webkit-search-cancel-button]:brightness-0 [&::-webkit-search-cancel-button]:invert placeholder-neutral-500 focus:outline-none focus:border-[#800020] transition-colors"
+                            className="w-full rounded-full border border-neutral-800 bg-neutral-950 py-3 pl-10 pr-4 text-xs text-white placeholder-neutral-500 transition-colors focus:border-[#800020] focus:outline-none [&::-webkit-search-cancel-button]:cursor-pointer [&::-webkit-search-cancel-button]:brightness-0 [&::-webkit-search-cancel-button]:invert"
                         />
                     </div>
                 </div>
 
-                <p className="text-[10px] text-neutral-600 font-mono mt-4">
+                <p className="mt-4 font-mono text-[10px] text-neutral-600">
                     {query
                         ? `${filteredItems.length} results found`
                         : `${items.length} available results`}
                 </p>
             </header>
 
-            {isLoading ? (
-                <motion.main
-                    role="status"
-                    aria-busy="true"
-                    initial="hidden"
-                    animate="visible"
-                    variants={tileListVariants}
-                    aria-label="Loading conversations"
-                    className="flex-1 overflow-y-auto no-scrollbar divide-y divide-neutral-900/80"
-                >
-                    {Array.from({ length: 5 }, (_, index) => (
-                        <SearchTileSkeleton key={`search-skeleton-${index}`} />
-                    ))}
-                </motion.main>
-            ) : error ? (
-                <StateView
-                    status="error"
-                    onRetry={onRetry}
-                    description={error}
-                />
-            ) : filteredItems.length === 0 ? (
-                <StateView
-                    status="empty"
-                    title={query ? "No results found" : "Nothing to display"}
-                    description={
-                        query
-                            ? "Try another name or search term."
-                            : "There are no available conversations right now."
-                    }
-                />
-            ) : (
-                <motion.main
-                    initial="hidden"
-                    animate="visible"
-                    variants={tileListVariants}
-                    className="flex-1 overflow-y-auto no-scrollbar divide-y divide-neutral-900/80"
-                >
-                    {filteredItems.map((item) => {
-                        const Icon = icons[item.type];
-
-                        return (
-                            <motion.button
-                                type="button"
-                                variants={tileItemVariants}
-                                key={`${item.type}-${item.id}`}
-                                onClick={() => handleSelect(item)}
-                                className="w-full cursor-pointer flex items-center gap-2 py-3 px-5 text-left hover:bg-neutral-900/50 transition-colors"
-                            >
-                                {item.type === "group" && !item.avatar ? (
-                                    <div className="size-11 shrink-0 rounded-full bg-neutral-900 grid place-items-center">
-                                        <LuUsers />
-                                    </div>
-                                ) : (
-                                    <Avatar
-                                        size={44}
-                                        src={item.avatar}
-                                        alt={item.groupName ?? item.sender}
-                                        name={item.groupName ?? item.sender}
-                                    />
-                                )}
-
-                                <div className="flex-1 min-w-0 space-y-0.5">
-                                    <Identity
-                                        textClass="text-xs"
-                                        badgeName={item.sender}
-                                        name={item.groupName ?? item.sender}
-                                        verificationTier={item.verificationTier}
-                                    />
-
-                                    <p className="text-[10px] text-neutral-500 truncate">
-                                        {item.groupName && item.sender && (
-                                            <span className="font-bold">{item.sender.split(" ")[0]}: </span>
-                                        )}
-                                        {item.message}
-                                    </p>
-                                </div>
-
-                                <span className="shrink-0 flex items-center gap-1 text-[9px] text-neutral-500 capitalize">
-                                    <Icon size={12} />
-                                    {item.messageRequest
-                                        ? "Request"
-                                        : item.type === "direct"
-                                            ? "Direct"
-                                            : item.type}
-                                </span>
-                            </motion.button>
-                        );
-                    })}
-                </motion.main>
-            )}
+            <SearchResults
+                query={query}
+                error={error}
+                onRetry={onRetry}
+                items={filteredItems}
+                isLoading={isLoading}
+                onSelect={handleSelect}
+            />
         </Drawer>
     );
 }
