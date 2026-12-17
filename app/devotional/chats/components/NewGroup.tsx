@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, SubmitEvent } from "react";
 import { LuType, LuImage, LuAlignLeft } from "react-icons/lu";
@@ -142,7 +141,8 @@ export default function NewGroup({
                     <label className="mx-auto flex w-fit cursor-pointer">
                         <span className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-neutral-800 text-neutral-300">
                             {avatarPreview ? (
-                                <Image
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
                                     src={avatarPreview}
                                     alt="Selected group avatar"
                                     className="size-full object-cover"
