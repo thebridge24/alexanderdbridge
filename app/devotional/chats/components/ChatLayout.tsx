@@ -1,7 +1,7 @@
 "use client";
 
-import type { SubmitEvent } from "react";
 import { useRef, useState, useEffect } from "react";
+import type { SubmitEvent, KeyboardEvent } from "react";
 import { IoSend, IoPeople, IoChevronBack, IoEllipsisVertical } from "react-icons/io5";
 
 import Avatar from "./Avatar";
@@ -33,22 +33,32 @@ export default function ChatLayout({
         ? room.groupName ?? room.sender
         : room.sender;
 
-    const handleSend = async (event: SubmitEvent<HTMLFormElement>) => {
-        event.preventDefault();
-
+    const submitMessage = async () => {
         const trimmedMessage = message.trim();
-
         if (!trimmedMessage) return;
 
         setMessage("");
-
         textareaRef.current?.focus();
 
         const sent = await onSendMessage(trimmedMessage);
-
-        if (!sent) { setMessage((current) => current || trimmedMessage) }
+        if (!sent) {
+            setMessage((current) => current || trimmedMessage);
+        }
 
         textareaRef.current?.focus();
+    };
+
+    const handleSend = async (event: SubmitEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        await submitMessage();
+    };
+
+    const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+        // Detect Ctrl + Enter (Windows/Linux) or Cmd + Enter (Mac)
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+            event.preventDefault();
+            void submitMessage();
+        }
     };
 
     useEffect(() => {
@@ -166,7 +176,8 @@ export default function ChatLayout({
                                 value={message}
                                 maxLength={4000}
                                 ref={textareaRef}
-                                placeholder="Write a message..."
+                                onKeyDown={handleKeyDown}
+                                placeholder="Write a message... (Ctrl+Enter to send)"
                                 onChange={(event) => setMessage(event.target.value)}
                                 className="block max-h-28 w-full resize-none overflow-y-auto bg-transparent text-base leading-relaxed text-white placeholder-neutral-500 outline-none disabled:opacity-60 no-scrollbar"
                             />
