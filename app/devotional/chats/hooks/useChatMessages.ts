@@ -24,6 +24,7 @@ import {
     saveChatMessageCache,
     getCachedChatMessages,
     isChatMessageCacheFresh,
+    invalidateConversationMessages,
 } from "../api/cache";
 
 export default function useChatMessages(
@@ -153,6 +154,7 @@ export default function useChatMessages(
             setNextCursor(cached.nextCursor);
             setError(undefined);
             setStatus("ready");
+            invalidateConversationMessages(currentSession.userId, conversationId);
         },
         [conversationId],
     );

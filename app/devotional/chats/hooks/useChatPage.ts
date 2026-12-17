@@ -98,11 +98,6 @@ export default function useChatPage() {
     const onConversationRead = useCallback(
         (conversationId: string) => {
             markConversationReadLocally(conversationId);
-            setSelectedRoom((current) =>
-                current?.id === conversationId
-                    ? { ...current, unreadCount: 0 }
-                    : current,
-            );
             refreshInBackground();
         },
         [markConversationReadLocally, refreshInBackground],

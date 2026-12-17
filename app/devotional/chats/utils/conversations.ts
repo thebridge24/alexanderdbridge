@@ -40,7 +40,6 @@ export function toSearchItem(
             avatar: summary.otherParticipant.avatarUrl ?? undefined,
             meta: "Direct conversation",
             message: summary.lastMessage?.body ?? "",
-            unreadCount: summary.unreadCount,
             lastMessageSenderId: summary.lastMessage?.senderId,
             verificationTier: summary.otherParticipant.verificationTier,
         };
@@ -55,7 +54,6 @@ export function toSearchItem(
         avatar: summary.avatarUrl ?? undefined,
         meta: `${summary.participantCount} ${summary.participantCount === 1 ? "member" : "members"}`,
         message: summary.lastMessage?.body ?? "",
-        unreadCount: summary.unreadCount,
         lastMessageSenderId: summary.lastMessage?.senderId,
         participants: (summary.participants ?? []).map((participant) => ({
             id: participant.id,

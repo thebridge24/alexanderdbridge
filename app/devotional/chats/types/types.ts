@@ -73,9 +73,8 @@ export interface ChatSearchItem {
     groupName?: string;
     description?: string;
     participants?: Person[];
-    verificationTier?: string | null;
-    unreadCount?: number;
     lastMessageSenderId?: string;
+    verificationTier?: string | null;
     messageRequest?: Pick<
         ChatMessageRequest,
         "id" | "createdAt" | "openingLine" | "requesterId" | "targetId"

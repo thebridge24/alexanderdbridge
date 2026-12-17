@@ -16,7 +16,6 @@ export function toMessageRequestSearchItem(
         avatar: otherUser.avatarUrl ?? undefined,
         meta: "Message request",
         message: request.openingLine ?? "",
-        unreadCount: isSent ? 0 : 1,
         verificationTier: otherUser.verificationTier,
         lastMessageSenderId: isSent ? currentUserId : request.requesterId,
         messageRequest: {
