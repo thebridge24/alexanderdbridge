@@ -25,13 +25,6 @@ function getChatDataKey(userId: string, resource: string) {
     return `${userId}:${resource}`;
 }
 
-export function invalidateConversationMessages(
-    userId: string,
-    conversationId: string,
-) {
-    cache.delete(getCacheKey(userId, conversationId));
-}
-
 export function getCachedChatData<T>(
     userId: string,
     resource: string,

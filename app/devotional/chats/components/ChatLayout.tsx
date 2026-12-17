@@ -41,7 +41,14 @@ export default function ChatLayout({
         if (!trimmedMessage) return;
 
         setMessage("");
-        if (!(await onSendMessage(trimmedMessage))) setMessage(trimmedMessage);
+
+        textareaRef.current?.focus();
+
+        const sent = await onSendMessage(trimmedMessage);
+
+        if (!sent) { setMessage((current) => current || trimmedMessage) }
+
+        textareaRef.current?.focus();
     };
 
     useEffect(() => {

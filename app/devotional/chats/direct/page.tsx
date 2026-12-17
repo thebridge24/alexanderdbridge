@@ -97,6 +97,7 @@ export default function Direct() {
                     onNotifySuccess={toaster.success}
                     onMessageSent={page.refreshInBackground}
                     onClose={() => page.setSelectedRoom(null)}
+                    onConversationRead={page.onConversationRead}
                     participants={page.selectedRoom.participants}
                     onMessageRequestResolved={page.onMessageRequestResolved}
                 />

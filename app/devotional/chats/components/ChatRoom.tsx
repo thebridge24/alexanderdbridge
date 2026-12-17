@@ -20,6 +20,7 @@ import {
     useChatTheme,
     useChatMessages,
     useMessageRequest,
+    useConversationRead,
 } from "../hooks";
 
 export default function ChatRoom({
@@ -29,6 +30,7 @@ export default function ChatRoom({
     onMessageSent,
     onNotifyError,
     onNotifySuccess,
+    onConversationRead,
     onMessageRequestResolved,
 }: ChatRoomProps) {
     const chatTheme = useChatTheme();
@@ -37,6 +39,15 @@ export default function ChatRoom({
     const isRequestRoom = Boolean(room.messageRequest);
 
     const chat = useChatMessages(room.id, !isRequestRoom, isGroup, onNotifyError);
+
+    useConversationRead({
+        conversationId: room.id,
+        lastMessageId: chat.messages.at(-1)?.id ?? null,
+        enabled: !isRequestRoom,
+        status: chat.status,
+        onRead: () => onConversationRead?.(room.id),
+        onError: onNotifyError,
+    });
 
     const requestAction = useMessageRequest({
         requestId: room.messageRequest?.id,
@@ -63,12 +74,16 @@ export default function ChatRoom({
         [visibleMessages],
     );
 
-    const { messagesEndRef, messagesContainerRef, handleLoadOlder } =
-        useChatRoom({
-            messageKey,
-            loadOlder: chat.loadOlder,
-            messageCount: visibleMessages.length,
-        });
+    const {
+        messagesEndRef,
+        messagesContainerRef,
+        handleLoadOlder,
+        handleMessagesScroll,
+    } = useChatRoom({
+        messageKey,
+        loadOlder: chat.loadOlder,
+        messageCount: visibleMessages.length,
+    });
 
     const handleSendMessage = useCallback(
         async (message: string) => {
@@ -108,6 +123,7 @@ export default function ChatRoom({
             >
                 <main
                     ref={messagesContainerRef}
+                    onScroll={handleMessagesScroll}
                     className="relative z-10 flex-1 min-h-0 overflow-y-auto px-4 py-5 space-y-4 scrollbar-none"
                 >
                     {isRequestRoom && visibleMessages.length === 0 ? (

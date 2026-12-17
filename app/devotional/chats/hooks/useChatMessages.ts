@@ -24,7 +24,6 @@ import {
     saveChatMessageCache,
     getCachedChatMessages,
     isChatMessageCacheFresh,
-    invalidateConversationMessages,
 } from "../api/cache";
 
 export default function useChatMessages(
@@ -142,6 +141,7 @@ export default function useChatMessages(
                 message,
                 pendingId,
             );
+
             setMessages((current) =>
                 sortChatMessages(
                     replacePendingChatMessage(
@@ -151,10 +151,10 @@ export default function useChatMessages(
                     ),
                 ),
             );
+
             setNextCursor(cached.nextCursor);
             setError(undefined);
             setStatus("ready");
-            invalidateConversationMessages(currentSession.userId, conversationId);
         },
         [conversationId],
     );
@@ -216,7 +216,6 @@ export default function useChatMessages(
                     },
                 );
 
-                // Own messages are already merged and cached by handleSent.
                 if (incoming.isMine) return;
             }
             refreshInBackground();
@@ -329,11 +328,6 @@ export default function useChatMessages(
         setNextCursor,
     });
 
-    const hasUnreadMessages = Boolean(
-        enabled &&
-        messages.some((msg) => !msg.isMine && msg.deliveryStatus === "sent"),
-    );
-
     return {
         error: enabled ? error : undefined,
         sendError: sending.error,
@@ -344,7 +338,6 @@ export default function useChatMessages(
         messages: enabled ? messages : [],
         nextCursor: enabled ? nextCursor : null,
         olderError: paging.error,
-        hasUnreadMessages,
         currentUser: session?.currentUser,
         refreshInBackground,
         retry,

@@ -39,10 +39,16 @@ export function toMessageRequestChatMessage(
 }
 
 export function sortChatMessages(messages: ChatMessage[]) {
-    return [...messages].sort(
-        (first, second) =>
-            first.timestamp.getTime() - second.timestamp.getTime(),
-    );
+    return [...messages].sort((first, second) => {
+        const timestampDifference =
+            first.timestamp.getTime() - second.timestamp.getTime();
+
+        if (timestampDifference !== 0) {
+            return timestampDifference;
+        }
+
+        return first.id.localeCompare(second.id);
+    });
 }
 
 export function replacePendingChatMessage(

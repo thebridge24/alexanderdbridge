@@ -85,6 +85,7 @@ export default function Groups() {
                     onNotifySuccess={toaster.success}
                     onMessageSent={page.refreshInBackground}
                     onClose={() => page.setSelectedRoom(null)}
+                    onConversationRead={page.onConversationRead}
                     participants={page.selectedRoom.participants}
                 />
             )}

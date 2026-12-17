@@ -70,6 +70,7 @@ export interface ChatRoomProps {
     onMessageSent?: () => void;
     onNotifyError?: ToastErrorFn;
     onNotifySuccess?: ToastSuccessFn;
+    onConversationRead?: (conversationId: string) => void;
     onMessageRequestResolved?: (
         conversation: ChatConversationSummary | null,
     ) => void;

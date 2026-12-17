@@ -35,18 +35,7 @@ export async function fetchLatestChatMessages(
     const mostRecentCache =
         getCachedChatMessages(session.userId, conversationId) ?? cached;
     const cachedMessages = mostRecentCache?.messages ?? [];
-    const firstLatestMessage = latestMessages[0];
-    const lastLatestMessage = latestMessages[latestMessages.length - 1];
-    const preservedCachedMessages = firstLatestMessage && lastLatestMessage
-        ? cachedMessages.filter((message) => {
-            const timestamp = message.timestamp.getTime();
-            return (
-                timestamp < firstLatestMessage.timestamp.getTime() ||
-                timestamp > lastLatestMessage.timestamp.getTime()
-            );
-        })
-        : cachedMessages;
-    const messages = mergeChatMessages(preservedCachedMessages, latestMessages);
+    const messages = mergeChatMessages(cachedMessages, latestMessages);
     const result: CachedChatMessages = {
         messages,
         nextCursor: page.nextCursor,

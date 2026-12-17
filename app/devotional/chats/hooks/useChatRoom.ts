@@ -19,18 +19,30 @@ export default function useChatRoom({
     messageCount,
 }: UseChatRoomOptions) {
     const skipAutoScrollRef = useRef(false);
+    const shouldStickToBottomRef = useRef(true);
+    const hasInitiallyScrolledRef = useRef(false);
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const messagesContainerRef = useRef<HTMLElement>(null);
     const previousScrollRef = useRef<{ height: number; top: number } | null>(null);
 
     useEffect(() => {
+        if (messageCount === 0) return;
+
         if (skipAutoScrollRef.current) {
             skipAutoScrollRef.current = false;
             return;
         }
 
+        const shouldScroll =
+            !hasInitiallyScrolledRef.current ||
+            shouldStickToBottomRef.current;
+
+        hasInitiallyScrolledRef.current = true;
+
+        if (!shouldScroll) return;
+
         messagesEndRef.current?.scrollIntoView({
-            behavior: messageCount > 1 ? "auto" : "smooth",
+            behavior: "auto",
         });
     }, [messageCount, messageKey]);
 
@@ -61,9 +73,22 @@ export default function useChatRoom({
         }
     }, [loadOlder]);
 
+    const handleMessagesScroll = useCallback(() => {
+        const container = messagesContainerRef.current;
+        if (!container) return;
+
+        const distanceFromBottom =
+            container.scrollHeight -
+            container.scrollTop -
+            container.clientHeight;
+
+        shouldStickToBottomRef.current = distanceFromBottom < 120;
+    }, []);
+
     return {
         messagesEndRef,
         messagesContainerRef,
         handleLoadOlder,
+        handleMessagesScroll,
     };
 }
