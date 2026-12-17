@@ -1,7 +1,7 @@
 "use client";
 
 import { IoSend } from "react-icons/io5";
-import type { KeyboardEvent, SubmitEvent } from "react";
+import type { KeyboardEvent, RefObject, SubmitEvent } from "react";
 
 import Avatar from "./Avatar";
 import type { Person } from "../types/types";
@@ -16,6 +16,7 @@ interface ChatComposerProps {
     onMessageChange: (message: string) => void;
     respondingTo?: MessageRequestResponse | null;
     onSend: (event: SubmitEvent<HTMLFormElement>) => void;
+    textareaRef: RefObject<HTMLTextAreaElement | null>;
     onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
     onRespondToRequest: (status: MessageRequestResponse) => Promise<boolean>;
 }
@@ -24,6 +25,7 @@ export default function ChatComposer({
     onSend,
     message,
     onKeyDown,
+    textareaRef,
     currentUser,
     respondingTo,
     onMessageChange,
@@ -77,6 +79,7 @@ export default function ChatComposer({
                             name="message"
                             value={message}
                             maxLength={4000}
+                            ref={textareaRef}
                             onKeyDown={onKeyDown}
                             placeholder="Write a message... (Ctrl+Enter to send)"
                             onChange={(event) => onMessageChange(event.target.value)}

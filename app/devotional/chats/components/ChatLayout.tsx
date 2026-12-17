@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import type { SubmitEvent, KeyboardEvent } from "react";
 
 import RoomInfo from "./RoomInfo";
@@ -55,6 +55,14 @@ export default function ChatLayout({
         }
     };
 
+    useEffect(() => {
+        const textarea = textareaRef.current;
+        if (!textarea) return;
+
+        textarea.style.height = "auto";
+        textarea.style.height = `${Math.min(textarea.scrollHeight, 112)}px`;
+    }, [message]);
+
     return (
         <div className="relative z-10 flex min-h-0 flex-1 flex-col">
             <ChatHeader
@@ -69,6 +77,7 @@ export default function ChatLayout({
                 message={message}
                 onSend={handleSend}
                 onKeyDown={handleKeyDown}
+                textareaRef={textareaRef}
                 currentUser={currentUser}
                 isResponding={isResponding}
                 respondingTo={respondingTo}
