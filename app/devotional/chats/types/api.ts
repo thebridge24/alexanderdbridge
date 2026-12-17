@@ -51,7 +51,7 @@ export interface GroupConversationSummary extends ConversationSummaryBase {
     participantCount: number;
     description: string | null;
     visibility: GroupVisibility;
-    participants?: ChatUserPreview[];
+    participants: ChatUserPreview[];
 }
 
 export type ChatConversationSummary =

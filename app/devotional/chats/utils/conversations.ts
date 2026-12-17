@@ -118,7 +118,6 @@ export function toGroupChatTile(
         message: tile.lastMessage,
         timestamp: getTimestamp(summary),
         isRead: summary.lastMessage?.isRead ?? false,
-        isLastMessageMine:
-            summary.lastMessage?.senderId === currentUserId,
+        isLastMessageMine: summary.lastMessage?.senderId === currentUserId,
     };
 }

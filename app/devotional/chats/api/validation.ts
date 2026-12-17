@@ -10,8 +10,7 @@ export function isChatUserPreview(value: unknown): value is ChatUserPreview {
         typeof value.id === "string" &&
         typeof value.displayName === "string" &&
         (typeof value.avatarUrl === "string" || value.avatarUrl === null) &&
-        (typeof value.verificationTier === "string" ||
-            value.verificationTier === null)
+        (typeof value.verificationTier === "string" || value.verificationTier === null)
     );
 }
 
