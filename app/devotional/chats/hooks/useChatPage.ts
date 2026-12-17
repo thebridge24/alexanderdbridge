@@ -62,7 +62,7 @@ export default function useChatPage() {
                 toGroupTile(item, currentUserId),
             ),
             searchItems: [
-                ...conversations.map(toSearchItem),
+                ...conversations.map((item) => toSearchItem(item, currentUserId)),
                 ...messageRequests.map((request) =>
                     toMessageRequestSearchItem(request, currentUserId),
                 ),
@@ -89,10 +89,10 @@ export default function useChatPage() {
 
     const onMessageRequestResolved = useCallback(
         (conversation: ChatConversationSummary | null) => {
-            setSelectedRoom(conversation ? toSearchItem(conversation) : null);
+            setSelectedRoom(conversation ? toSearchItem(conversation, currentUserId) : null);
             refreshInBackground();
         },
-        [refreshInBackground],
+        [refreshInBackground, currentUserId],
     );
 
     const onConversationRead = useCallback(
@@ -112,10 +112,10 @@ export default function useChatPage() {
         (result: ChatConversationSummary | { requestSent: true }) => {
             refreshInBackground();
             if (!("requestSent" in result)) {
-                setSelectedRoom(toSearchItem(result));
+                setSelectedRoom(toSearchItem(result, currentUserId));
             }
         },
-        [refreshInBackground],
+        [refreshInBackground, currentUserId],
     );
 
     return {

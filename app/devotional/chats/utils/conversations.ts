@@ -30,6 +30,7 @@ function getGroupSender(
 
 export function toSearchItem(
     summary: ChatConversationSummary,
+    currentUserId: string,
 ): ChatSearchItem {
     if (summary.type === "direct") {
         return {
@@ -48,7 +49,7 @@ export function toSearchItem(
     return {
         id: summary.id,
         type: "group",
-        sender: getGroupSender(summary, ""),
+        sender: getGroupSender(summary, currentUserId),
         groupName: summary.name,
         description: summary.description ?? undefined,
         avatar: summary.avatarUrl ?? undefined,
