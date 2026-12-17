@@ -24,6 +24,8 @@ import Preloader from "@/app/components/ui/Preloader";
 import { ActivityPeakChart } from "./ActivityPeakChart";
 import { MILESTONE_MEDALS } from "@/lib/types/streak";
 import { AppleTypewriterText } from "@/app/components/ui/AppleTypewriterText";
+import { SubscriptionHistoryList } from "@/app/components/subscription/SubscriptionHistoryList";
+import type { SubscriptionHistoryItem, UserSubscriptionSummary } from "@/lib/subscriptions/history";
 
 type TimeframeFilter = "all" | "today" | "week" | "month" | "year" | "custom";
 
@@ -89,6 +91,39 @@ export default function UserAnalyticsPage() {
   const [isBroadcasterOpen, setIsBroadcasterOpen] = useState(false);
   const [targetRecipient, setTargetRecipient] = useState<string | null>(null);
   const [selectedUser, setSelectedUser] = useState<UserRecord | null>(null);
+  const [userSubSummary, setUserSubSummary] = useState<UserSubscriptionSummary | null>(null);
+  const [userSubHistory, setUserSubHistory] = useState<SubscriptionHistoryItem[]>([]);
+  const [userSubLoading, setUserSubLoading] = useState(false);
+
+  useEffect(() => {
+    if (!selectedUser) return;
+    let cancelled = false;
+    async function loadUserSub() {
+      if (!selectedUser) return;
+      try {
+        const params = selectedUser.email
+          ? `?email=${encodeURIComponent(selectedUser.email)}`
+          : "";
+        const res = await fetch(
+          `/api/admin/users/${encodeURIComponent(selectedUser.id)}/subscriptions${params}`,
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled) {
+          setUserSubSummary(data.summary || null);
+          setUserSubHistory(data.history || []);
+        }
+      } catch (err) {
+        console.error("Failed to load user subscription history:", err);
+      } finally {
+        if (!cancelled) setUserSubLoading(false);
+      }
+    }
+    loadUserSub();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedUser]);
 
   useEffect(() => {
     async function fetchAllUsers() {
@@ -641,6 +676,39 @@ export default function UserAnalyticsPage() {
                       "N/A"}
                   </span>
                 </div>
+                {userSubSummary && (
+                  <>
+                    <div className="flex justify-between p-3 rounded-xl bg-neutral-900/60 border border-neutral-800 text-xs">
+                      <span className="text-neutral-400">Subscription Plan</span>
+                      <span className="font-bold text-white font-mono">
+                        {userSubSummary.planLabel} ({userSubSummary.isSubscribed ? "Active" : userSubSummary.status})
+                      </span>
+                    </div>
+                    <div className="flex justify-between p-3 rounded-xl bg-neutral-900/60 border border-neutral-800 text-xs">
+                      <span className="text-neutral-400">
+                        {userSubSummary.isSubscribed ? "Subscribed Range" : "First Subscribed"}
+                      </span>
+                      <span className="font-bold text-emerald-400 font-mono">
+                        {(userSubSummary.firstSubscribedAt || "").slice(0, 10) || "N/A"}
+                        {userSubSummary.isSubscribed ? " — Present" : ""}
+                      </span>
+                    </div>
+                  </>
+                )}
+              </div>
+
+              <div className="pt-4 border-t border-neutral-900">
+                {userSubLoading ? (
+                  <p className="text-xs text-neutral-500 font-mono py-2">
+                    Loading subscription history...
+                  </p>
+                ) : (
+                  <SubscriptionHistoryList
+                    items={userSubHistory}
+                    title="Subscription History"
+                    emptyMessage="No subscription records for this user."
+                  />
+                )}
               </div>
             </motion.div>
           </motion.div>

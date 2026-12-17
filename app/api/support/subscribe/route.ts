@@ -5,6 +5,7 @@ import { VERIFICATION_TIERS, VerificationTier } from "@/lib/utils/verification";
 import { PLAN_CONFIGS, PlanType } from "@/lib/payments/plans";
 import { buildPeriodFields } from "@/lib/subscriptions/period";
 import { findUserIdByEmail } from "@/lib/subscriptions/activate";
+import { earliestIsoDate } from "@/lib/subscriptions/history";
 import { getSubscriptionEmail } from "@/lib/email/templates/subscription";
 import { sendNotification } from "@/lib/notifications/sender";
 
@@ -17,11 +18,36 @@ const formatDate = (iso: string) =>
 export async function GET() {
   try {
     const supabase = createSupabaseAdmin();
-    const { data: rows, error } = await supabase
-      .from("user_subscriptions")
-      .select("*")
-      .order("created_at", { ascending: false });
+    const [{ data: rows, error }, { data: txRows }] = await Promise.all([
+      supabase
+        .from("user_subscriptions")
+        .select("*")
+        .order("created_at", { ascending: false }),
+      supabase
+        .from("support_payment_transactions")
+        .select("user_id, user_email, status, paid_at, created_at")
+        .eq("status", "success"),
+    ]);
     if (error) throw error;
+
+    // Group earliest successful transaction date by user_id and lowercase email
+    const earliestByUserId = new Map<string, string>();
+    const earliestByEmail = new Map<string, string>();
+    for (const tx of txRows ?? []) {
+      const txDate = tx.paid_at || tx.created_at;
+      if (!txDate) continue;
+      if (tx.user_id) {
+        const prev = earliestByUserId.get(tx.user_id);
+        const best = earliestIsoDate([prev, txDate]);
+        if (best) earliestByUserId.set(tx.user_id, best);
+      }
+      if (tx.user_email) {
+        const emailKey = String(tx.user_email).trim().toLowerCase();
+        const prev = earliestByEmail.get(emailKey);
+        const best = earliestIsoDate([prev, txDate]);
+        if (best) earliestByEmail.set(emailKey, best);
+      }
+    }
 
     // Every registered user (paginated): used for lookups and as the base for the subscriber ratio
     const allUsers: any[] = [];
@@ -42,6 +68,18 @@ export async function GET() {
       else if (r.status === "canceled") status = "Cancelled";
       else status = "Expired";
 
+      const emailKey = (r.user_email || authMap.get(r.user_id)?.email || "").trim().toLowerCase();
+      const firstSubIso =
+        earliestIsoDate([
+          r.started_at,
+          r.created_at,
+          r.user_id ? earliestByUserId.get(r.user_id) : null,
+          emailKey ? earliestByEmail.get(emailKey) : null,
+        ]) ||
+        r.started_at ||
+        r.created_at ||
+        "";
+
       return {
         id: r.id,
         userId: r.user_id,
@@ -52,7 +90,7 @@ export async function GET() {
         billingCycle: r.billing_cycle,
         amount: r.amount || 0,
         currency: "NGN",
-        startDate: (r.started_at || r.created_at || "").slice(0, 10),
+        startDate: firstSubIso.slice(0, 10),
         nextPaymentDate: complimentary ? undefined : r.expires_at?.slice(0, 10),
         expiryDate: r.expires_at?.slice(0, 10),
         paymentMethod: complimentary
