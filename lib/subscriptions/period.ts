@@ -56,7 +56,7 @@ export async function buildPeriodFields(
   const months = options.months ?? (options.cycle === "yearly" ? 12 : 1);
 
   return {
-    started_at: now.toISOString(),
+    started_at: existing?.started_at ?? now.toISOString(),
     expires_at: addMonths(base, months).toISOString(),
     reminders_sent: [] as number[],
     grace_notified: false,

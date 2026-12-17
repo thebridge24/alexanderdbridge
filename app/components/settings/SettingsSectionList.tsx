@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { FaChevronRight } from "react-icons/fa";
 import { IoClose } from "react-icons/io5";
 import { motion, AnimatePresence } from "framer-motion";
@@ -11,7 +12,10 @@ interface SettingsSectionListProps {
   sections: SettingsSection[];
 }
 
+const IMPLEMENTED_ROUTES = new Set(["/devotional/profile-settings/support"]);
+
 export function SettingsSectionList({ sections }: SettingsSectionListProps) {
+  const router = useRouter();
   const [selectedItemLabel, setSelectedItemLabel] = useState<string | null>(null);
 
   return (
@@ -29,7 +33,13 @@ export function SettingsSectionList({ sections }: SettingsSectionListProps) {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setSelectedItemLabel(item.label)}
+                    onClick={() => {
+                      if (item.href && IMPLEMENTED_ROUTES.has(item.href)) {
+                        router.push(item.href);
+                      } else {
+                        setSelectedItemLabel(item.label);
+                      }
+                    }}
                     className="w-full flex items-center justify-between p-4 hover:bg-neutral-900/50 transition-colors group cursor-pointer text-left"
                   >
                     <div className="flex items-center gap-3.5">

@@ -2,11 +2,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiX, FiMail, FiTrash2, FiAward, FiCheckCircle, FiAlertCircle, FiEdit2 } from "react-icons/fi";
 import { SubscriptionRecord } from "../subscriptions/page";
 import { VerifiedBadge } from "@/app/components/VerifiedBadge";
+import { SubscriptionHistoryList } from "@/app/components/subscription/SubscriptionHistoryList";
+import type { SubscriptionHistoryItem, UserSubscriptionSummary } from "@/lib/subscriptions/history";
 
 interface SubscriptionDetailsModalProps {
   subscription: SubscriptionRecord;
@@ -30,6 +32,39 @@ export default function SubscriptionDetailsModal({
   // Edit mode
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [userSummary, setUserSummary] = useState<UserSubscriptionSummary | null>(null);
+  const [userHistory, setUserHistory] = useState<SubscriptionHistoryItem[]>([]);
+
+  useEffect(() => {
+    if (!isOpen || !subscription.userId) return;
+    let cancelled = false;
+    async function loadHistory() {
+      try {
+        setHistoryLoading(true);
+        const params = subscription.email
+          ? `?email=${encodeURIComponent(subscription.email)}`
+          : "";
+        const res = await fetch(
+          `/api/admin/users/${encodeURIComponent(subscription.userId)}/subscriptions${params}`,
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled) {
+          setUserSummary(data.summary || null);
+          setUserHistory(data.history || []);
+        }
+      } catch (err) {
+        console.error("Failed to load user subscription history:", err);
+      } finally {
+        if (!cancelled) setHistoryLoading(false);
+      }
+    }
+    loadHistory();
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, subscription.userId, subscription.email]);
   const [form, setForm] = useState({
     userName: subscription.userName,
     email: subscription.email,
@@ -310,8 +345,17 @@ export default function SubscriptionDetailsModal({
                 <span className="text-white font-mono font-bold block mt-0.5">{subscription.paymentMethod}</span>
               </div>
               <div className="p-3.5 rounded-xl bg-neutral-900/60 border border-neutral-800">
-                <span className="text-neutral-500 text-[10px] font-mono block">Start Date</span>
-                <span className="text-white font-mono block mt-0.5">{subscription.startDate}</span>
+                <span className="text-neutral-500 text-[10px] font-mono block">
+                  {subscription.status === "Active" || subscription.status === "Complimentary"
+                    ? "Subscribed Range (First → Present)"
+                    : "First Subscription Date"}
+                </span>
+                <span className="text-white font-mono block mt-0.5">
+                  {(userSummary?.firstSubscribedAt || subscription.startDate || "").slice(0, 10) || "N/A"}
+                  {(subscription.status === "Active" || subscription.status === "Complimentary")
+                    ? " — Present"
+                    : ""}
+                </span>
               </div>
               <div className="p-3.5 rounded-xl bg-neutral-900/60 border border-neutral-800">
                 <span className="text-neutral-500 text-[10px] font-mono block">Expiry / Next Payment</span>
@@ -323,6 +367,19 @@ export default function SubscriptionDetailsModal({
                 <span className="text-neutral-500 text-[10px] font-mono block">Paystack Transaction Reference</span>
                 <span className="text-white font-mono font-semibold block mt-0.5">{subscription.paystackRef}</span>
               </div>
+            )}
+          </div>
+
+          {/* Per-User Subscription History */}
+          <div className="pt-2 border-t border-neutral-900">
+            {historyLoading ? (
+              <p className="text-xs text-neutral-500 font-mono py-3">Loading subscription history...</p>
+            ) : (
+              <SubscriptionHistoryList
+                items={userHistory}
+                title="Subscription History"
+                emptyMessage="No payment or subscription history recorded for this user."
+              />
             )}
           </div>
 

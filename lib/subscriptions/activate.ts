@@ -111,7 +111,9 @@ export async function activateSubscriptionFromPayment(
           message: `The ${cycle} plan paid on ${paid.toISOString().slice(0, 10)} has already run out.`,
         };
       }
-      period.started_at = paid.toISOString();
+      if (!period.started_at || paid < new Date(period.started_at)) {
+        period.started_at = paid.toISOString();
+      }
       period.expires_at = end.toISOString();
     }
   }
