@@ -29,13 +29,17 @@ export async function fetchLatestChatMessages(
         session.accessToken,
         signal,
     );
+
     const latestMessages = sortChatMessages(
         page.items.map((message) => toChatMessage(message, session.userId)),
     );
-    const mostRecentCache =
-        getCachedChatMessages(session.userId, conversationId) ?? cached;
+
+    const mostRecentCache = getCachedChatMessages(session.userId, conversationId) ?? cached;
+
     const cachedMessages = mostRecentCache?.messages ?? [];
+
     const messages = mergeChatMessages(cachedMessages, latestMessages);
+
     const result: CachedChatMessages = {
         messages,
         nextCursor: page.nextCursor,
@@ -43,6 +47,7 @@ export async function fetchLatestChatMessages(
     };
 
     saveChatMessageCache(session.userId, conversationId, result);
+
     return result;
 }
 
@@ -59,13 +64,16 @@ export async function fetchOlderChatMessages(
         signal,
         cursor,
     );
+
     const olderMessages = page.items.map((message) =>
         toChatMessage(message, session.userId),
     );
+
     const latestCache = getCachedChatMessages(
         session.userId,
         conversationId,
     );
+
     const result: CachedChatMessages = {
         messages: mergeChatMessages(
             latestCache?.messages ?? currentMessages,
@@ -76,5 +84,6 @@ export async function fetchOlderChatMessages(
     };
 
     saveChatMessageCache(session.userId, conversationId, result);
+    
     return result;
 }

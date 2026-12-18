@@ -121,9 +121,9 @@ export default function ChatRoom({
                 <MessageList
                     isGroup={isGroup}
                     error={chat.error}
-                    onRetry={chat.retry}
                     sender={room.sender}
                     status={chat.status}
+                    onRetry={chat.retry}
                     groups={messageGroups}
                     messages={visibleMessages}
                     nextCursor={chat.nextCursor}
