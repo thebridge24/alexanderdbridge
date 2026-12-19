@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasUnreadChat, localDateKey, shouldPromptToday } from "../lib/nav/badges";
+import { buildMessagePreview } from "../lib/notifications/chatMessage";
 
 test("unread chat: unread messages or a pending request aimed at me", () => {
   assert.equal(hasUnreadChat([{ unreadCount: 0 }], [], "me"), false);
@@ -22,4 +23,13 @@ test("read-today prompt only for signed-in, unread, not yet prompted, off the de
   assert.equal(shouldPromptToday({ ...base, readToday: null }), false);
   assert.equal(shouldPromptToday({ ...base, promptedToday: true }), false);
   assert.equal(shouldPromptToday({ ...base, onDevotionalPage: true }), false);
+});
+
+test("message preview: fallback, trimming and truncation", () => {
+  assert.equal(buildMessagePreview(undefined), "Sent you a message");
+  assert.equal(buildMessagePreview("   "), "Sent you a message");
+  assert.equal(buildMessagePreview("  hello  "), "hello");
+  const long = buildMessagePreview("a".repeat(300));
+  assert.equal(long.length, 120);
+  assert.ok(long.endsWith("..."));
 });

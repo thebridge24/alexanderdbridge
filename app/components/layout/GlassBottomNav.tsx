@@ -4,6 +4,7 @@
 import React, { useState, useRef } from "react";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
+import { NavBadgeDot } from "@/app/components/layout/NavBadgeDot";
 
 export interface NavItemConfig {
   id: string;
@@ -121,12 +122,7 @@ export function GlassBottomNav({ items, className = "" }: GlassBottomNavProps) {
                 <div
                   className={`relative transition-transform duration-300 ${isActive ? "scale-110" : "group-hover:scale-105"}`}
                 >
-                  {item.badge && (
-                    <span
-                      aria-label="New"
-                      className="absolute -right-1.5 -top-1 z-10 size-3 rounded-full bg-red-500 shadow-[0_0_0_1.5px_rgba(0,0,0,0.9)]"
-                    />
-                  )}
+                  {item.badge && <NavBadgeDot />}
                   {item.avatarUrl ? (
                     <div
                       className={`size-6 rounded-full overflow-hidden border ${isActive ? "border-white" : "border-neutral-700"}`}

@@ -3,80 +3,47 @@
 import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { hasUnreadChat, localDateKey } from "@/lib/nav/badges";
-import { fetchConversations } from "@/app/devotional/chats/api/conversations";
-import { fetchMessageRequests } from "@/app/devotional/chats/api/requests";
 import { subscribeToChatRealtime } from "@/app/devotional/chats/api/realtime";
+import {
+  fetchHasUnreadChat,
+  fetchNeedsSubscription,
+  fetchReadToday,
+} from "@/lib/nav/fetchers";
 
 export interface NavBadges {
   chat: boolean;
-  /** null while unknown / signed out */
+  /** null while unknown or signed out */
   readToday: boolean | null;
-  /** true when the user is not an active supporter (never subscribed, or expired) */
+  /** true when the user is not an active supporter */
   needsSubscription: boolean;
 }
 
-const EMPTY: NavBadges = { chat: false, readToday: null, needsSubscription: false };
+const NO_BADGES: NavBadges = { chat: false, readToday: null, needsSubscription: false };
+const POLL_INTERVAL_MS = 60_000;
 
-/** Collects everything the bottom navigation needs red dots for. */
+async function loadBadges(userId: string): Promise<NavBadges> {
+  const supabase = createSupabaseBrowserClient();
+  const { data } = (await supabase?.auth.getSession()) ?? { data: null };
+  const token = data?.session?.access_token;
+  if (!token) return NO_BADGES;
+
+  const [chat, readToday, needsSubscription] = await Promise.all([
+    fetchHasUnreadChat(token, userId),
+    fetchReadToday(token),
+    fetchNeedsSubscription(token),
+  ]);
+  return { chat, readToday, needsSubscription };
+}
+
+/** Keeps the bottom-nav red dots fresh: on page change, tab focus, new chat events and a slow poll. */
 export function useNavBadges(userId: string | null): NavBadges {
   const pathname = usePathname();
-  const [badges, setBadges] = useState<NavBadges>(EMPTY);
+  const [badges, setBadges] = useState<NavBadges>(NO_BADGES);
 
   const refresh = useCallback(async () => {
-    const supabase = createSupabaseBrowserClient();
-    if (!supabase || !userId) {
-      setBadges(EMPTY);
-      return;
-    }
-    const { data: sessionData } = await supabase.auth.getSession();
-    const token = sessionData.session?.access_token;
-    const authHeaders = token ? { Authorization: `Bearer ${token}` } : undefined;
-
-    // Uses the chat backend's own API (unreadCount + message requests), not the tables
-    const chatPromise = (async () => {
-      if (!token) return false;
-      try {
-        const signal = AbortSignal.timeout(10_000);
-        const [conversations, requests] = await Promise.all([
-          fetchConversations(token, signal),
-          fetchMessageRequests(token, signal),
-        ]);
-        return hasUnreadChat(conversations, requests, userId);
-      } catch {
-        return false;
-      }
-    })();
-
-    const readPromise = (async (): Promise<boolean | null> => {
-      try {
-        const today = localDateKey();
-        const res = await fetch(`/api/streaks?today=${today}`, { headers: authHeaders, cache: "no-store" });
-        if (!res.ok) return null;
-        const json = await res.json();
-        if (!json.found) return false;
-        return Array.isArray(json.completedDevotionals) && json.completedDevotionals.includes(today);
-      } catch {
-        return null;
-      }
-    })();
-
-    const subPromise = (async () => {
-      try {
-        const res = await fetch("/api/users/me/subscription-status", { headers: authHeaders, cache: "no-store" });
-        if (!res.ok) return false;
-        const json = await res.json();
-        return json.state === "none" || json.state === "expired";
-      } catch {
-        return false;
-      }
-    })();
-
-    const [chat, readToday, needsSubscription] = await Promise.all([chatPromise, readPromise, subPromise]);
-    setBadges({ chat, readToday, needsSubscription });
+    setBadges(userId ? await loadBadges(userId) : NO_BADGES);
   }, [userId]);
 
-  // Re-check on every page change, when the tab comes back, and every minute
   useEffect(() => {
     // refresh is async: state is only set after the network calls resolve
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -85,13 +52,12 @@ export function useNavBadges(userId: string | null): NavBadges {
 
   useEffect(() => {
     if (!userId) return;
-    const onVisible = () => {
+
+    const refreshWhenVisible = () => {
       if (document.visibilityState === "visible") void refresh();
     };
-    document.addEventListener("visibilitychange", onVisible);
-    const timer = window.setInterval(() => void refresh(), 60_000);
-
-    // Live: the chat backend broadcasts new messages / requests to this user's directory channel
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    const timer = window.setInterval(() => void refresh(), POLL_INTERVAL_MS);
     const stopRealtime = subscribeToChatRealtime({
       userId,
       onMessage: () => void refresh(),
@@ -100,7 +66,7 @@ export function useNavBadges(userId: string | null): NavBadges {
     });
 
     return () => {
-      document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
       window.clearInterval(timer);
       stopRealtime();
     };
