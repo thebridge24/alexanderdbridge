@@ -16,6 +16,7 @@ export type NotificationType =
   | "reminder"
   | "streak"
   | "milestone"
+  | "message"
   | "admin";
 
 export interface SendNotificationOptions {
