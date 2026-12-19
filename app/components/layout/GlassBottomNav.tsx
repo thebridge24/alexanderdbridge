@@ -124,7 +124,7 @@ export function GlassBottomNav({ items, className = "" }: GlassBottomNavProps) {
                   {item.badge && (
                     <span
                       aria-label="New"
-                      className="absolute -right-2 -top-1.5 z-10 size-3.5 rounded-full bg-red-500 shadow-[0_0_0_1.5px_rgba(0,0,0,0.9)]"
+                      className="absolute -right-1.5 -top-1 z-10 size-3 rounded-full bg-red-500 shadow-[0_0_0_1.5px_rgba(0,0,0,0.9)]"
                     />
                   )}
                   {item.avatarUrl ? (
