@@ -18,6 +18,9 @@ import {
   HiUser,
 } from "react-icons/hi";
 import { LuNotebookPen } from "react-icons/lu";
+import { usePathname } from "next/navigation";
+import { useNavBadges } from "@/app/components/layout/useNavBadges";
+import ReadTodayPrompt from "@/app/components/layout/ReadTodayPrompt";
 
 export default function GlobalAppWrapper({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -49,6 +52,12 @@ export default function GlobalAppWrapper({ children }: { children: React.ReactNo
     };
   }, []);
 
+  const pathname = usePathname();
+  const badges = useNavBadges(user?.id ?? null);
+  const unreadDevotional = badges.readToday === false;
+  const onDevotionalPage =
+    pathname === "/devotional" || /^\/devotional\/\d{4}-\d{2}-\d{2}/.test(pathname);
+
   const userAvatarUrl = user?.user_metadata?.avatar_url || null;
 
   const navItems: NavItemConfig[] = [
@@ -56,6 +65,7 @@ export default function GlobalAppWrapper({ children }: { children: React.ReactNo
       id: "chats",
       label: "Chats",
       href: "/devotional/chats",
+      badge: badges.chat,
       icon: (props) => <HiOutlineChat className={props?.className} />,
       activeIcon: (props) => <HiChat className={props?.className} />,
     },
@@ -70,6 +80,7 @@ export default function GlobalAppWrapper({ children }: { children: React.ReactNo
       id: "devotional",
       label: "Devotional",
       href: "/devotional",
+      badge: unreadDevotional,
       icon: (props) => <HiOutlineBookOpen className={props?.className} />,
       activeIcon: (props) => <HiBookOpen className={props?.className} />,
     },
@@ -85,6 +96,7 @@ export default function GlobalAppWrapper({ children }: { children: React.ReactNo
       label: "Profile",
       href: "/devotional/profile-settings",
       avatarUrl: userAvatarUrl,
+      badge: unreadDevotional || badges.needsSubscription,
       icon: (props) => <HiOutlineUser className={props?.className} />,
       activeIcon: (props) => <HiUser className={`${props?.className} text-primary`} />,
     },
@@ -95,6 +107,7 @@ export default function GlobalAppWrapper({ children }: { children: React.ReactNo
       {children}
       {/* Global Glass Bottom Navigation */}
       <GlassBottomNav items={navItems} />
+      <ReadTodayPrompt signedIn={!!user} readToday={badges.readToday} onDevotionalPage={onDevotionalPage} />
     </div>
   );
 }

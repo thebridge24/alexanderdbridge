@@ -13,6 +13,7 @@ export interface NavItemConfig {
   icon: React.ComponentType<{ className?: string; filled?: boolean }>;
   activeIcon?: React.ComponentType<{ className?: string; filled?: boolean }>;
   avatarUrl?: string | null; // Optional user avatar for account tab
+  badge?: boolean; // Red dot at the top right of the tab
 }
 
 interface GlassBottomNavProps {
@@ -118,8 +119,14 @@ export function GlassBottomNav({ items, className = "" }: GlassBottomNavProps) {
                 )}
 
                 <div
-                  className={`transition-transform duration-300 ${isActive ? "scale-110" : "group-hover:scale-105"}`}
+                  className={`relative transition-transform duration-300 ${isActive ? "scale-110" : "group-hover:scale-105"}`}
                 >
+                  {item.badge && (
+                    <span
+                      aria-label="New"
+                      className="absolute -right-1 -top-0.5 z-10 size-2.5 rounded-full bg-red-500 ring-2 ring-black"
+                    />
+                  )}
                   {item.avatarUrl ? (
                     <div
                       className={`size-6 rounded-full overflow-hidden border ${isActive ? "border-white" : "border-neutral-700"}`}
