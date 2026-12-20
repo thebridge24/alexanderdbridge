@@ -64,7 +64,7 @@ export default function GlobalAppWrapper({ children }: { children: React.ReactNo
     {
       id: "chats",
       label: "Chats",
-      href: "/devotional/chats",
+      href: "/devotional/chats/direct",
       badge: badges.chat,
       icon: (props) => <HiOutlineChat className={props?.className} />,
       activeIcon: (props) => <HiChat className={props?.className} />,
