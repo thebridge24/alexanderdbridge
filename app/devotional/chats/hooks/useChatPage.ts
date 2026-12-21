@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState, useCallback } from "react";
 
 import type { ChatSearchItem } from "../types/types";
@@ -20,9 +21,12 @@ import type {
     DirectConversationSummary,
 } from "../types/api";
 
-export default function useChatPage() {
+const roomPath = (roomId: string) => `/devotional/chats/${roomId}`;
+
+/** Chat lists and actions. Pass `activeRoomId` on a room page so its unread count stays correct. */
+export default function useChatPage(activeRoomId?: string) {
+    const router = useRouter();
     const [isSearchOpen, setIsSearchOpen] = useState(false);
-    const [selectedRoom, setSelectedRoom] = useState<ChatSearchItem | null>(null);
     const {
         conversations,
         messageRequests,
@@ -34,7 +38,7 @@ export default function useChatPage() {
         refreshInBackground,
         retry,
         status: dataStatus,
-    } = useConversationList(selectedRoom?.id);
+    } = useConversationList(activeRoomId);
 
     const items = useMemo(() => {
         const direct = conversations.filter(
@@ -70,10 +74,13 @@ export default function useChatPage() {
         };
     }, [conversations, currentUserId, messageRequests]);
 
-    const selectChat = useCallback((item: ChatSearchItem) => {
-        setSelectedRoom(item);
-        setIsSearchOpen(false);
-    }, []);
+    const selectChat = useCallback(
+        (item: ChatSearchItem) => {
+            setIsSearchOpen(false);
+            router.push(roomPath(item.id));
+        },
+        [router],
+    );
 
     const selectRoomById = useCallback(
         (roomId: string) => {
@@ -89,10 +96,10 @@ export default function useChatPage() {
 
     const onMessageRequestResolved = useCallback(
         (conversation: ChatConversationSummary | null) => {
-            setSelectedRoom(conversation ? toSearchItem(conversation, currentUserId) : null);
             refreshInBackground();
+            router.replace(conversation ? roomPath(conversation.id) : "/devotional/chats/direct");
         },
-        [refreshInBackground, currentUserId],
+        [refreshInBackground, router],
     );
 
     const onConversationRead = useCallback(
@@ -107,10 +114,10 @@ export default function useChatPage() {
         (result: ChatConversationSummary | { requestSent: true }) => {
             refreshInBackground();
             if (!("requestSent" in result)) {
-                setSelectedRoom(toSearchItem(result, currentUserId));
+                router.push(roomPath(result.id));
             }
         },
-        [refreshInBackground, currentUserId],
+        [refreshInBackground, router],
     );
 
     return {
@@ -119,8 +126,6 @@ export default function useChatPage() {
         isLoading,
         isSearchOpen,
         setIsSearchOpen,
-        selectedRoom,
-        setSelectedRoom,
         ...items,
         selectChat,
         selectRoomById,

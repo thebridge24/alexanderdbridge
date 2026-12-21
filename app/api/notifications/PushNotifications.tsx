@@ -21,7 +21,7 @@ export interface NotificationItem {
   body: string;
   timestamp: string;
   read: boolean;
-  type: "like" | "reply" | "comment" | "mention" | "reminder" | "streak" | "milestone" | "admin";
+  type: "like" | "reply" | "comment" | "mention" | "follow" | "message" | "reminder" | "streak" | "milestone" | "admin";
   link?: string;
   avatarUrl?: string;
 }
@@ -198,15 +198,16 @@ const promptDelayMs = 20000;
       // Live in-app delivery over the user's private Pusher Channels channel
       const pusher = getPusherClient();
       let channel: Channel | null = null;
+      let onNotification: ((n: any) => void) | null = null;
 
       if (pusher) {
         const channelName = `private-user-${userId}`;
         channel = pusher.subscribe(channelName);
-        channel.bind("notification", (n: any) => {
+        // The toast and sound are handled globally (GlobalNotifications); this only feeds the list.
+        onNotification = (n: any) => {
           if (!n?.id) return;
 
           const avatarUrl = n.avatar_url || n.avatarUrl || undefined;
-          displayBrowserNotification(n.title, n.body, n.link || undefined, n.type, false, avatarUrl);
 
           setNotifications((prev) =>
             prev.some((item) => item.id === n.id)
@@ -225,15 +226,14 @@ const promptDelayMs = 20000;
                   ...prev,
                 ],
           );
-        });
+        };
+        channel.bind("notification", onNotification);
       }
 
       return () => {
         mounted = false;
-        if (pusher && channel) {
-          channel.unbind("notification");
-          pusher.unsubscribe(channel.name);
-        }
+        // Only remove our own handler: the global listener owns the subscription itself
+        if (channel && onNotification) channel.unbind("notification", onNotification);
       };
     }, [userId, displayBrowserNotification]);
 

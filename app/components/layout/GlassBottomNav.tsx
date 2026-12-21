@@ -4,6 +4,7 @@
 import React, { useState, useRef } from "react";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
+import { NavBadgeDot } from "@/app/components/layout/NavBadgeDot";
 
 export interface NavItemConfig {
   id: string;
@@ -13,6 +14,7 @@ export interface NavItemConfig {
   icon: React.ComponentType<{ className?: string; filled?: boolean }>;
   activeIcon?: React.ComponentType<{ className?: string; filled?: boolean }>;
   avatarUrl?: string | null; // Optional user avatar for account tab
+  badge?: boolean; // Red dot at the top right of the tab
 }
 
 interface GlassBottomNavProps {
@@ -118,8 +120,9 @@ export function GlassBottomNav({ items, className = "" }: GlassBottomNavProps) {
                 )}
 
                 <div
-                  className={`transition-transform duration-300 ${isActive ? "scale-110" : "group-hover:scale-105"}`}
+                  className={`relative transition-transform duration-300 ${isActive ? "scale-110" : "group-hover:scale-105"}`}
                 >
+                  {item.badge && <NavBadgeDot />}
                   {item.avatarUrl ? (
                     <div
                       className={`size-6 rounded-full overflow-hidden border ${isActive ? "border-white" : "border-neutral-700"}`}

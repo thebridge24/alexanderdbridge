@@ -13,7 +13,6 @@ import {
     NewChat,
     ChatFab,
     Toaster,
-    ChatRoom,
     ChatList,
     GroupRow,
     StateView,
@@ -29,7 +28,7 @@ export default function Direct() {
     const startConversation = useStartConversation(page.onConversationStarted);
 
     return (
-        <div>
+        <div className="flex h-dvh flex-col overflow-hidden">
             <Toaster onDismiss={toaster.dismiss} toasts={toaster.toasts} />
 
             <Header
@@ -46,7 +45,7 @@ export default function Direct() {
                     description={page.error}
                 />
             ) : (
-                <>
+                <div className="flex-1 overflow-y-auto overscroll-y-contain pb-24">
                     <GroupRow
                         groups={page.groupTiles}
                         isLoading={page.isLoading}
@@ -61,7 +60,7 @@ export default function Direct() {
                         className="rounded-t-3xl border-t border-neutral-900"
                         emptyDescription="Your direct conversations will appear here."
                     />
-                </>
+                </div>
             )}
 
             <ChatFab type="direct" onAction={() => setIsNewOpen(true)} />
@@ -88,20 +87,6 @@ export default function Direct() {
                 placeholder="Search chats or groups..."
                 onClose={() => page.setIsSearchOpen(false)}
             />
-
-            {page.selectedRoom && (
-                <ChatRoom
-                    room={page.selectedRoom}
-                    key={page.selectedRoom.id}
-                    onNotifyError={toaster.error}
-                    onNotifySuccess={toaster.success}
-                    onMessageSent={page.refreshInBackground}
-                    onClose={() => page.setSelectedRoom(null)}
-                    onConversationRead={page.onConversationRead}
-                    participants={page.selectedRoom.participants}
-                    onMessageRequestResolved={page.onMessageRequestResolved}
-                />
-            )}
         </div>
     );
 }

@@ -9,3 +9,5 @@ export { default as useChatRealtime } from "./useChatRealtime";
 export { default as useMessageRequest } from "./useMessageRequest";
 export { default as useConversationRead } from "./useConversationRead";
 export { default as useStartConversation } from "./useStartConversation";
+export { useVisualViewport } from "./useVisualViewport";
+export { useLockPageScroll } from "./useLockPageScroll";
