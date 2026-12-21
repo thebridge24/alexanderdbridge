@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { timingSafeEqual } from "node:crypto";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
 import { sendNotification } from "@/lib/notifications/sender";
+import { isAuthorizedWebhook } from "@/lib/notifications/webhookAuth";
 import {
   buildMessagePreview,
   loadRecipientIds,
@@ -14,18 +14,8 @@ import {
  * Notifies everyone else in the conversation, in-app and by device push.
  * Secured by the CHAT_WEBHOOK_SECRET value sent in the x-webhook-secret header.
  */
-function isAuthorized(request: NextRequest): boolean {
-  const expected = process.env.CHAT_WEBHOOK_SECRET;
-  const received = request.headers.get("x-webhook-secret");
-  if (!expected || !received) return false;
-
-  const a = Buffer.from(received);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
 export async function POST(request: NextRequest) {
-  if (!isAuthorized(request)) {
+  if (!isAuthorizedWebhook(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -48,7 +38,7 @@ export async function POST(request: NextRequest) {
         type: "message",
         title: sender.name,
         body: buildMessagePreview(message.body),
-        link: "/devotional/chats",
+        link: `/devotional/chats/${message.conversation_id}`,
         avatarUrl: sender.avatarUrl,
         dedupeKey: `message:${message.id}:${userId}`,
         push: true,

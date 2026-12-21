@@ -19,6 +19,7 @@ import {
 } from "react-icons/hi";
 import { LuNotebookPen } from "react-icons/lu";
 import { usePathname } from "next/navigation";
+import { isChatRoomPath } from "@/lib/nav/routes";
 import { useNavBadges } from "@/app/components/layout/useNavBadges";
 import ReadTodayPrompt from "@/app/components/layout/ReadTodayPrompt";
 import GlobalNotifications from "@/app/components/notifications/GlobalNotifications";
@@ -107,7 +108,7 @@ export default function GlobalAppWrapper({ children }: { children: React.ReactNo
     <div className="min-h-screen bg-black text-white relative pb-12">
       {children}
       {/* Global Glass Bottom Navigation */}
-      <GlassBottomNav items={navItems} />
+      {!isChatRoomPath(pathname) && <GlassBottomNav items={navItems} />}
       <GlobalNotifications userId={user?.id ?? null} />
       <ReadTodayPrompt signedIn={!!user} readToday={badges.readToday} onDevotionalPage={onDevotionalPage} />
     </div>

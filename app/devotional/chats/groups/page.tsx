@@ -8,7 +8,6 @@ import {
     ChatFab,
     Toaster,
     NewGroup,
-    ChatRoom,
     ChatList,
     StateView,
     ChatSearch,
@@ -76,19 +75,6 @@ export default function Groups() {
                 onClose={() => page.setIsSearchOpen(false)}
                 items={page.searchItems.filter((item) => item.type === "group")}
             />
-
-            {page.selectedRoom && (
-                <ChatRoom
-                    room={page.selectedRoom}
-                    key={page.selectedRoom.id}
-                    onNotifyError={toaster.error}
-                    onNotifySuccess={toaster.success}
-                    onMessageSent={page.refreshInBackground}
-                    onClose={() => page.setSelectedRoom(null)}
-                    onConversationRead={page.onConversationRead}
-                    participants={page.selectedRoom.participants}
-                />
-            )}
         </div>
     );
 }

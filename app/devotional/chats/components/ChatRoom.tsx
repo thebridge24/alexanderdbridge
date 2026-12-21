@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useMemo, useCallback } from "react";
 
-import Drawer from "./Drawer";
 import ChatLayout from "./ChatLayout";
 import MessageList from "./MessageList";
 
@@ -92,11 +91,9 @@ export default function ChatRoom({
     );
 
     return (
-        <Drawer
-            onClose={onClose}
-            className="max-w-2xl"
-            isOpen={Boolean(room)}
-            ariaLabel={`${roomName} conversation`}
+        <section
+            aria-label={`${roomName} conversation`}
+            className="relative mx-auto flex h-full w-full max-w-2xl flex-col overflow-hidden bg-black"
         >
             <Image
                 fill
@@ -135,6 +132,6 @@ export default function ChatRoom({
                     messagesContainerRef={messagesContainerRef}
                 />
             </ChatLayout>
-        </Drawer>
+        </section>
     );
 }

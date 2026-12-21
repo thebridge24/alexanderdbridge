@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { hasUnreadChat, localDateKey, shouldPromptToday } from "../lib/nav/badges";
+import { isChatRoomPath } from "../lib/nav/routes";
 import { buildMessagePreview } from "../lib/notifications/chatMessage";
 
 test("unread chat: unread messages or a pending request aimed at me", () => {
@@ -32,4 +33,12 @@ test("message preview: fallback, trimming and truncation", () => {
   const long = buildMessagePreview("a".repeat(300));
   assert.equal(long.length, 120);
   assert.ok(long.endsWith("..."));
+});
+
+test("isChatRoomPath is true only on a single conversation page", () => {
+  assert.equal(isChatRoomPath("/devotional/chats/abc-123"), true);
+  assert.equal(isChatRoomPath("/devotional/chats/direct"), false);
+  assert.equal(isChatRoomPath("/devotional/chats/groups"), false);
+  assert.equal(isChatRoomPath("/devotional/chats"), false);
+  assert.equal(isChatRoomPath("/devotional/community"), false);
 });
