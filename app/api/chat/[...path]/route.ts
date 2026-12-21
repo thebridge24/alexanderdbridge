@@ -44,9 +44,7 @@ async function proxyChatRequest(
   const { path } = await params;
   const incomingUrl = new URL(request.url);
 
-  const targetUrl =
-    `${backendUrl}/${path.map(encodeURIComponent).join("/")}${incomingUrl.search}`;
-
+  const targetUrl = `${backendUrl}/api/chat/${path.map(encodeURIComponent).join("/")}${incomingUrl.search}`;
   console.log("[CHAT PROXY] Forwarding:", request.method, targetUrl);
 
   try {
