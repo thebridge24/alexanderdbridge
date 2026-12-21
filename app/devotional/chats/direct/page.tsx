@@ -111,7 +111,7 @@ export default function Direct() {
             {page.selectedRoom && (
                 <div
                     style={viewportStyle}
-                    className="fixed inset-x-0 z-50 flex flex-col overflow-hidden bg-black"
+                    className="fixed inset-x-0 z-[10000] flex flex-col overflow-hidden bg-black"
                 >
                     <ChatRoom
                         room={page.selectedRoom}
