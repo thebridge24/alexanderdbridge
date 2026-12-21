@@ -29,7 +29,7 @@ export default function Direct() {
     const startConversation = useStartConversation(page.onConversationStarted);
 
     return (
-        <div>
+        <div className="flex h-dvh flex-col overflow-hidden">
             <Toaster onDismiss={toaster.dismiss} toasts={toaster.toasts} />
 
             <Header
@@ -46,7 +46,7 @@ export default function Direct() {
                     description={page.error}
                 />
             ) : (
-                <>
+                <div className="flex-1 overflow-y-auto overscroll-y-contain pb-24">
                     <GroupRow
                         groups={page.groupTiles}
                         isLoading={page.isLoading}
@@ -61,7 +61,7 @@ export default function Direct() {
                         className="rounded-t-3xl border-t border-neutral-900"
                         emptyDescription="Your direct conversations will appear here."
                     />
-                </>
+                </div>
             )}
 
             <ChatFab type="direct" onAction={() => setIsNewOpen(true)} />
