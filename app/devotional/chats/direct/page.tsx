@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
     useToaster,
     useChatPage,
     useChatPeople,
+    useVisualViewport,
     useStartConversation,
 } from "../hooks";
 
@@ -25,8 +26,26 @@ export default function Direct() {
 
     const page = useChatPage();
     const toaster = useToaster();
+    const viewportStyle = useVisualViewport();
     const availablePeople = useChatPeople(isNewOpen);
     const startConversation = useStartConversation(page.onConversationStarted);
+
+    const isRoomOpen = Boolean(page.selectedRoom);
+
+    useEffect(() => {
+        if (!isRoomOpen) return;
+
+        const prevHtmlOverflow = document.documentElement.style.overflow;
+        const prevBodyOverflow = document.body.style.overflow;
+
+        document.documentElement.style.overflow = "hidden";
+        document.body.style.overflow = "hidden";
+
+        return () => {
+            document.documentElement.style.overflow = prevHtmlOverflow;
+            document.body.style.overflow = prevBodyOverflow;
+        };
+    }, [isRoomOpen]);
 
     return (
         <div className="flex h-dvh flex-col overflow-hidden">
@@ -90,17 +109,22 @@ export default function Direct() {
             />
 
             {page.selectedRoom && (
-                <ChatRoom
-                    room={page.selectedRoom}
-                    key={page.selectedRoom.id}
-                    onNotifyError={toaster.error}
-                    onNotifySuccess={toaster.success}
-                    onMessageSent={page.refreshInBackground}
-                    onClose={() => page.setSelectedRoom(null)}
-                    onConversationRead={page.onConversationRead}
-                    participants={page.selectedRoom.participants}
-                    onMessageRequestResolved={page.onMessageRequestResolved}
-                />
+                <div
+                    style={viewportStyle}
+                    className="fixed inset-x-0 z-50 flex flex-col overflow-hidden bg-black"
+                >
+                    <ChatRoom
+                        room={page.selectedRoom}
+                        key={page.selectedRoom.id}
+                        onNotifyError={toaster.error}
+                        onNotifySuccess={toaster.success}
+                        onMessageSent={page.refreshInBackground}
+                        onClose={() => page.setSelectedRoom(null)}
+                        onConversationRead={page.onConversationRead}
+                        participants={page.selectedRoom.participants}
+                        onMessageRequestResolved={page.onMessageRequestResolved}
+                    />
+                </div>
             )}
         </div>
     );
