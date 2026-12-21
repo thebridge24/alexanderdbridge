@@ -42,7 +42,6 @@ export default function ReadTodayPrompt({
   return (
     <div
       className="fixed inset-0 z-[9999990] flex items-end sm:items-center justify-center bg-black/60 px-4 pb-24 sm:pb-0"
-      onClick={close}
     >
       <div
         role="dialog"
@@ -57,21 +56,15 @@ export default function ReadTodayPrompt({
         <p className="mt-2 text-sm text-neutral-400">
           You haven&apos;t read today&apos;s devotional yet. Take a few minutes with God and keep your streak alive.
         </p>
-        <div className="mt-6 flex gap-3">
-          <button
-            type="button"
-            onClick={close}
-            className="h-12 flex-1 rounded-full bg-neutral-800 text-sm font-semibold text-white"
-          >
-            Later
-          </button>
+        <div className="mt-6 flex">
+          
           <button
             type="button"
             onClick={() => {
               close();
               router.push("/devotional");
             }}
-            className="h-12 flex-[1.4] rounded-full bg-red-600 text-sm font-bold text-white"
+            className="h-12 flex-[1.4] rounded-full bg-red-600 text-sm font-bold text-white w-full"
           >
             Read now
           </button>
