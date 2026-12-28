@@ -2,6 +2,8 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
+import { fetchAllPages } from "@/lib/supabase/fetchAllPages";
+import { listAllAuthUsers } from "@/lib/supabase/listAllAuthUsers";
 import { computeStreaks, countDaysByYear } from "@/lib/utils/streak";
 
 export async function GET(request: NextRequest) {
@@ -24,34 +26,19 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    // 2. Fetch all user streaks
-    const { data: streakRows, error: streakError } = await supabase
-      .from("user_streaks")
-      .select(
-        "user_id, current_streak, best_streak, last_visit_date, display_name, avatar_url, attendance_history, completed_devotionals, created_at",
-      );
+    // 2. Fetch all user streaks (paged: one select is capped at 1000 rows)
+    const streakRows = await fetchAllPages((from, to) =>
+      supabase
+        .from("user_streaks")
+        .select(
+          "user_id, current_streak, best_streak, last_visit_date, display_name, avatar_url, attendance_history, completed_devotionals, created_at",
+        )
+        .order("user_id")
+        .range(from, to),
+    );
 
-    if (streakError) {
-      console.error("Error loading user streaks:", streakError);
-
-      return NextResponse.json(
-        { error: streakError.message || "Failed to load streaks" },
-        { status: 500 },
-      );
-    }
-
-    // 3. Fetch auth users
-    const { data: authData, error: authError } =
-      await supabase.auth.admin.listUsers({
-        page: 1,
-        perPage: 1000,
-      });
-
-    if (authError) {
-      console.warn("Error listing auth users:", authError);
-    }
-
-    const authUsers = authData?.users || [];
+    // 3. Fetch every auth user, one page at a time
+    const authUsers = await listAllAuthUsers(supabase);
 
     // 4. Map auth users by ID
     const authMap = new Map<string, any>();
@@ -61,7 +48,7 @@ export async function GET(request: NextRequest) {
     });
 
     // 5. Map users who have streak records
-    const streaksMapped = (streakRows || []).map((streak) => {
+    const streaksMapped = streakRows.map((streak) => {
       const authUser = authMap.get(streak.user_id);
       const meta = authUser?.user_metadata || {};
 
@@ -97,7 +84,7 @@ export async function GET(request: NextRequest) {
     );
 
     // 6. Include auth users without streak records
-    const streakUserIds = new Set((streakRows || []).map((s) => s.user_id));
+    const streakUserIds = new Set(streakRows.map((s) => s.user_id));
 
     const uninitiatedAuthUsers = authUsers
       .filter((u) => !streakUserIds.has(u.id))
@@ -125,51 +112,37 @@ export async function GET(request: NextRequest) {
     // 7. Exclude the currently logged-in user
     const suggestedUsers = allUsers.filter((user) => user.id !== viewerId);
 
-    // 8. Fetch follower relationships for all suggested users
-    const userIds = suggestedUsers.map((user) => user.id);
-
-    const followersCountMap = new Map<string, number>();
-    let followingSet = new Set<string>();
-
-    if (userIds.length > 0) {
-      const [followersRes, followingRes] = await Promise.all([
-        // Count how many people follow each suggested user
+    // 8. Follower counts and who the viewer follows. Read in pages and matched in memory:
+    // passing every user id to .in() overflows the request URL limit.
+    const [followRows, viewerFollowing] = await Promise.all([
+      fetchAllPages((from, to) =>
         supabase
           .from("user_follows")
           .select("following_id")
-          .in("following_id", userIds),
-
-        // Check which suggested users the current user follows
-        viewerId
-          ? supabase
+          .order("following_id")
+          .order("follower_id")
+          .range(from, to),
+      ),
+      viewerId
+        ? fetchAllPages((from, to) =>
+            supabase
               .from("user_follows")
               .select("following_id")
               .eq("follower_id", viewerId)
-              .in("following_id", userIds)
-          : Promise.resolve({ data: [], error: null }),
-      ]);
+              .order("following_id")
+              .range(from, to),
+          )
+        : Promise.resolve([]),
+    ]);
 
-      if (followersRes.error) {
-        throw followersRes.error;
-      }
-
-      if (followingRes.error) {
-        throw followingRes.error;
-      }
-
-      // Build follower counts
-      (followersRes.data ?? []).forEach((row) => {
-        followersCountMap.set(
-          row.following_id,
-          (followersCountMap.get(row.following_id) ?? 0) + 1,
-        );
-      });
-
-      // Build list of users the current user follows
-      followingSet = new Set(
-        (followingRes.data ?? []).map((row) => row.following_id),
+    const followersCountMap = new Map<string, number>();
+    followRows.forEach((row) => {
+      followersCountMap.set(
+        row.following_id,
+        (followersCountMap.get(row.following_id) ?? 0) + 1,
       );
-    }
+    });
+    const followingSet = new Set(viewerFollowing.map((row) => row.following_id));
 
     // 9. Attach follower count and follow status to each user
     const enrichedUsers = suggestedUsers.map((user) => ({

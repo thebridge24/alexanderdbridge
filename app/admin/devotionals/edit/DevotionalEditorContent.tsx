@@ -10,6 +10,7 @@ import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import DevotionalArticle from "../../../components/DevotionalArticle";
 import { formatDate } from "@/lib/format-date";
+import { formatLocalDate } from "@/lib/utils/streak";
 import Preloader from "@/app/components/ui/Preloader";
 import { AudioRecordingStudio } from "@/app/components/audio/AudioRecordingStudio";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
@@ -26,7 +27,7 @@ export default function DevotionalEditorPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const dateParam =
-    searchParams.get("date") || new Date().toISOString().slice(0, 10);
+    searchParams.get("date") || formatLocalDate();
 
   const [activeTab, setActiveTab] = useState<"edit" | "preview">("edit");
   const [loading, setLoading] = useState(false);

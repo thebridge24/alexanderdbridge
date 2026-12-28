@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { assertSupabaseConfigured } from "@/lib/api/responses";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
 import { DEVOTIONALS_DATA, Devotional } from "@/app/data/devotionalData";
+import { fetchAllPages } from "@/lib/supabase/fetchAllPages";
 import { isValidDevotionalDate } from "@/lib/utils/date";
 
 export async function GET() {
@@ -13,12 +14,15 @@ export async function GET() {
 
   try {
     const supabase = createSupabaseAdmin();
-    const { data: dbDevotionals, error } = await supabase
-      .from("devotionals")
-      .select("*");
-
-    if (error) {
+    // Paged: a single select is capped at 1000 rows, which two years of devotionals would approach
+    const dbDevotionals = await fetchAllPages((from, to) =>
+      supabase.from("devotionals").select("*").order("date_string").range(from, to),
+    ).catch((error) => {
       console.error("Error fetching devotionals from DB:", error);
+      return null;
+    });
+
+    if (!dbDevotionals) {
       // Fall back to static data in case of DB error to keep the app functional
       return NextResponse.json({ devotionals: DEVOTIONALS_DATA });
     }
