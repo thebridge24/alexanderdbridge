@@ -54,6 +54,16 @@ export function computeStreaks(
   return { currentStreak: progress, bestStreak: progress, completedDates };
 }
 
+/** How many completed days fall in each calendar year, e.g. { "2026": 210, "2027": 12 }. */
+export function countDaysByYear(completedDates: string[]): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const date of completedDates) {
+    const year = date.slice(0, 4);
+    counts[year] = (counts[year] ?? 0) + 1;
+  }
+  return counts;
+}
+
 /** Current streak for many users at once (comments, visitors, likes...). */
 export async function getCurrentStreaks(
   supabase: SupabaseClient,

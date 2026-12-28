@@ -11,6 +11,11 @@ import { ChevronLeft } from "lucide-react";
 // Imports
 import VerifiedBadge from "@/app/components/VerifiedBadge";
 import FloatingVideoPlayer from "@/app/components/FloatingVideoPlayer";
+import {
+  scoreFor,
+  getLeaderboardPeriods,
+  type LeaderboardPeriod,
+} from "@/lib/utils/leaderboard";
 
 export interface UserAnalyticsItem {
   id: string;
@@ -20,6 +25,8 @@ export interface UserAnalyticsItem {
   currentStreak: number;
   verification_tier?: string | null;
   highestStreak: number;
+  /** Completed devotional days per calendar year, e.g. { "2027": 12 }. */
+  daysByYear?: Record<string, number>;
   lastActiveDate?: string;
   createdAt?: string;
   lastSignedIn?: string;
@@ -29,18 +36,11 @@ export default function LeaderboardPage() {
   const router = useRouter();
   const [users, setUsers] = useState<UserAnalyticsItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<"monthly" | "allTime">("monthly");
+  const currentYear = new Date().getFullYear();
+  const [period, setPeriod] = useState<LeaderboardPeriod>(currentYear);
 
-  // Dynamic Current Month Name Calculation (e.g. "October 2026")
-  const currentMonthName = useMemo(() => {
-    const now = new Date();
-    return now.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  }, []);
-
-  const currentMonthShort = useMemo(() => {
-    const now = new Date();
-    return now.toLocaleDateString("en-US", { month: "long" });
-  }, []);
+  // Current year first, then any earlier year that has activity, then All Time.
+  const periods = useMemo(() => getLeaderboardPeriods(users, currentYear), [users, currentYear]);
 
   useEffect(() => {
     // 30-Second Continuous Confetti (Reduced particle density)
@@ -102,10 +102,8 @@ export default function LeaderboardPage() {
   const sortedUsers = useMemo(() => {
     const copy = [...users];
     return copy.sort((a, b) => {
-      const streakA =
-        activeTab === "monthly" ? a.currentStreak || 0 : a.highestStreak || 0;
-      const streakB =
-        activeTab === "monthly" ? b.currentStreak || 0 : b.highestStreak || 0;
+      const streakA = scoreFor(a, period);
+      const streakB = scoreFor(b, period);
 
       if (streakB !== streakA) {
         return streakB - streakA; // Higher streak wins
@@ -129,7 +127,7 @@ export default function LeaderboardPage() {
 
       return createdA - createdB;
     });
-  }, [users, activeTab]);
+  }, [users, period]);
 
   // Split top 3 podium entries vs remaining list entries
   const top1 = sortedUsers[0];
@@ -183,33 +181,26 @@ export default function LeaderboardPage() {
           <p className="text-xs text-neutral-400">
             Top devotion champions for{" "}
             <span className="text-red-400 font-semibold">
-              {currentMonthName}
+              {period === "all" ? "all time" : period}
             </span>
           </p>
         </div>
 
-        {/* Dynamic Filter Toggle Switch */}
-        <div className="p-1 rounded-2xl bg-neutral-900 border border-neutral-800 flex items-center max-w-xs mx-auto mb-6">
-          <button
-            onClick={() => setActiveTab("monthly")}
-            className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition-all ${
-              activeTab === "monthly"
-                ? "bg-red-600 text-white shadow-lg shadow-red-600/30"
-                : "text-neutral-400 hover:text-white"
-            }`}
-          >
-            {currentMonthShort}
-          </button>
-          <button
-            onClick={() => setActiveTab("allTime")}
-            className={`flex-1 py-1.5 text-xs font-bold rounded-xl transition-all ${
-              activeTab === "allTime"
-                ? "bg-red-600 text-white shadow-lg shadow-red-600/30"
-                : "text-neutral-400 hover:text-white"
-            }`}
-          >
-            All Time
-          </button>
+        {/* Period switcher: each year, then All Time */}
+        <div className="p-1 rounded-2xl bg-neutral-900 border border-neutral-800 flex items-center max-w-xs mx-auto mb-6 overflow-x-auto">
+          {periods.map((item) => (
+            <button
+              key={item}
+              onClick={() => setPeriod(item)}
+              className={`flex-1 whitespace-nowrap px-3 py-1.5 text-xs font-bold rounded-xl transition-all ${
+                period === item
+                  ? "bg-red-600 text-white shadow-lg shadow-red-600/30"
+                  : "text-neutral-400 hover:text-white"
+              }`}
+            >
+              {item === "all" ? "All Time" : item}
+            </button>
+          ))}
         </div>
 
         {/* Podium Area */}
@@ -250,9 +241,7 @@ export default function LeaderboardPage() {
                     <div className="flex items-center gap-1 text-primary font-extrabold text-xs mt-0.5">
                       <FaFire className="size-3" />
                       <span>
-                        {activeTab === "monthly"
-                          ? top2.currentStreak || 0
-                          : top2.highestStreak || 0}
+                        {scoreFor(top2, period)}
                       </span>
                     </div>
                     <div className="w-full h-20 bg-linear-to-t from-neutral-900 to-slate-500/20 rounded-t-2xl border-t border-x border-slate-400/30 flex items-center justify-center text-2xl font-black text-slate-400/40 mt-2">
@@ -299,9 +288,7 @@ export default function LeaderboardPage() {
                     <div className="flex items-center gap-1 text-primary font-extrabold text-xs sm:text-sm mt-0.5">
                       <FaFire className="size-3.5" />
                       <span>
-                        {activeTab === "monthly"
-                          ? top1.currentStreak || 0
-                          : top1.highestStreak || 0}
+                        {scoreFor(top1, period)}
                       </span>
                     </div>
                     <div className="w-full h-28 bg-linear-to-t from-neutral-900 to-amber-500/20 rounded-t-2xl border-t border-x border-amber-400/40 flex items-center justify-center text-3xl font-black text-amber-400/40 mt-2">
@@ -345,9 +332,7 @@ export default function LeaderboardPage() {
                     <div className="flex items-center gap-1 text-primary font-extrabold text-xs mt-0.5">
                       <FaFire className="size-3" />
                       <span>
-                        {activeTab === "monthly"
-                          ? top3.currentStreak || 0
-                          : top3.highestStreak || 0}
+                        {scoreFor(top3, period)}
                       </span>
                     </div>
                     <div className="w-full h-14 bg-linear-to-t from-neutral-900 to-amber-800/20 rounded-t-2xl border-t border-x border-amber-700/30 flex items-center justify-center text-xl font-black text-amber-700/40 mt-2">
@@ -378,10 +363,7 @@ export default function LeaderboardPage() {
             <div className="divide-y divide-neutral-100">
               {listUsers.map((user, idx) => {
                 const rank = idx + 4;
-                const streakDisplay =
-                  activeTab === "monthly"
-                    ? user.currentStreak || 0
-                    : user.highestStreak || 0;
+                const streakDisplay = scoreFor(user, period);
 
                 return (
                   <motion.div

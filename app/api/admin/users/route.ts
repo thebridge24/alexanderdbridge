@@ -2,7 +2,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdmin } from "@/lib/supabase/server";
-import { computeStreaks } from "@/lib/utils/streak";
+import { computeStreaks, countDaysByYear } from "@/lib/utils/streak";
 
 export async function GET(request: NextRequest) {
   try {
@@ -84,6 +84,7 @@ export async function GET(request: NextRequest) {
   verification_tier: meta.verification_tier ?? null,
   currentStreak: computed.currentStreak,
   highestStreak: computed.bestStreak,
+  daysByYear: countDaysByYear(computed.completedDates),
   lastActiveDate: streak.last_visit_date || "",
   createdAt: streak.created_at || authUser?.created_at,
   lastSignedIn: authUser?.last_sign_in_at,
@@ -112,6 +113,7 @@ export async function GET(request: NextRequest) {
           banner_url: u.user_metadata?.banner_url || "",
           currentStreak: 0,
           highestStreak: 0,
+          daysByYear: {} as Record<string, number>,
           lastActiveDate: "",
           createdAt: u.created_at,
           lastSignedIn: u.last_sign_in_at,
