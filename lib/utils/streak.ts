@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { fetchInBatches } from "../supabase/fetchInBatches";
 
 export interface ComputedStreaks {
   currentStreak: number;
@@ -64,12 +65,17 @@ export async function getCurrentStreaks(
   const ids = Array.from(new Set(userIds.filter(Boolean)));
   if (ids.length === 0) return result;
 
-  const { data } = await supabase
-    .from("user_streaks")
-    .select("user_id, attendance_history, completed_devotionals")
-    .in("user_id", ids);
+  const rows = await fetchInBatches(ids, (batch) =>
+    supabase
+      .from("user_streaks")
+      .select("user_id, attendance_history, completed_devotionals")
+      .in("user_id", batch),
+  ).catch((error) => {
+    console.error("Failed to load streaks:", error);
+    return [];
+  });
 
-  for (const row of data ?? []) {
+  for (const row of rows) {
     result.set(
       row.user_id,
       computeStreaks(row.attendance_history, row.completed_devotionals, today).currentStreak,
