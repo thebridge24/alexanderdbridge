@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { BottomPanel } from "@/app/components/dates/BottomPanel";
+import { CalendarPicker } from "@/app/components/dates/CalendarPicker";
+import { parseDateKey, toDateKey } from "@/lib/dates/calendar";
 import { AttendanceRecord } from "@/lib/types/streak";
 import {
   IoCheckmark,
@@ -20,6 +23,15 @@ export default function StreakMiniCalendar({ attendanceHistory }: Props) {
   const [weekOffset, setWeekOffset] = useState(0); // 0 = current week, -1 = last week, etc.
   const [isExpanded, setIsExpanded] = useState(false);
   const [direction, setDirection] = useState<number>(0); // -1 for left/prev, 1 for right/next
+
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+
+  // Jump straight to the month of the chosen day
+  const showMonthOf = (dateKey: string) => {
+    setCurrentDate(parseDateKey(dateKey) ?? new Date());
+    setIsExpanded(true);
+    setIsPickerOpen(false);
+  };
 
   const today = new Date();
   const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(
@@ -107,9 +119,15 @@ export default function StreakMiniCalendar({ attendanceHistory }: Props) {
     <div className="w-full bg-neutral-900/60 border border-neutral-800/80 rounded-3xl p-4 shadow-xl backdrop-blur-sm transition-all overflow-hidden select-none">
       {/* Month Navigation Row */}
       <div className="flex items-center justify-between mb-3 px-1">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-400 font-mono">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setIsPickerOpen(true)}
+          className="flex cursor-pointer items-center gap-1 text-sm font-bold text-white"
+        >
           {monthName}
-        </h4>
+          <IoChevronDown className="h-3.5 w-3.5 text-neutral-400" />
+        </button>
 
         <div className="flex items-center gap-1.5">
           <button
@@ -156,6 +174,16 @@ export default function StreakMiniCalendar({ attendanceHistory }: Props) {
           </button>
         </div>
       </div>
+
+      <BottomPanel isOpen={isPickerOpen} onClose={() => setIsPickerOpen(false)} label="Choose a month">
+        <CalendarPicker
+          value={isExpanded ? toDateKey(currentDate) : todayStr}
+          max={todayStr}
+          onSelect={showMonthOf}
+          isDayMarked={(dateKey) => Boolean(attendanceHistory[dateKey]?.completed)}
+          markedLabel="Completed"
+        />
+      </BottomPanel>
 
       {/* Touch/Mouse Interactive Swipe Container */}
       <motion.div

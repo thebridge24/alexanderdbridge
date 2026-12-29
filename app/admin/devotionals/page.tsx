@@ -20,14 +20,15 @@ import { useRouter } from "next/navigation";
 import Preloader from "@/app/components/ui/Preloader";
 import { formatDate } from "@/lib/format-date";
 import { formatLocalDate } from "@/lib/utils/streak";
-import { getDevotionalYears, pickDefaultYear, type YearFilter } from "@/lib/utils/devotionalYears";
+import { PeriodPicker } from "@/app/components/dates/PeriodPicker";
+import { isInPeriod, type Period } from "@/lib/dates/period";
 
 export default function DevotionalsAdminPage() {
   const router = useRouter();
   const [devotionals, setDevotionals] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
-  const [yearChoice, setYearChoice] = useState<YearFilter | null>(null);
+  const [period, setPeriod] = useState<Period>({ kind: "all" });
   const [deletingDate, setDeletingDate] = useState<string | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [message, setMessage] = useState<{
@@ -92,12 +93,8 @@ export default function DevotionalsAdminPage() {
   const totalViews = devotionals.reduce((acc, d) => acc + (d.views || 0), 0);
   const totalLikes = devotionals.reduce((acc, d) => acc + (d.likes || 0), 0);
 
-  // Newest year first; defaults to the current year (or "all" if it has no entries yet)
-  const years = getDevotionalYears(devotionals);
-  const selectedYear = yearChoice ?? pickDefaultYear(years, new Date().getFullYear());
-
   const filteredDevotionals = devotionals
-    .filter((d) => selectedYear === "all" || d.dateString?.startsWith(selectedYear))
+    .filter((d) => isInPeriod(d.dateString, period))
     .filter(
     (d) =>
       (d.topic || "").toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -256,25 +253,7 @@ export default function DevotionalsAdminPage() {
         )}
       </AnimatePresence>
 
-      {/* Year filter */}
-      {years.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          {[...years, "all" as const].map((year) => (
-            <button
-              key={year}
-              type="button"
-              onClick={() => setYearChoice(year)}
-              className={`cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition-colors ${
-                selectedYear === year
-                  ? "bg-red-600 text-white"
-                  : "bg-neutral-900 text-neutral-400 hover:text-white"
-              }`}
-            >
-              {year === "all" ? "All years" : year}
-            </button>
-          ))}
-        </div>
-      )}
+      <PeriodPicker value={period} onChange={setPeriod} />
 
       {/* Search & Filter Bar */}
       <div className="flex items-center justify-between gap-4">

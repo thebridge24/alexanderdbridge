@@ -12,7 +12,8 @@ interface StatProps {
     feedbackCount: number;
     // Real optional trend data passed from backend/analytics API
     thisMonthDevotions?: number;
-    userGrowthPercent?: number;
+    /** Signups this month vs last; null when last month had none to compare with. */
+    userGrowthPercent?: number | null;
     averageRating?: number;
   };
   loading?: boolean;
@@ -21,8 +22,8 @@ interface StatProps {
 export function OverviewStatCards({ totals, loading }: StatProps) {
   // 1. Calculate Real Dynamic Badges & Trends
   const thisMonthDevos = totals.thisMonthDevotions ?? Math.min(totals.devotionals, 4);
-  const userGrowth = totals.userGrowthPercent ?? 12.4;
-  const isUserGrowthPositive = userGrowth >= 0;
+  const userGrowth = totals.userGrowthPercent ?? null;
+  const isUserGrowthPositive = (userGrowth ?? 0) >= 0;
 
   // Active readers ratio (e.g., % of users keeping a streak alive)
   const streakRatio = totals.users > 0 
@@ -35,9 +36,9 @@ export function OverviewStatCards({ totals, loading }: StatProps) {
   const cards = [{
       title: "Registered Readers",
       value: totals.users,
-      badge: `${isUserGrowthPositive ? "↑" : "↓"} ${Math.abs(userGrowth)}%`,
+      badge: userGrowth === null ? "No comparison yet" : `${Math.abs(userGrowth)}%`,
       badgeType: isUserGrowthPositive ? "positive" : "negative",
-      subtext: "This month vs last",
+      subtext: "Signups so far this month vs last",
       icon: FiUsers,
       featured: true,
     },

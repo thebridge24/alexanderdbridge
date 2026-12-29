@@ -6,7 +6,7 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoClose, IoChevronDown, IoCheckmark } from "react-icons/io5";
 import { FiTrendingDown } from "react-icons/fi";
-import { FormInput, FormTextarea } from "@/app/components/ui/FormInput";
+import { FormDate, FormInput, FormTextarea } from "@/app/components/ui/FormInput";
 import { Dropdown } from "@/app/components/ui/Dropdown";
 
 interface AddExpenseModalProps {
@@ -168,11 +168,10 @@ export default function AddExpenseModal({
               </div>
             </div>
 
-            <FormInput
+            <FormDate
               label="Date"
-              type="date"
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={setDate}
               required
             />
 

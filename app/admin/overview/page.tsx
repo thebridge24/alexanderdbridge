@@ -13,19 +13,24 @@ import AnalyticsSection, {
   DevotionalAnalyticsItem,
 } from "../../components/AnalyticsSection";
 import UserAnalyticsSection from "../../components/UserAnalyticsSection";
+import { toDateKey } from "@/lib/dates/calendar";
+import { getMonthlyGrowth } from "@/lib/dates/period";
 
 interface AdminUser {
+  createdAt?: string;
   currentStreak?: number | null;
 }
 
 export default function OverviewPage() {
   const [loading, setLoading] = useState(true);
+  const [usersFailed, setUsersFailed] = useState(false);
   const [totals, setTotals] = useState({
     devotionals: 0,
     users: 0,
     activeStreaks: 0,
     feedbackCount: 0,
     thisMonthDevotions: 0,
+    userGrowthPercent: null as number | null,
   });
 
   const [recentDevotionals, setRecentDevotionals] = useState<DevotionalItem[]>([]);
@@ -49,6 +54,7 @@ export default function OverviewPage() {
         ]);
 
         const devosData = devosRes && devosRes.ok ? await devosRes.json() : { devotionals: [] };
+        setUsersFailed(!usersRes?.ok);
         const usersData = usersRes && usersRes.ok ? await usersRes.json() : { users: [] };
         const surveysData = surveysRes && surveysRes.ok ? await surveysRes.json() : { submissions: [] };
         const analyticsDataJson = analyticsRes && analyticsRes.ok ? await analyticsRes.json() : { analytics: [] };
@@ -77,7 +83,7 @@ export default function OverviewPage() {
         // 3. Compute Active Streaks & This Month Devotions
         const activeStreaksCount = usersList.filter((u: AdminUser) => (u.currentStreak || 0) > 0).length;
         
-        const currentMonthPrefix = new Date().toISOString().slice(0, 7); // "YYYY-MM"
+        const currentMonthPrefix = toDateKey().slice(0, 7); // "YYYY-MM"
         const thisMonthDevosCount = devosList.filter((d: any) => 
           (d.dateString || "").startsWith(currentMonthPrefix)
         ).length;
@@ -88,6 +94,7 @@ export default function OverviewPage() {
           activeStreaks: activeStreaksCount,
           feedbackCount: surveysList.length,
           thisMonthDevotions: thisMonthDevosCount,
+          userGrowthPercent: getMonthlyGrowth(usersList.map((u: AdminUser) => u.createdAt)),
         });
 
         // 4. Update Analytics State for Charts
@@ -114,6 +121,12 @@ export default function OverviewPage() {
     <div className="space-y-8 pb-12">
       {/* 1. Welcome Greeting Header */}
       <WelcomeHeader />
+
+      {usersFailed && (
+        <p role="alert" className="rounded-2xl border border-red-900 bg-red-950/40 px-4 py-3 text-sm text-red-200">
+          Users could not be loaded, so the reader and streak numbers below are not real. Refresh the page to try again.
+        </p>
+      )}
       
       <div className="grid grid-cols-1 gap-4">
         {/* 2. Top Overview Stat Cards */}

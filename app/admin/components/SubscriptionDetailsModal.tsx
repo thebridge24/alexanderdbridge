@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { DateField } from "@/app/components/dates/DateField";
 import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiX, FiMail, FiTrash2, FiAward, FiCheckCircle, FiAlertCircle, FiEdit2 } from "react-icons/fi";
@@ -272,11 +273,11 @@ export default function SubscriptionDetailsModal({
                 </div>
                 <div>
                   <label className={labelClass}>Start Date</label>
-                  <input type="date" className={fieldClass} value={form.startDate} onChange={(e) => setForm({ ...form, startDate: e.target.value })} />
+                  <DateField className={fieldClass} value={form.startDate} onChange={(startDate) => setForm({ ...form, startDate })} />
                 </div>
                 <div className="col-span-2">
                   <label className={labelClass}>Expiry Date (reminders and the 3-day grace period count from this date)</label>
-                  <input type="date" className={fieldClass} value={form.expiryDate} onChange={(e) => setForm({ ...form, expiryDate: e.target.value })} />
+                  <DateField className={fieldClass} value={form.expiryDate} onChange={(expiryDate) => setForm({ ...form, expiryDate })} />
                 </div>
                 <div className="col-span-2">
                   <label className={labelClass}>Note (optional)</label>

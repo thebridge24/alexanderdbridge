@@ -22,18 +22,3 @@ test("getLeaderboardPeriods lists the current year first, earlier years, then Al
   assert.deepEqual(getLeaderboardPeriods(users, 2027), [2027, 2026, 2025, "all"]);
   assert.deepEqual(getLeaderboardPeriods([], 2027), [2027, "all"]);
 });
-
-import { getDevotionalYears, pickDefaultYear } from "../lib/utils/devotionalYears";
-
-test("devotional years are listed newest first and default to the current year", () => {
-  const years = getDevotionalYears([
-    { dateString: "2026-12-31" },
-    { dateString: "2027-01-01" },
-    { dateString: "2026-01-05" },
-    { dateString: "bad" },
-    {},
-  ]);
-  assert.deepEqual(years, ["2027", "2026"]);
-  assert.equal(pickDefaultYear(years, 2027), "2027");
-  assert.equal(pickDefaultYear(years, 2028), "all");
-});

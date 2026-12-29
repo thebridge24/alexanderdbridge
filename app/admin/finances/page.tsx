@@ -7,12 +7,11 @@ import {
   FiPieChart,
   FiPlus,
   FiCalendar,
-  FiFilter,
-  FiChevronDown,
 } from "react-icons/fi";
 import { DataTable, Column } from "../components/DataTable";
-import { Dropdown } from "@/app/components/ui/Dropdown";
 import { formatDate } from "@/lib/format-date";
+import { PeriodPicker } from "@/app/components/dates/PeriodPicker";
+import { isInPeriod, type Period } from "@/lib/dates/period";
 import AddIncomeModal from "../components/AddIncomeModal";
 import AddExpenseModal from "../components/AddExpenseModal";
 import FinanceChart from "../components/FinanceChart";
@@ -31,7 +30,6 @@ export interface FinanceRecord {
   source?: string;
 }
 
-type TimeFilterOption = "all" | "week" | "month" | "year" | "custom";
 
 export default function FinancesAdminPage() {
   const router = useRouter();
@@ -39,9 +37,7 @@ export default function FinancesAdminPage() {
   const [loading, setLoading] = useState(true);
 
   // Filters
-  const [timeFilter, setTimeFilter] = useState<TimeFilterOption>("all");
-  const [customStartDate, setCustomStartDate] = useState("");
-  const [customEndDate, setCustomEndDate] = useState("");
+  const [period, setPeriod] = useState<Period>({ kind: "all" });
 
   // Modals
   const [isIncomeModalOpen, setIsIncomeModalOpen] = useState(false);
@@ -66,41 +62,7 @@ export default function FinancesAdminPage() {
     fetchFinances();
   }, []);
 
-  const filterByDate = (dateStr: string) => {
-    if (timeFilter === "all") return true;
-    if (!dateStr) return false;
-    const itemDate = new Date(dateStr);
-    const now = new Date();
-
-    if (timeFilter === "month") {
-      return (
-        itemDate.getMonth() === now.getMonth() &&
-        itemDate.getFullYear() === now.getFullYear()
-      );
-    }
-    if (timeFilter === "year") {
-      return itemDate.getFullYear() === now.getFullYear();
-    }
-    if (timeFilter === "week") {
-      const startOfWeek = new Date(now);
-      startOfWeek.setDate(now.getDate() - now.getDay());
-      startOfWeek.setHours(0, 0, 0, 0);
-      const endOfWeek = new Date(startOfWeek);
-      endOfWeek.setDate(startOfWeek.getDate() + 6);
-      endOfWeek.setHours(23, 59, 59, 999);
-      return itemDate >= startOfWeek && itemDate <= endOfWeek;
-    }
-    if (timeFilter === "custom") {
-      if (!customStartDate && !customEndDate) return true;
-      const start = customStartDate ? new Date(customStartDate) : new Date(0);
-      const end = customEndDate ? new Date(customEndDate) : new Date(8640000000000000);
-      end.setHours(23, 59, 59, 999);
-      return itemDate >= start && itemDate <= end;
-    }
-    return true;
-  };
-
-  const filteredRecords = records.filter((r) => filterByDate(r.date));
+  const filteredRecords = records.filter((r) => isInPeriod(r.date, period));
 
   const totalIncome = filteredRecords
     .filter((r) => r.type === "income")
@@ -111,21 +73,6 @@ export default function FinancesAdminPage() {
     .reduce((acc, r) => acc + (Number(r.amount) || 0), 0);
 
   const netBalance = totalIncome - totalExpenses;
-
-  const getTimeFilterLabel = () => {
-    switch (timeFilter) {
-      case "week":
-        return "This Week (Sun+)";
-      case "month":
-        return "This Month";
-      case "year":
-        return "This Year";
-      case "custom":
-        return "Custom Range";
-      default:
-        return "All Time";
-    }
-  };
 
   const columns: Column<FinanceRecord>[] = [
     {
@@ -201,51 +148,7 @@ export default function FinancesAdminPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Dropdown
-            trigger={
-              <button
-                type="button"
-                className="flex items-center gap-2 px-4 py-3 rounded-full bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-200 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer"
-              >
-                <FiFilter className="text-primary size-3.5" />
-                <span>{getTimeFilterLabel()}</span>
-                <FiChevronDown className="size-3.5 text-neutral-400 ml-1" />
-              </button>
-            }
-          >
-            <div className="p-2 space-y-1 w-52">
-              <button
-                onClick={() => setTimeFilter("all")}
-                className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:bg-neutral-900"
-              >
-                All Time
-              </button>
-              <button
-                onClick={() => setTimeFilter("week")}
-                className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:bg-neutral-900"
-              >
-                This Week
-              </button>
-              <button
-                onClick={() => setTimeFilter("month")}
-                className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:bg-neutral-900"
-              >
-                This Month
-              </button>
-              <button
-                onClick={() => setTimeFilter("year")}
-                className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:bg-neutral-900"
-              >
-                This Year
-              </button>
-              <button
-                onClick={() => setTimeFilter("custom")}
-                className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-neutral-300 hover:bg-neutral-900"
-              >
-                Custom Range
-              </button>
-            </div>
-          </Dropdown>
+          <PeriodPicker value={period} onChange={setPeriod} />
 
           <button
             onClick={() => setIsIncomeModalOpen(true)}
@@ -264,37 +167,6 @@ export default function FinancesAdminPage() {
           </button>
         </div>
       </div>
-
-      {/* Custom Date Inputs Drawer */}
-      {timeFilter === "custom" && (
-        <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 flex flex-wrap items-center gap-4">
-          <span className="text-xs font-bold uppercase text-neutral-400 font-mono">
-            Custom Range:
-          </span>
-          <div className="flex items-center gap-2">
-            <label className="text-[10px] text-neutral-500 font-mono">
-              From:
-            </label>
-            <input
-              type="date"
-              value={customStartDate}
-              onChange={(e) => setCustomStartDate(e.target.value)}
-              className="bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-primary font-mono"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <label className="text-[10px] text-neutral-500 font-mono">
-              To:
-            </label>
-            <input
-              type="date"
-              value={customEndDate}
-              onChange={(e) => setCustomEndDate(e.target.value)}
-              className="bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-primary font-mono"
-            />
-          </div>
-        </div>
-      )}
 
       {/* Metrics Overview Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">

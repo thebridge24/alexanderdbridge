@@ -2,6 +2,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
+import { DateField } from "@/app/components/dates/DateField";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoArrowBack } from "react-icons/io5";
@@ -649,11 +650,11 @@ export default function AdminPage() {
                       <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
                         Publish Date
                       </label>
-                      <input
-                        type="date"
+                      <DateField
                         required
+                        label="Publish date"
                         value={dateString}
-                        onChange={(e) => setDateString(e.target.value)}
+                        onChange={setDateString}
                         className="w-full px-4 py-3 rounded-xl bg-neutral-950 border border-neutral-800 text-sm text-neutral-200 outline-none focus:border-primary/50 transition-colors"
                       />
                     </div>

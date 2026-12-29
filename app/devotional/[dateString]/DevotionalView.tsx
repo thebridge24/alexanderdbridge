@@ -3,7 +3,7 @@
 /* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, Variants } from "framer-motion";
 import { IoCheckmark } from "react-icons/io5";
 import { FaHeart, FaRegHeart, FaRegCommentDots } from "react-icons/fa6";
@@ -40,11 +40,17 @@ import BibleStudyCard from "./BibleStudyCard";
 import Preloader from "@/app/components/ui/Preloader";
 import VerificationCelebrationModal from "@/app/components/VerificationCelebrationModal";
 import { haptic } from "@/lib/haptics";
+import { DevotionalDatePicker } from "@/app/components/dates/DevotionalDatePicker";
+import { MONTH_NAMES, monthOf, parseDateKey } from "@/lib/dates/calendar";
+import { pickDevotional, startsNewMonth } from "@/lib/dates/devotionals";
 import { SubscriptionNudge } from "@/app/components/subscription/SubscriptionNudge";
 import { AudioDevotionalScreen } from "@/app/components/audio/AudioDevotionalScreen";
 import { WrappedTrigger } from "@/app/components/wrapped/WrappedTrigger";
 
 type IntroStage = "logo" | "day" | "theme" | "done";
+
+// The intro plays when the app opens. Moving to another date goes straight to the devotional.
+let hasPlayedIntro = false;
 
 // Framer Motion Animation Kinematics Configuration
 const screenVariants: Variants = {
@@ -311,7 +317,7 @@ export default function DevotionalView({ devotional }: { devotional: any }) {
     useState<boolean>(false);
 
   // Preloader & Interaction states
-  const [introStage, setIntroStage] = useState<IntroStage>("logo");
+  const [introStage, setIntroStage] = useState<IntroStage>(hasPlayedIntro ? "done" : "logo");
   const [copied, setCopied] = useState<boolean>(false);
 
   const [isCelebrationOpen, setIsCelebrationOpen] = useState(false);
@@ -378,9 +384,13 @@ export default function DevotionalView({ devotional }: { devotional: any }) {
 
   // Preloader Stage Controls
   useEffect(() => {
+    if (hasPlayedIntro) return;
     const timer1 = setTimeout(() => setIntroStage("day"), 1800);
     const timer2 = setTimeout(() => setIntroStage("theme"), 4000);
-    const timer3 = setTimeout(() => setIntroStage("done"), 7000);
+    const timer3 = setTimeout(() => {
+      hasPlayedIntro = true;
+      setIntroStage("done");
+    }, 7000);
 
     return () => {
       clearTimeout(timer1);
@@ -419,8 +429,7 @@ export default function DevotionalView({ devotional }: { devotional: any }) {
     if (devotionalsList.length === 0) return;
 
     const targetDate = urlDateString || formattedToday;
-    const matched = devotionalsList.find((d) => d.dateString === targetDate);
-    const activeEntry = matched || devotionalsList[devotionalsList.length - 1];
+    const activeEntry = pickDevotional(devotionalsList, targetDate, formattedToday);
 
     if (
       activeEntry &&
@@ -574,18 +583,15 @@ export default function DevotionalView({ devotional }: { devotional: any }) {
   }, [currentDevotional, user]);
 
   useEffect(() => {
-    if (currentDevotional && scrollContainerRef.current) {
-      const activeEl = scrollContainerRef.current.querySelector(
-        `[data-date="${currentDevotional.dateString}"]`,
-      );
-      if (activeEl) {
-        activeEl.scrollIntoView({
-          behavior: "smooth",
-          inline: "center",
-          block: "nearest",
-        });
-      }
-    }
+    const strip = scrollContainerRef.current;
+    const selected = strip?.querySelector<HTMLElement>(`[data-date="${currentDevotional?.dateString}"]`);
+    if (!strip || !selected) return;
+
+    // Land on the chosen day at once; animating past months of days is slow
+    strip.scrollTo({
+      left: selected.offsetLeft - strip.offsetLeft - (strip.clientWidth - selected.clientWidth) / 2,
+      behavior: "instant",
+    });
   }, [currentDevotional]);
 
   const handleLikeToggle = async (): Promise<void> => {
@@ -1020,13 +1026,25 @@ export default function DevotionalView({ devotional }: { devotional: any }) {
       // Use your existing comments refresh function here if available.
     }
   };
+  const openDevotional = (dateStr: string) => {
+    router.push(`/devotional/${dateStr}`);
+    setTimeout(() => window.scrollTo({ top: 0, behavior: "smooth" }), 500);
+  };
+
+  /** "January 2027" for the first devotional of each month, so the strip reads across years. */
+  const getMonthHeading = (index: number) => {
+    if (!startsNewMonth(devotionalsList, index)) return null;
+    const { year, month } = monthOf(parseDateKey(devotionalsList[index].dateString) ?? new Date());
+    return { month: MONTH_NAMES[month].slice(0, 3), year };
+  };
+
   const isFutureDate = (dateStr: string) => {
     if (!todayDateString) return false;
     return dateStr > todayDateString;
   };
 
   const getDayLabel = (dateStr: string) => {
-    const d = new Date(dateStr);
+    const d = parseDateKey(dateStr) ?? new Date(dateStr);
     return d.toLocaleDateString("en-US", { weekday: "short" });
   };
 
@@ -1291,29 +1309,35 @@ export default function DevotionalView({ devotional }: { devotional: any }) {
       <div className="w-full max-w-xl mx-auto px-6 pt-24 pb-28 relative z-10">
         <div className="w-full mx-auto relative z-10">
           <div className="w-full mb-4 relative z-50">
+            <DevotionalDatePicker
+              value={currentDevotional.dateString}
+              today={todayDateString}
+              dates={devotionalsList.map((item) => item.dateString)}
+              isRead={(dateKey) => Boolean(streakData?.attendanceHistory?.[dateKey]?.completed)}
+              onSelect={openDevotional}
+            />
             <div
               ref={scrollContainerRef}
               className="w-full flex gap-2.5 overflow-x-auto no-scrollbar py-2 px-1 snap-x scroll-smooth"
             >
-              {devotionalsList.map((item) => {
+              {devotionalsList.map((item, index) => {
                 const isSelected =
                   item.dateString === currentDevotional.dateString;
                 const isFuture = isFutureDate(item.dateString);
+                const heading = getMonthHeading(index);
 
                 return (
+                  <Fragment key={item.dateString}>
+                  {heading && (
+                    <div className="flex shrink-0 flex-col items-center justify-center px-1.5 text-center text-neutral-400">
+                      <span className="text-sm font-bold">{heading.month}</span>
+                      <span className="text-xs tabular-nums">{heading.year}</span>
+                    </div>
+                  )}
                   <button
-                    key={item.dateString}
                     data-date={item.dateString}
                     disabled={isFuture}
-                    onClick={() => {
-                      router.push(`/devotional/${item.dateString}`);
-                      setTimeout(() => {
-                        window.scrollTo({
-                          top: 0,
-                          behavior: "smooth",
-                        });
-                      }, 500);
-                    }}
+                    onClick={() => openDevotional(item.dateString)}
                     className={`flex flex-col cursor-pointer items-center shrink-0 w-14 snap-center rounded-2xl border transition-all duration-300 group
                     ${isFuture ? "opacity-20 border-transparent pointer-events-none" : ""}
                     ${
@@ -1339,6 +1363,7 @@ export default function DevotionalView({ devotional }: { devotional: any }) {
                       {getDayNumber(item.dateString)}
                     </div>
                   </button>
+                  </Fragment>
                 );
               })}
             </div>

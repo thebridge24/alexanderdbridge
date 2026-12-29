@@ -2,6 +2,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
+import { DateField } from "@/app/components/dates/DateField";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoArrowBack, IoMic } from "react-icons/io5";
@@ -51,6 +52,7 @@ export default function DevotionalEditorPage() {
 
   // Form States
   const [dateString, setDateString] = useState(dateParam);
+  const [takenDates, setTakenDates] = useState<Set<string>>(new Set());
   const [dayNumber, setDayNumber] = useState("1");
   const [displayDate, setDisplayDate] = useState("");
   const [topic, setTopic] = useState("");
@@ -102,6 +104,16 @@ export default function DevotionalEditorPage() {
       }
     }
   }, [dateString]);
+
+  // Days already written, so the calendar shows which dates are still free
+  useEffect(() => {
+    fetch("/api/devotionals")
+      .then((res) => (res.ok ? res.json() : { devotionals: [] }))
+      .then((data) =>
+        setTakenDates(new Set((data.devotionals ?? []).map((d: { dateString: string }) => d.dateString))),
+      )
+      .catch((err) => console.error("Error loading devotional dates:", err));
+  }, []);
 
   // Fetch devotional if editing existing date, or pre-populate sequential day number
   useEffect(() => {
@@ -670,11 +682,13 @@ const applyParsedDevotional = (rawInput: string) => {
                 <label className="block text-xs font-bold uppercase tracking-wider text-neutral-400 mb-2">
                   Publish Date
                 </label>
-                <input
-                  type="date"
+                <DateField
                   required
+                  label="Publish date"
                   value={dateString}
-                  onChange={(e) => setDateString(e.target.value)}
+                  onChange={setDateString}
+                  isDayMarked={(dateKey) => takenDates.has(dateKey)}
+                  markedLabel="Already has a devotional"
                   className="w-full bg-transparent text-sm text-white pb-2 border-b border-white/15 focus:border-primary outline-none transition-colors font-mono"
                 />
               </div>

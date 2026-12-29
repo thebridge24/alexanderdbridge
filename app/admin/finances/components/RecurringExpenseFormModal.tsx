@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { IoClose, IoChevronDown, IoCheckmark } from "react-icons/io5";
 import { FiRepeat } from "react-icons/fi";
-import { FormInput, FormTextarea } from "@/app/components/ui/FormInput";
+import { FormDate, FormInput, FormTextarea } from "@/app/components/ui/FormInput";
 import { Dropdown } from "@/app/components/ui/Dropdown";
 import {
   RecurringExpenseConfig,
@@ -318,11 +318,10 @@ export default function RecurringExpenseFormModal({
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <FormInput
+              <FormDate
                 label="Next Due Date"
-                type="date"
                 value={nextDueDate}
-                onChange={(e) => setNextDueDate(e.target.value)}
+                onChange={setNextDueDate}
                 required
               />
 

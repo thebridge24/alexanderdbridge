@@ -11,8 +11,6 @@ import {
   FiUsers,
   FiAward,
   FiCalendar,
-  FiChevronDown,
-  FiFilter,
   FiTrendingUp,
   FiClock,
 } from "react-icons/fi";
@@ -21,7 +19,8 @@ import SubscriptionDetailsModal from "../components/SubscriptionDetailsModal";
 import AddSubscriptionModal from "../components/AddSubscriptionModal";
 import { VerifiedBadge } from "@/app/components/VerifiedBadge";
 import { formatDate } from "@/lib/format-date";
-import { Dropdown } from "@/app/components/ui/Dropdown";
+import { PeriodPicker } from "@/app/components/dates/PeriodPicker";
+import { getPeriodLabel, isInPeriod, type Period } from "@/lib/dates/period";
 import { RefreshCcw } from "lucide-react";
 
 export interface SubscriptionRecord {
@@ -50,7 +49,6 @@ export interface SubscriptionRecord {
   createdAt: string;
 }
 
-type TimeFilterOption = "all" | "week" | "month" | "year" | "custom";
 
 export default function SubscriptionsAdminPage() {
   const [subscriptions, setSubscriptions] = useState<SubscriptionRecord[]>([]);
@@ -60,9 +58,7 @@ export default function SubscriptionsAdminPage() {
   const [searchQuery, setSearchQuery] = useState("");
 
   // Time Filter State
-  const [timeFilter, setTimeFilter] = useState<TimeFilterOption>("all");
-  const [customStartDate, setCustomStartDate] = useState("");
-  const [customEndDate, setCustomEndDate] = useState("");
+  const [period, setPeriod] = useState<Period>({ kind: "all" });
 
   // Modals state
   const [selectedSub, setSelectedSub] = useState<SubscriptionRecord | null>(null);
@@ -111,50 +107,6 @@ export default function SubscriptionsAdminPage() {
     }
   };
 
-  // Date Range Filtering Logic
-  const filterByDate = (dateStr: string) => {
-    if (timeFilter === "all") return true;
-    if (!dateStr) return false;
-
-    const itemDate = new Date(dateStr);
-    const now = new Date();
-
-    if (timeFilter === "month") {
-      return (
-        itemDate.getMonth() === now.getMonth() &&
-        itemDate.getFullYear() === now.getFullYear()
-      );
-    }
-
-    if (timeFilter === "year") {
-      return itemDate.getFullYear() === now.getFullYear();
-    }
-
-    if (timeFilter === "week") {
-      // Week starts from Sunday
-      const startOfWeek = new Date(now);
-      const day = now.getDay(); // 0 is Sunday
-      startOfWeek.setDate(now.getDate() - day);
-      startOfWeek.setHours(0, 0, 0, 0);
-
-      const endOfWeek = new Date(startOfWeek);
-      endOfWeek.setDate(startOfWeek.getDate() + 6);
-      endOfWeek.setHours(23, 59, 59, 999);
-
-      return itemDate >= startOfWeek && itemDate <= endOfWeek;
-    }
-
-    if (timeFilter === "custom") {
-      if (!customStartDate && !customEndDate) return true;
-      const start = customStartDate ? new Date(customStartDate) : new Date(0);
-      const end = customEndDate ? new Date(customEndDate) : new Date(8640000000000000);
-      end.setHours(23, 59, 59, 999);
-      return itemDate >= start && itemDate <= end;
-    }
-
-    return true;
-  };
-
   // Filter subscriptions based on search query & selected date range
   const filteredSubscriptions = subscriptions.filter((s) => {
     const matchesSearch =
@@ -163,7 +115,7 @@ export default function SubscriptionsAdminPage() {
       s.planName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       s.paymentMethod.toLowerCase().includes(searchQuery.toLowerCase());
 
-    const matchesDate = filterByDate(s.startDate || s.createdAt);
+    const matchesDate = isInPeriod(s.startDate || s.createdAt, period);
 
     return matchesSearch && matchesDate;
   });
@@ -207,17 +159,6 @@ export default function SubscriptionsAdminPage() {
     totalUsers > 0
       ? ((uniqueSubscribedUsers / totalUsers) * 100).toFixed(1)
       : "0.0";
-
-  // Label helper for active filter display
-  const getTimeFilterLabel = () => {
-    switch (timeFilter) {
-      case "week": return "This Week (Sun+)";
-      case "month": return "This Month";
-      case "year": return "This Year";
-      case "custom": return "Custom Range";
-      default: return "All Time";
-    }
-  };
 
   // Define Columns for the shared DataTable component
   const columns: Column<SubscriptionRecord>[] = [
@@ -343,63 +284,7 @@ export default function SubscriptionsAdminPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center justify-between gap-2 w-full md:w-auto">
-            {/* Reusable Custom Dropdown Selector Filter */}
-            <Dropdown
-              className=""
-              trigger={
-                <button
-                  type="button"
-                  className="flex items-center gap-2 px-4 py-3 rounded-full bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-200 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer w-full"
-                >
-                  <FiFilter className="text-primary size-3.5" />
-                  <span>{getTimeFilterLabel()}</span>
-                  <FiChevronDown className="size-3.5 text-neutral-400 ml-1" />
-                </button>
-              }
-            >
-              <div className="p-2 space-y-1 w-52">
-                <button
-                  onClick={() => setTimeFilter("all")}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                    timeFilter === "all" ? "bg-red-600 text-white" : "text-neutral-300 hover:bg-neutral-900"
-                  }`}
-                >
-                  All Time
-                </button>
-                <button
-                  onClick={() => setTimeFilter("week")}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                    timeFilter === "week" ? "bg-red-600 text-white" : "text-neutral-300 hover:bg-neutral-900"
-                  }`}
-                >
-                  This Week (Sun - Sat)
-                </button>
-                <button
-                  onClick={() => setTimeFilter("month")}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                    timeFilter === "month" ? "bg-red-600 text-white" : "text-neutral-300 hover:bg-neutral-900"
-                  }`}
-                >
-                  This Month
-                </button>
-                <button
-                  onClick={() => setTimeFilter("year")}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                    timeFilter === "year" ? "bg-red-600 text-white" : "text-neutral-300 hover:bg-neutral-900"
-                  }`}
-                >
-                  This Year
-                </button>
-                <button
-                  onClick={() => setTimeFilter("custom")}
-                  className={`w-full text-left px-3 py-2 rounded-xl text-xs font-semibold transition-colors ${
-                    timeFilter === "custom" ? "bg-red-600 text-white" : "text-neutral-300 hover:bg-neutral-900"
-                  }`}
-                >
-                  Custom Range
-                </button>
-              </div>
-            </Dropdown>
+            <PeriodPicker value={period} onChange={setPeriod} />
 
             <button
               onClick={handleSyncPayments}
@@ -423,38 +308,13 @@ export default function SubscriptionsAdminPage() {
         </div>
       </div>
 
-      {/* Custom Date Inputs Drawer (Visible only if 'custom' filter is selected) */}
-      {timeFilter === "custom" && (
-        <div className="p-4 rounded-2xl bg-neutral-950 border border-neutral-800 flex flex-wrap items-center gap-4">
-          <span className="text-xs font-bold uppercase text-neutral-400 font-mono">Custom Range:</span>
-          <div className="flex items-center gap-2">
-            <label className="text-[10px] text-neutral-500 font-mono">From:</label>
-            <input
-              type="date"
-              value={customStartDate}
-              onChange={(e) => setCustomStartDate(e.target.value)}
-              className="bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-primary font-mono"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <label className="text-[10px] text-neutral-500 font-mono">To:</label>
-            <input
-              type="date"
-              value={customEndDate}
-              onChange={(e) => setCustomEndDate(e.target.value)}
-              className="bg-neutral-900 border border-neutral-800 rounded-xl px-3 py-1.5 text-xs text-white outline-none focus:border-primary font-mono"
-            />
-          </div>
-        </div>
-      )}
-
       {/* Subscription Overview Cards (Dynamically computed from filtered results) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {/* Card A: Total Revenue */}
         <div className="p-6 rounded-3xl bg-neutral-950 border border-white/15 flex flex-col justify-between space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-neutral-400 uppercase tracking-wider">
-              Total Revenue ({getTimeFilterLabel()})
+              Total Revenue ({getPeriodLabel(period)})
             </span>
             <div className="p-2.5 rounded-2xl bg-emerald-950/30 text-emerald-400 border border-emerald-800/40">
               <FiDollarSign size={18} />
