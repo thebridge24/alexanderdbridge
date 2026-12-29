@@ -1,3 +1,4 @@
+import { fetchInBatches } from '@/lib/supabase/fetchInBatches';
 import { NextRequest, NextResponse } from 'next/server';
 import { getCurrentStreaks } from '@/lib/utils/streak';
 import { isSupabaseConfigured, createSupabaseAdmin } from '@/lib/supabase/server';
@@ -29,19 +30,22 @@ export async function GET(_request: NextRequest, context: RouteContext) {
 
   if (userIds.length > 0) {
     // 1. Fetch verification tiers
-    const { data: subs } = await supabase
-      .from('user_subscriptions')
-      .select('user_id, verification_tier')
-      .in('user_id', userIds)
-      .eq('status', 'active');
+    const subs = await fetchInBatches(userIds, (batch) =>
+      supabase
+        .from('user_subscriptions')
+        .select('user_id, verification_tier')
+        .in('user_id', batch)
+        .eq('status', 'active'),
+    ).catch((error) => {
+      console.error('Failed to load visitor tiers:', error);
+      return [];
+    });
 
-    if (subs) {
-      subs.forEach((s) => {
-        if (s.user_id && s.verification_tier) {
-          subMap.set(s.user_id, s.verification_tier);
-        }
-      });
-    }
+    subs.forEach((s) => {
+      if (s.user_id && s.verification_tier) {
+        subMap.set(s.user_id, s.verification_tier);
+      }
+    });
 
     // 2. Fetch user streaks from your streak table (e.g. user_streaks / streaks)
     // Adjust table name if your schema uses something else (e.g., 'user_streaks')
