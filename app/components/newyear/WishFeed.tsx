@@ -29,7 +29,7 @@ export function WishFeed({ wishes }: { wishes: Wish[] }) {
     <div
       ref={scrollerRef}
       onScroll={handleScroll}
-      className="h-56 w-full overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_20%)] [scrollbar-width:none]"
+      className="h-44 w-full overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_20%)] [scrollbar-width:none]"
     >
       {/* min-h-full with justify-end keeps a few wishes at the bottom and still lets many scroll */}
       <ul aria-live="polite" aria-label="Live wishes" className="flex min-h-full flex-col items-start justify-end gap-2 pt-10">
@@ -38,7 +38,7 @@ export function WishFeed({ wishes }: { wishes: Wish[] }) {
             key={wish.id}
             initial={{ opacity: 0, y: 40, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            className="flex max-w-[85%] shrink-0 items-start gap-2 rounded-2xl bg-black/55 py-2 pl-2 pr-3 backdrop-blur-md"
+            className="flex max-w-[85%] shrink-0 items-start gap-2 rounded-2xl border border-white/10 bg-white/10 py-2 pl-2 pr-3 shadow-lg shadow-black/40 backdrop-blur-xl"
           >
             {wish.avatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element -- avatars come from many hosts

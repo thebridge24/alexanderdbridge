@@ -47,7 +47,7 @@ export function WishBar({ onSend }: { onSend: (body: string) => Promise<string |
             key={wish}
             type="button"
             onClick={() => send(wish)}
-            className="shrink-0 cursor-pointer rounded-full border border-white/15 bg-black/50 px-3 py-1.5 text-xs font-semibold"
+            className="shrink-0 cursor-pointer rounded-full border border-white/10 bg-white/10 px-3 py-1.5 backdrop-blur-xl text-xs font-semibold"
           >
             {wish}
           </button>
@@ -61,7 +61,7 @@ export function WishBar({ onSend }: { onSend: (body: string) => Promise<string |
           maxLength={WISH_MAX_LENGTH}
           aria-label="Your wish"
           placeholder="Send a New Year wish..."
-          className="h-12 min-w-0 flex-1 rounded-full border border-white/20 bg-black/60 px-4 text-base text-white outline-none backdrop-blur-md placeholder:text-neutral-400 focus:border-amber-200"
+          className="h-12 min-w-0 flex-1 rounded-full border border-white/10 bg-white/10 px-4 shadow-lg shadow-black/40 backdrop-blur-xl text-base text-white outline-none backdrop-blur-md placeholder:text-neutral-400 focus:border-amber-200"
         />
         <button type="submit" disabled={!text.trim() || sending} aria-label="Send wish" className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-full bg-red-600 disabled:opacity-50">
           <FiSend size={18} />
