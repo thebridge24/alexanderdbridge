@@ -26,7 +26,7 @@ export function NewYearExperience() {
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-black/60" />
       <Skyline />
 
-      <div className="relative z-10 flex w-full max-w-md flex-1 flex-col items-center px-5 pb-4 pt-5">
+      <div className="relative z-10 flex w-full max-w-md flex-1 flex-col items-center px-5 pb-64 pt-5">
         <Link href="/devotional" aria-label="Back to devotional" className="grid size-11 place-items-center self-start rounded-full bg-white/10">
           <FiArrowLeft size={18} />
         </Link>
@@ -50,10 +50,14 @@ export function NewYearExperience() {
 
         <div className="mt-auto w-full pt-3">
           <WishFeed wishes={wishes} />
-          <div className="mt-3">
-            <GoogleJoin />
-            <WishBar onSend={send} />
-          </div>
+        </div>
+      </div>
+
+      {/* Pinned to the bottom of the screen on a black fade, so the box is always in reach */}
+      <div className="fixed inset-x-0 bottom-0 z-20 bg-gradient-to-t from-black via-black/95 to-transparent px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-10">
+        <div className="mx-auto w-full max-w-md">
+          <GoogleJoin />
+          <WishBar onSend={send} />
         </div>
       </div>
     </main>
