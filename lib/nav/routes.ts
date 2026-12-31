@@ -11,3 +11,8 @@ export function isChatRoomPath(pathname: string): boolean {
     !CHAT_LIST_SEGMENTS.has(segment)
   );
 }
+
+/** Full-screen pages where the bottom nav would cover the design or the input. */
+export function hidesBottomNav(pathname: string): boolean {
+  return pathname === "/new-year" || isChatRoomPath(pathname);
+}

@@ -1,58 +1,153 @@
 "use client";
 
-const BURSTS = [
-  { left: "18%", top: "24%", color: "#ff3b3b", delay: "0s" },
-  { left: "74%", top: "18%", color: "#ffd166", delay: "1.2s" },
-  { left: "50%", top: "10%", color: "#f8fafc", delay: "2.4s" },
-  { left: "82%", top: "44%", color: "#ff7a7a", delay: "3.4s" },
-  { left: "14%", top: "52%", color: "#fde68a", delay: "4.4s" },
-  { left: "60%", top: "34%", color: "#ff3b3b", delay: "5.4s" },
-];
+import { useEffect, useRef } from "react";
 
-const SPARKS = 16;
+const COLORS = ["#ff3b30", "#ffb020", "#ffe8a3", "#ff6b9a", "#7dd3fc", "#ffffff"];
 
-/** Decorative bursts drawn with CSS only. Hidden from screen readers and motion-reduced for users who ask. */
-export function Fireworks() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      {BURSTS.map((burst, burstIndex) => (
-        <div
-          key={burstIndex}
-          className="firework absolute size-0"
-          style={{ left: burst.left, top: burst.top, animationDelay: burst.delay }}
-        >
-          {Array.from({ length: SPARKS }, (_, i) => (
-            <span
-              key={i}
-              className="spark absolute left-0 top-0 block h-10 w-[2px] origin-top rounded-full"
-              style={{
-                transform: `rotate(${(360 / SPARKS) * i}deg)`,
-                background: `linear-gradient(${burst.color}, transparent)`,
-                boxShadow: `0 0 8px ${burst.color}`,
-              }}
-            />
-          ))}
-        </div>
-      ))}
+interface Spark {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  fade: number;
+  color: string;
+}
 
-      <style>{`
-        .firework { animation: burst 6s ease-out infinite; }
-        .spark { animation: spark 6s ease-out infinite; animation-delay: inherit; }
-        @keyframes burst {
-          0%, 100% { opacity: 0; }
-          4% { opacity: 1; }
-          30%, 100% { opacity: 0; }
+interface Rocket {
+  x: number;
+  y: number;
+  vy: number;
+  burstAt: number;
+  color: string;
+}
+
+const random = (min: number, max: number) => min + Math.random() * (max - min);
+const pickColor = () => COLORS[Math.floor(Math.random() * COLORS.length)];
+
+/** Rockets that rise and burst over the sky. Tapping anywhere sets one off there. */
+export function Fireworks({ intense = false }: { intense?: boolean }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+
+    let width = 0;
+    let height = 0;
+    const resize = () => {
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const sparks: Spark[] = [];
+    const rockets: Rocket[] = [];
+
+    const burst = (x: number, y: number, color: string) => {
+      const count = 90;
+      const power = random(2.6, 4.2);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count;
+        // An outer ring plus a looser inner cloud
+        const speed = i % 3 === 0 ? power * random(0.3, 0.7) : power * random(0.9, 1.05);
+        sparks.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          fade: random(0.01, 0.018),
+          color: i % 7 === 0 ? "#ffffff" : color,
+        });
+      }
+    };
+
+    const launch = () => {
+      rockets.push({
+        x: random(width * 0.1, width * 0.9),
+        y: height,
+        vy: -random(9, 12),
+        burstAt: random(height * 0.08, height * 0.42),
+        color: pickColor(),
+      });
+    };
+
+    const dot = (x: number, y: number, radius: number, color: string, alpha: number) => {
+      context.globalAlpha = alpha;
+      context.fillStyle = color;
+      context.beginPath();
+      context.arc(x, y, radius, 0, Math.PI * 2);
+      context.fill();
+    };
+
+    let frame = 0;
+    let request = 0;
+    const draw = () => {
+      // Fade what is already there, which leaves a trail behind each spark
+      context.globalCompositeOperation = "destination-out";
+      context.globalAlpha = 1;
+      context.fillStyle = "rgba(0, 0, 0, 0.22)";
+      context.fillRect(0, 0, width, height);
+      context.globalCompositeOperation = "lighter";
+
+      if (frame % (intense ? 18 : 48) === 0) launch();
+      frame += 1;
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const rocket = rockets[i];
+        rocket.y += rocket.vy;
+        rocket.vy += 0.08;
+        dot(rocket.x, rocket.y, 1.8, "#ffe8a3", 1);
+        if (rocket.y <= rocket.burstAt || rocket.vy >= -1) {
+          burst(rocket.x, rocket.y, rocket.color);
+          rockets.splice(i, 1);
         }
-        @keyframes spark {
-          0% { transform-origin: top; scale: 0; opacity: 0; }
-          4% { scale: 0.2; opacity: 1; }
-          24% { scale: 1; opacity: 0; }
-          100% { scale: 1; opacity: 0; }
+      }
+
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const spark = sparks[i];
+        spark.x += spark.vx;
+        spark.y += spark.vy;
+        spark.vx *= 0.975;
+        spark.vy = spark.vy * 0.975 + 0.035;
+        spark.life -= spark.fade;
+        if (spark.life <= 0) {
+          sparks.splice(i, 1);
+          continue;
         }
-        @media (prefers-reduced-motion: reduce) {
-          .firework, .spark { animation: none; opacity: 0.35; }
-        }
-      `}</style>
-    </div>
-  );
+        dot(spark.x, spark.y, 1.7, spark.color, spark.life);
+      }
+
+      request = requestAnimationFrame(draw);
+    };
+
+    const handleTap = (event: PointerEvent) => {
+      const bounds = canvas.getBoundingClientRect();
+      burst(event.clientX - bounds.left, event.clientY - bounds.top, pickColor());
+    };
+
+    const prefersStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!prefersStill) {
+      // Open with a few bursts so the sky is never empty
+      burst(width * 0.2, height * 0.2, COLORS[0]);
+      burst(width * 0.8, height * 0.14, COLORS[1]);
+      draw();
+      window.addEventListener("pointerdown", handleTap);
+    }
+
+    return () => {
+      cancelAnimationFrame(request);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointerdown", handleTap);
+    };
+  }, [intense]);
+
+  return <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" />;
 }
