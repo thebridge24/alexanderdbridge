@@ -7,15 +7,18 @@ import { WISH_MAX_LENGTH } from "@/lib/newYear/wishes";
 
 const QUICK_WISHES = [`Happy New Year! 🎉`, "God bless you 🙏", `${NEW_YEAR} is my year ✨`];
 
-/** Opens the phone's share sheet, or copies the link where there is none. */
+/** The words friends see above the link when this page is shared. */
+const SHARE_TEXT = "What the Clock ⏰ with me as we crossover to 2027 in God's presence 🥰🥰";
+
+/** Opens the phone's share sheet, or copies the text and link where there is none. */
 async function sharePage(): Promise<string | null> {
   const url = `${window.location.origin}/new-year`;
   if (navigator.share) {
-    await navigator.share({ title: `Cross into ${NEW_YEAR} with us`, url }).catch(() => {});
+    await navigator.share({ text: SHARE_TEXT, url }).catch(() => {});
     return null;
   }
-  await navigator.clipboard.writeText(url);
-  return "Link copied";
+  await navigator.clipboard.writeText(`${SHARE_TEXT}\n${url}`);
+  return "Message copied";
 }
 
 export function WishBar({ onSend }: { onSend: (body: string) => Promise<string | null> }) {
