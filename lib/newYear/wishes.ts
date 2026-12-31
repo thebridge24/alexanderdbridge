@@ -4,6 +4,8 @@ export const WISH_CHANNEL = "new-year-wishes";
 export const WISH_EVENT = "wish";
 export const WISH_MAX_LENGTH = 120;
 export const GUEST_NAME = "A believer";
+/** How many wishes can be scrolled back through. */
+export const WISH_HISTORY = 100;
 
 export interface Wish {
   id: string;
@@ -29,7 +31,7 @@ export function checkWish(input: unknown): { body: string } | { error: string } 
 }
 
 /** Adds a wish once, keeping only the newest few. */
-export function addWish(list: Wish[], wish: Wish, limit = 30): Wish[] {
+export function addWish(list: Wish[], wish: Wish, limit = WISH_HISTORY): Wish[] {
   if (list.some((item) => item.id === wish.id)) return list;
   return [...list, wish].slice(-limit);
 }

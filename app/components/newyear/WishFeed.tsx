@@ -1,27 +1,43 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useLayoutEffect, useRef } from "react";
 import { VerifiedBadge } from "@/app/components/VerifiedBadge";
 import type { Wish } from "@/lib/newYear/wishes";
 
-const VISIBLE = 6;
+/** How close to the bottom still counts as following the newest wishes. */
+const FOLLOW_WITHIN_PX = 80;
 
-/** Wishes rise from the bottom and fade out at the top, like comments on a live video. */
+/** Wishes rise from the bottom like comments on a live video, and can be scrolled back through. */
 export function WishFeed({ wishes }: { wishes: Wish[] }) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const isFollowing = useRef(true);
+
+  // Follow new wishes, unless the reader has scrolled up to read older ones
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+    if (scroller && isFollowing.current) scroller.scrollTop = scroller.scrollHeight;
+  }, [wishes]);
+
+  const handleScroll = () => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    isFollowing.current = scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < FOLLOW_WITHIN_PX;
+  };
+
   return (
-    <ul
-      aria-live="polite"
-      aria-label="Live wishes"
-      className="flex h-52 w-full flex-col items-start justify-end gap-2 overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,black_40%)]"
+    <div
+      ref={scrollerRef}
+      onScroll={handleScroll}
+      className="h-56 w-full overflow-y-auto overscroll-contain [mask-image:linear-gradient(to_bottom,transparent,black_20%)] [scrollbar-width:none]"
     >
-      <AnimatePresence initial={false} mode="popLayout">
-        {wishes.slice(-VISIBLE).map((wish) => (
+      {/* min-h-full with justify-end keeps a few wishes at the bottom and still lets many scroll */}
+      <ul aria-live="polite" aria-label="Live wishes" className="flex min-h-full flex-col items-start justify-end gap-2 pt-10">
+        {wishes.map((wish) => (
           <motion.li
             key={wish.id}
-            layout
             initial={{ opacity: 0, y: 40, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -30 }}
             className="flex max-w-[85%] shrink-0 items-start gap-2 rounded-2xl bg-black/55 py-2 pl-2 pr-3 backdrop-blur-md"
           >
             {wish.avatarUrl ? (
@@ -41,7 +57,7 @@ export function WishFeed({ wishes }: { wishes: Wish[] }) {
             </span>
           </motion.li>
         ))}
-      </AnimatePresence>
     </ul>
+    </div>
   );
 }

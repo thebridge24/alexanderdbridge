@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkWish, GUEST_NAME, WISH_CHANNEL, WISH_EVENT, type Wish } from "@/lib/newYear/wishes";
+import { checkWish, GUEST_NAME, WISH_CHANNEL, WISH_EVENT, WISH_HISTORY, type Wish } from "@/lib/newYear/wishes";
 import { getPusherChannels } from "@/lib/pusher/server";
 import { createSupabaseAdmin, isSupabaseConfigured } from "@/lib/supabase/server";
 import { getUserVerificationTier } from "@/lib/utils/verification";
@@ -31,7 +31,7 @@ export async function GET() {
     .select("id, author_name, author_avatar, verification_tier, body")
     .eq("hidden", false)
     .order("created_at", { ascending: false })
-    .limit(30);
+    .limit(WISH_HISTORY);
 
   if (error) {
     console.error("Failed to load New Year wishes:", error.message);
