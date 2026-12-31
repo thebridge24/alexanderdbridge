@@ -6,6 +6,7 @@ import { FiArrowLeft } from "react-icons/fi";
 import { NEW_YEAR, newYearStart } from "@/lib/newYear/countdown";
 import { CountdownView } from "./CountdownView";
 import { Fireworks } from "./Fireworks";
+import { GoogleJoin } from "./GoogleJoin";
 import { Skyline, Stars } from "./NightScene";
 import { useNow } from "./useNow";
 import { WishBar } from "./WishBar";
@@ -72,6 +73,7 @@ export function NewYearExperience() {
         <div className="mt-auto w-full pt-4">
           {tab === "mine" && <WishFeed wishes={wishes} />}
           <div className="mt-3">
+            <GoogleJoin />
             <WishBar onSend={send} />
           </div>
         </div>
